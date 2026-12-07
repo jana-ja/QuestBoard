@@ -73,6 +73,7 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 - `main` ist geschützt. Jede Änderung läuft über Branch → Pull Request → CI grün → Merge.
 - Branches: `feat/<ticket>-kurz`, `fix/…`, `chore/…`, `docs/…`, `infra/…`
 - Commits: Conventional Commits auf Englisch, z. B. `feat(backend): add quest lifecycle`.
+- Details zu Präfixen, Typen, Scopes und PR-Titeln: `docs/arbeitsweise.md` Abschnitt 8.
 - Du mergst nie selbst und pushst nie auf `main`. Merge entscheidet der Junior nach deinem Review.
 - Bei deinen eigenen PRs (Frontend) reviewt der Junior; du erklärst die Änderung im PR-Text.
 
