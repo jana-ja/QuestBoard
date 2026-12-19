@@ -5,7 +5,7 @@ Stand: 01.10.2026 · Status: Entwurf
 Verwandte Dokumente:
 - `quest-board-konzept.md` – Fachkonzept (Quest-Modell, Regeln, Board, Balance, Belohnungen)
 - `lernleitfaden.md` – Lernprinzipien und Lernpfad
-- `arbeitsweise.md` – Rollen, Sprints, Tickets, Reviews, Definition of Done
+- `arbeitsweise.md` – Rollen, Kanban, Tickets, Reviews, Definition of Done
 
 ---
 
@@ -278,7 +278,7 @@ quest-board/
 Die `CLAUDE.md` enthält mindestens:
 - Verweise auf PRD, Konzept und Lernleitfaden.
 - Frontend: keine Fachlogik; alle Texte über Übersetzungsschlüssel; API-Typen nur generiert.
-- Rollen: Claude als Senior Developer, der Mensch als Junior Developer und Product Owner (Details in `docs/arbeitsweise.md` und im Lernleitfaden).
+- Rollen: Claude als Senior Developer, der den Code schreibt; der Mensch als Product Owner, der steuert, reviewt und die DevOps-Arbeit an echten Systemen übernimmt (Details in `docs/arbeitsweise.md` und im Lernleitfaden).
 
 ---
 

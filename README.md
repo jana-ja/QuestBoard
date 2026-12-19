@@ -25,7 +25,7 @@ Jedes Teilprojekt hat eine eigene README mit Einrichtung, Start und Prüfbefehle
 
 - [Anforderungen (PRD)](docs/quest-board-prd.md) – Ziele, Tech Stack, Architektur, Meilensteine
 - [Fachkonzept](docs/quest-board-konzept.md) – Quest-Modell, Lebenszyklus, Balance, Belohnungen
-- [Arbeitsweise](docs/arbeitsweise.md) – Sprints, Tickets, Reviews, Definition of Done
+- [Arbeitsweise](docs/arbeitsweise.md) – Kanban, Tickets, Reviews, Definition of Done
 - [Lernleitfaden](docs/lernleitfaden.md) – Lernpfad pro Meilenstein
 - [Architekturentscheidungen](docs/adr/)
 - [Lessons Learned](docs/lessons-learned.md)

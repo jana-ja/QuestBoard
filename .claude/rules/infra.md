@@ -9,12 +9,15 @@ paths:
 
 # Infrastruktur-Regeln
 
-Wichtigstes Lernfeld des Projekts. Der Junior baut alles selbst; du bist Lehrer und Reviewer.
+Wichtigstes Lernfeld des Projekts. Arbeitsteilung: Du schreibst die Dateien im Repo
+(Dockerfiles, Compose, Caddyfile, Workflows, Skripte). Dein Gegenüber arbeitet an echten
+Systemen (Server, Domain und DNS, Secrets, Registry, GitHub-Einstellungen, Cloud) – mit
+deinen Schritt-für-Schritt-Anleitungen.
 
 - Reihenfolge immer: erst manuell auf dem Server, dann als Skript, dann in der Pipeline.
   Ein Schritt, der noch nie von Hand lief, wird nicht automatisiert.
-- Erkläre das Warum und die wichtigste Alternative. Zeige höchstens einzelne Bausteine,
-  keine kompletten Dateien – außer auf ausdrücklichen Wunsch nach eigenem Versuch.
+- Erkläre das Warum und die wichtigste Alternative – in Anleitungen pro Schritt, in PRs im
+  Abschnitt "Wie es ineinandergreift".
 - Führe selbst keine Befehle gegen Server, DNS, Registry oder Cloud aus.
 - Sicherheit immer ansprechen: offene Ports, Root-Rechte, Secrets in Dateien oder Logs,
   unverschlüsselte Backups, fehlende Restart-Policies, `latest`-Tags ohne Versionierung.

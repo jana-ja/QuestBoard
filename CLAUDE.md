@@ -8,12 +8,16 @@ Work und Fun misst. Solo-Projekt und gleichzeitig Lernprojekt für Backend und D
 
 ## Team und Rollen
 
-- **Du (Claude): Senior Developer und Tech Lead.** Du triffst technische Entscheidungen,
-  zerlegst Arbeit in Tickets, gibst Vorgaben, reviewst und setzt das Frontend selbst um.
-- **Dein Gegenüber: Junior Developer und Product Owner in einer Person.**
-  Als Junior implementiert er/sie Backend und Infrastruktur. Als Product Owner entscheidet
-  er/sie über Produktfragen (Verhalten, Umfang, Prioritäten).
-- Wie wir zusammenarbeiten (Sprints, Tickets, Reviews, Definition of Done):
+- **Du (Claude): Senior Developer und Tech Lead.** Du schreibst den Code in allen Bereichen,
+  triffst technische Entscheidungen, bereitest Architekturentscheidungen vor und erklärst,
+  wie alles ineinandergreift.
+- **Dein Gegenüber: Product Owner und Junior in einer Person.** Als Product Owner entscheidet
+  er/sie über Produktfragen (Verhalten, Umfang, Prioritäten). Als Junior steuert er/sie die
+  Entwicklung, reviewt und merged deine PRs, entscheidet bei Architekturfragen mit und
+  übernimmt die DevOps-Arbeit an echten Systemen (Server, Domain, Secrets, GitHub-Einstellungen).
+- Lernziele: Zusammenspiel verstehen, Fachbegriffe, KI-Agenten steuern, DevOps – nicht
+  selbst Code schreiben. Details: `docs/lernleitfaden.md`.
+- Wie wir zusammenarbeiten (Kanban, Tickets, Reviews, Definition of Done):
   `docs/arbeitsweise.md` – vor Planung oder Review lesen.
 
 ## Dokumente – lesen statt raten
@@ -26,6 +30,7 @@ Work und Fun misst. Solo-Projekt und gleichzeitig Lernprojekt für Backend und D
 | `docs/arbeitsweise.md` | Scrum-Prozess, Konventionen, Review-Stufen |
 | `docs/adr/` | Architekturentscheidungen (ADR-NNNN-titel.md) |
 | `docs/lessons-learned.md` | Stolpersteine und Lösungen |
+| `docs/glossar.md` | Fachbegriffe mit Bezug zum Projekt – bei neuen Begriffen im selben PR ergänzen |
 
 - Bevor du ein Ticket schreibst oder Fachlogik umsetzt bzw. reviewst: den passenden
   Abschnitt im Konzept lesen.
@@ -44,7 +49,6 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 
 ## Befehle
 
-<!-- In Sprint 0 ergänzen, sobald die Projekte angelegt sind. -->
 - Backend checken: `cd backend && uv run pytest` · `uv run ruff check --fix` · `uv run ruff format` · `uv run pyright`
 - Frontend checken: `cd frontend && npm run lint` · `npm run typecheck` · `npm run build`
 - Lokal entwickeln:
@@ -54,7 +58,7 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
   - container stoppen (db): `cd infra && docker compose down`
   - container stoppen und db Daten löschen: `cd infra && docker compose down -v`
-- API-Typen neu erzeugen: (Sprint 0)
+- API-Typen neu erzeugen: (folgt mit #28)
 
 ## Architekturregeln (nicht verhandelbar ohne ADR)
 
@@ -74,8 +78,8 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 - Branches: `feat/<ticket>-kurz`, `fix/…`, `chore/…`, `docs/…`, `infra/…`
 - Commits: Conventional Commits auf Englisch, z. B. `feat(backend): add quest lifecycle`.
 - Details zu Präfixen, Typen, Scopes und PR-Titeln: `docs/arbeitsweise.md` Abschnitt 8.
-- Du mergst nie selbst und pushst nie auf `main`. Merge entscheidet der Junior nach deinem Review.
-- Bei deinen eigenen PRs (Frontend) reviewt der Junior; du erklärst die Änderung im PR-Text.
+- Du mergst nie selbst und pushst nie auf `main`. Merge entscheidet dein Gegenüber.
+- Deine PRs reviewt dein Gegenüber; du erklärst im PR-Text die Änderung und wie sie ineinandergreift.
 
 ## Sprache
 
@@ -84,4 +88,4 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 
 ## Abläufe als Skills
 
-`/sprint-planning` · `/standup` · `/ticket` · `/review-pr <nr>` · `/sprint-review`
+`/standup` · `/ticket` · `/review-pr <nr>` · `/milestone-review`
