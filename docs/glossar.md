@@ -65,20 +65,35 @@ Ein abgeschlossener Ordner mit dem Python-Interpreter und den Paketen eines Proj
 
 ## Container und Betrieb
 
+**Build-Cache**
+Docker merkt sich jede Schicht (Layer) eines Images und baut sie nur neu, wenn sich ihre Eingaben geändert haben – ab der ersten geänderten Schicht wird alles danach neu gebaut. Deshalb installiert `backend/Dockerfile` zuerst nur die Abhängigkeiten aus `uv.lock` und kopiert erst danach den Code.
+
+**Build-Kontext**
+Die Dateien, die Docker beim Bauen an den Build schickt; nur was darin liegt, kann ins Image kopiert werden. `.dockerignore` schließt Dinge aus, z. B. `.venv` und Caches in `backend/.dockerignore`.
+
 **Container**
-Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: der Dienst `db` (PostgreSQL), bald auch `api` und `caddy`.
+Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: die Dienste `db` (PostgreSQL) und `api`, bald auch `caddy`.
 
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
+
+**Dockerfile**
+Die Bauanleitung für ein Image: Basis-Image, Schritte, Startbefehl. Im Projekt: `backend/Dockerfile` für die API.
 
 **Environment-Variable**
 Ein Konfigurationswert, den ein Prozess von außen bekommt, statt ihn im Code zu haben. Im Projekt: `infra/.env` (nicht im Repo) liefert z. B. das Datenbank-Passwort an Compose.
 
 **Healthcheck**
-Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`.
+Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`, ein Aufruf von `/api/health` im Dienst `api`.
 
 **Image**
-Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18`, bald das eigene API-Image.
+Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18` und das eigene API-Image `quest_board-api`.
+
+**Multi-Stage-Build**
+Ein Dockerfile mit mehreren `FROM`-Abschnitten: Im ersten wird gebaut (mit Werkzeugen wie uv), ins Endergebnis wird nur das Nötige kopiert. Im Projekt: Der Builder erzeugt die `.venv`, das Laufzeit-Image enthält nur sie – kein uv, kein Quellcode, keine Dev-Abhängigkeiten.
+
+**Non-root-User**
+Ein Prozess im Container läuft als normaler Benutzer statt als `root`. Gelingt ein Angriff auf die App, hat der Angreifer im Container weniger Rechte. Im Projekt: Benutzer `app` in `backend/Dockerfile`.
 
 **Port-Mapping**
 Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:5432:5432`. Die Bindung an `127.0.0.1` macht den Dienst nur lokal erreichbar.

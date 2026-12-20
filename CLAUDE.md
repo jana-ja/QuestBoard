@@ -55,6 +55,7 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
   - einmalig einrichten: `infra/.env.example` nach `infra/.env` kopieren und Werte eintragen.
   - container starten (db): `cd infra && docker compose up -d`
   - api starten: `cd backend && uv run uvicorn --factory quest_board.main:create_app`
+  - api im Container starten (statt lokal, gleicher Port 8000): `cd infra && docker compose up -d --build api`
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
   - container stoppen (db): `cd infra && docker compose down`
   - container stoppen und db Daten löschen: `cd infra && docker compose down -v`
