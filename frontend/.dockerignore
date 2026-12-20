@@ -1,0 +1,9 @@
+# Only sources and lockfile go into the build; dependencies are installed fresh.
+node_modules/
+tools/api-types/node_modules/
+dist/
+*.local
+Dockerfile
+.dockerignore
+.env
+.env.*
