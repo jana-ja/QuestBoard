@@ -1,7 +1,7 @@
 # Quest Board – Infrastruktur
 
-Lokale Entwicklungsumgebung mit Docker Compose: Datenbank (`db`) und API (`api`);
-später kommt der Reverse Proxy (Caddy) dazu. Überblick über das Gesamtprojekt:
+Lokale Umgebung mit Docker Compose: Reverse Proxy (`caddy`) mit dem gebauten Frontend, API
+(`api`) und Datenbank (`db`) – so, wie es später auf dem Server laufen soll. Überblick über das Gesamtprojekt:
 [README im Root](../README.md).
 
 ## Voraussetzungen
@@ -25,7 +25,7 @@ cp .env.example .env
 | `POSTGRES_PASSWORD` | Passwort dieses Benutzers | - (Pflicht) |
 | `POSTGRES_DB` | Name der Datenbank (Unterstrich statt Bindestrich) | `quest_board` |
 | `POSTGRES_PORT` | Port der Datenbank auf dem Host | `5432` |
-| `API_PORT` | Port der API auf dem Host | `8000` |
+| `HTTP_PORT` | Port von Caddy auf dem Host – die eine Adresse für Frontend und API | `8080` |
 
 `.env` enthält Zugangsdaten und wird nicht eingecheckt. Benutzer, Passwort und Datenbankname
 werden nur beim **ersten** Start mit leerem Volume ausgewertet – wer sie später ändert, muss
@@ -36,29 +36,54 @@ die Daten mit `docker compose down -v` löschen.
 | Befehl | Wirkung |
 |---|---|
 | `docker compose up -d` | Startet alle Dienste im Hintergrund |
-| `docker compose up -d --build api` | Baut das API-Image neu und startet die API – nach Code-Änderungen im Backend nötig |
+| `docker compose up -d --build` | Baut die Images neu und startet alles – nach Code-Änderungen in Backend oder Frontend nötig |
 | `docker compose ps` | Zeigt den Status; ein Dienst ist bereit, wenn dort `healthy` steht |
-| `docker compose logs db` / `logs api` | Zeigt die Logs eines Dienstes |
+| `docker compose logs caddy` / `logs api` / `logs db` | Zeigt die Logs eines Dienstes |
 | `docker compose stop` | Hält den Container an; er bleibt bestehen |
 | `docker compose down` | Entfernt den Container; die Daten im Volume bleiben erhalten |
 | `docker compose down -v` | Entfernt Container **und Volume – alle Daten sind weg** |
 
+**Wichtig:** `docker compose up` baut ein Image nur, wenn es noch keins gibt – Änderungen an
+Code oder Dockerfile landen erst mit `--build` im Container. Im Zweifel prüfen, womit ein
+Container wirklich läuft: `docker inspect quest_board-api-1 --format '{{json .Config.Cmd}}'`.
+
 Restart-Policy ist `unless-stopped`: Nach einem Absturz oder Neustart von Docker starten die
 Dienste von selbst wieder, außer sie wurden von Hand gestoppt.
 
-## API im Container
+## Alles unter einer Adresse
 
-Das Image wird aus `backend/Dockerfile` gebaut (Multi-Stage: uv installiert die Abhängigkeiten
-exakt aus `uv.lock`, ohne Dev-Abhängigkeiten; das Laufzeit-Image enthält nur die `.venv` und
-läuft als Benutzer `app`, nicht als root). Prüfen:
-
-```bash
-curl http://127.0.0.1:8000/api/health
+```
+Browser → 127.0.0.1:8080 → caddy ─┬─ /api/*    → api:8000  (Container api)
+                                  ├─ /assets/* → Dateien aus /srv, lange gecacht
+                                  └─ /*        → Dateien aus /srv, sonst index.html
 ```
 
-Die API im Container und `uv run uvicorn …` lokal nutzen denselben Port 8000 – es kann nur
-eine von beiden laufen. Der Vite-Dev-Server (`npm run dev`) leitet `/api` an Port 8000 weiter
-und funktioniert mit beiden. Die API spricht noch nicht mit der Datenbank.
+- **Frontend:** `frontend/Dockerfile` baut die App mit Node (`npm run build`) und kopiert nur
+  `dist/` in ein Caddy-Image. Zur Laufzeit läuft kein Node.
+- **Routing:** steht in `Caddyfile` und wird in den Container gemountet. Nach einer Änderung
+  reicht `docker compose restart caddy`, kein Neubau.
+- **SPA-Fallback:** Unbekannte Pfade wie `/irgendwas` liefern `index.html`; React entscheidet,
+  was angezeigt wird. Fehlende Dateien unter `/assets/` bleiben ein echter 404.
+- **API:** `backend/Dockerfile` (Multi-Stage mit uv, ohne Dev-Abhängigkeiten, läuft als Benutzer
+  `app`). Sie veröffentlicht keinen Port mehr und ist nur über Caddy erreichbar.
+
+Prüfen:
+
+```bash
+curl http://127.0.0.1:8080/api/health
+```
+
+Läuft die API nicht, antwortet Caddy unter `/api` mit `502 Bad Gateway`.
+
+**Zwei Wege lokal:** Der Stack hier zeigt das Zusammenspiel wie in Produktion. Für die tägliche
+Arbeit am Code bleibt `uv run uvicorn …` (Port 8000) plus `npm run dev` (Port 5173) schneller,
+weil Änderungen ohne Neubau sichtbar sind. Beides kann gleichzeitig laufen.
+
+**Datenbank-Port:** `db` behält lokal das Mapping auf `127.0.0.1:5432`, damit `psql` und
+Werkzeuge vom Mac aus funktionieren. Es ist nur lokal erreichbar. Auf dem Server fällt es weg.
+
+**HTTPS:** Lokal nur HTTP (`:80` im Caddyfile). Mit Domain und Server holt Caddy sich das
+Zertifikat selbst; dafür sind die Volumes `caddy_data` und `caddy_config` schon da.
 
 ## Verbinden
 
@@ -92,8 +117,10 @@ Unter macOS liegt das Volume in der Linux-VM von Docker Desktop, nicht im Dateis
 ## Struktur
 
 ```
-compose.yaml   Dienste, Volumes, Ports, Healthchecks
-../backend/Dockerfile   Bauanleitung für das API-Image
+compose.yaml             Dienste, Volumes, Ports, Healthchecks
+Caddyfile                Routing von Caddy: /api → API, sonst Frontend
+../backend/Dockerfile    Bauanleitung für das API-Image
+../frontend/Dockerfile   Bauanleitung für das Caddy-Image mit dem gebauten Frontend
 .env.example   Namen der Umgebungsvariablen, ohne Werte – wird eingecheckt
 .env           Eigene Werte – wird nicht eingecheckt
 ```
