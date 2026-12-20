@@ -23,7 +23,20 @@ Installiert die Abhängigkeiten exakt so, wie sie in `package-lock.json` festgeh
 npm run dev
 ```
 
-Startet den Vite-Dev-Server mit Hot Reload unter `http://localhost:5173`.
+Startet den Vite-Dev-Server mit Hot Reload unter `http://localhost:5173`. Anfragen an `/api`
+leitet er an die API unter `http://127.0.0.1:8000` weiter – die muss dafür laufen (siehe
+`CLAUDE.md`, Abschnitt Befehle). Läuft sie nicht, zeigt die Startseite "nicht erreichbar".
+
+## API-Typen erzeugen
+
+```bash
+npm run api:generate
+```
+
+Exportiert die OpenAPI-Beschreibung aus dem Backend nach `../backend/openapi.json` (braucht
+`uv`) und erzeugt daraus `src/api/schema.d.ts`. Beide Dateien werden eingecheckt; die
+Typen nie von Hand ändern. Der Generator liegt in `tools/api-types/` mit eigenem Lockfile,
+weil er TypeScript 5 braucht, das Frontend selbst aber TypeScript 7 nutzt.
 
 ## Prüfen
 
@@ -38,6 +51,8 @@ Startet den Vite-Dev-Server mit Hot Reload unter `http://localhost:5173`.
 
 ```
 src/                 Anwendungscode
+src/api/             Typisierter API-Client und generierte Typen (schema.d.ts)
+tools/api-types/     Generator für die API-Typen, eigene Abhängigkeiten
 index.html           Einstiegsseite
 vite.config.ts       Vite-Konfiguration
 tsconfig*.json       TypeScript: App-Code und Konfigurationsdateien getrennt
