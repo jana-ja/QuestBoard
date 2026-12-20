@@ -47,9 +47,12 @@ Eine Bedingung, die einen CI-Job nur startet, wenn sich bestimmte Dateien geänd
 Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `check-changes`, `check-backend`, `check-frontend-changes`, `check-frontend`.
 
 **Pinning**
-Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
+Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Es gibt verschiedene Stärken – Digest, Versions-Tag, Versionsbereich plus Lockfile (siehe „Abhängigkeiten und Werkzeuge“); im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
 
 ## Abhängigkeiten und Werkzeuge
+
+**Digest (Pinning per Prüfsumme)**
+Eine Prüfsumme des Inhalts, z. B. `python@sha256:…` bei Images oder die Commit-SHA bei GitHub Actions. Gleicher Digest heißt bit für bit gleicher Inhalt; das ist die stärkste Form des Pinnings, weil niemand sie nachträglich umbiegen kann – im Projekt bei den Actions, bei Images noch nicht.
 
 **Linter**
 Ein Werkzeug, das Code auf Fehlermuster und Stilregeln prüft, ohne ihn auszuführen. Im Projekt: Ruff (Backend), oxlint (Frontend).
@@ -60,13 +63,25 @@ Eine Datei, die die exakten Versionen aller Abhängigkeiten festhält, damit jed
 **Statische Typprüfung**
 Typen werden vor dem Ausführen geprüft, sodass viele Fehler gar nicht erst laufen. Im Projekt: Pyright im strikten Modus (Backend), TypeScript (Frontend).
 
+**Versionsbereich**
+In `pyproject.toml` und `package.json` steht, welche Versionen erlaubt sind: `>=0.142.2` (diese oder neuer), `^19.3.1` (jede 19.x ab 19.3.1), `~7.0.2` (nur 7.0.x), `5.9.3` (genau diese). Welche Version tatsächlich installiert wird, legt erst das Lockfile fest; im Projekt sind die Werkzeuge in `frontend/tools/api-types/` exakt angegeben.
+
+**Versions-Tag**
+Ein lesbarer Name für eine Image-Version, den der Herausgeber aber neu vergeben kann. Je genauer, desto fester: `latest` (gar nicht fest), `postgres:18` (wandert mit jedem 18.x-Update mit), `python:3.13.18-slim-trixie` (Patch-Version und Debian-Release fest, im Projekt für die API).
+
 **Virtuelle Umgebung (venv)**
 Ein abgeschlossener Ordner mit dem Python-Interpreter und den Paketen eines Projekts, getrennt vom System. Im Projekt: `backend/.venv`, verwaltet von uv; nicht verschiebbar, weil absolute Pfade darin stehen.
 
 ## Container und Betrieb
 
+**Build-Cache**
+Docker merkt sich jede Schicht (Layer) eines Images und baut sie nur neu, wenn sich ihre Eingaben geändert haben – ab der ersten geänderten Schicht wird alles danach neu gebaut. Deshalb installiert `backend/Dockerfile` zuerst nur die Abhängigkeiten aus `uv.lock` und kopiert erst danach den Code.
+
+**Build-Kontext**
+Die Dateien, die Docker beim Bauen an den Build schickt; nur was darin liegt, kann ins Image kopiert werden. `.dockerignore` schließt Dinge aus, z. B. `.venv` und Caches in `backend/.dockerignore`.
+
 **Container**
-Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: der Dienst `db` (PostgreSQL), bald auch `api` und `caddy`.
+Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: die Dienste `db` (PostgreSQL) und `api`, bald auch `caddy`.
 
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
@@ -74,14 +89,26 @@ Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und star
 **Docker-DNS**
 Im Netz eines Compose-Projekts ist jeder Dienst unter seinem Namen erreichbar, z. B. `api` oder `db` statt einer IP-Adresse. So leitet Caddy später `/api` an `http://api:8000` weiter, und die API erreicht die Datenbank unter `db:5432`.
 
+**Dockerfile**
+Die Bauanleitung für ein Image: Basis-Image, Schritte, Startbefehl. Im Projekt: `backend/Dockerfile` für die API.
+
 **Environment-Variable**
 Ein Konfigurationswert, den ein Prozess von außen bekommt, statt ihn im Code zu haben. Im Projekt: `infra/.env` (nicht im Repo) liefert z. B. das Datenbank-Passwort an Compose.
 
 **Healthcheck**
-Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`.
+Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`, ein Aufruf von `/api/health` im Dienst `api`.
 
 **Image**
-Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18`, bald das eigene API-Image.
+Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18` und das eigene API-Image `quest_board-api`.
+
+**Layer (Schicht)**
+Die Änderung am Dateisystem, die eine Anweisung im Dockerfile bewirkt; ein Image ist ein Stapel solcher Schichten. `RUN`, `COPY` und `ADD` erzeugen je einen Layer (`RUN a && b` ist einer), `ENV`, `USER`, `EXPOSE` und `CMD` ändern nur Metadaten; beim Multi-Stage-Build landen nur die Layer der letzten Stufe im Image – ansehen mit `docker history quest_board-api`.
+
+**Multi-Stage-Build**
+Ein Dockerfile mit mehreren `FROM`-Abschnitten: Im ersten wird gebaut (mit Werkzeugen wie uv), ins Endergebnis wird nur das Nötige kopiert. Im Projekt: Der Builder erzeugt die `.venv`, das Laufzeit-Image enthält nur sie – kein uv, kein Quellcode, keine Dev-Abhängigkeiten.
+
+**Non-root-User**
+Ein Prozess im Container läuft als normaler Benutzer statt als `root`. Gelingt ein Angriff auf die App, hat der Angreifer im Container weniger Rechte. Im Projekt: Benutzer `app` in `backend/Dockerfile`.
 
 **Port-Mapping**
 Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:5432:5432`. Die Bindung an `127.0.0.1` macht den Dienst nur lokal erreichbar.

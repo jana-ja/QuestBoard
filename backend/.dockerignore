@@ -1,0 +1,13 @@
+# Keep the build context small and the image free of local state.
+# Only what `uv sync` needs (pyproject.toml, uv.lock, README.md, src/) goes in.
+.venv/
+**/__pycache__/
+**/*.py[cod]
+.pytest_cache/
+.ruff_cache/
+tests/
+openapi.json
+Dockerfile
+.dockerignore
+.env
+.env.*
