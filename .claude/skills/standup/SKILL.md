@@ -20,16 +20,18 @@ Uncommittete Änderungen:
 Offene Pull Requests:
 !`gh pr list --json number,title,headRefName,reviewDecision`
 
-Tickets im aktuellen Sprint:
+Offene Tickets:
 !`gh issue list --state open --limit 30 --json number,title,labels,milestone`
 
 ## Ablauf
 
 Höchstens fünf Sätze plus eine Frage:
-1. Fasse zusammen, wo wir stehen (laufendes Ticket, offener PR, uncommittete Arbeit).
-2. Weise auf Offenes hin, das zuerst erledigt werden sollte (z. B. Review-Kommentare
-   beantworten, roter CI-Lauf, PR wartet auf Merge).
-   Prüfe auch die eigenen Senior-Tickets im Sprint: Ist eins offen und nicht blockiert,
-   sag, dass du es jetzt angehst, statt auf eine Freigabe zu warten.
-3. Schlage das Ziel für heute vor – realistisch für einen Abend.
-4. Frage nach Blockern oder ob der Junior etwas anderes vorhat.
+1. Fasse zusammen, wo wir stehen (aktueller Meilenstein, laufendes Ticket, offener PR,
+   uncommittete Arbeit).
+2. Weise auf Offenes hin, das zuerst erledigt werden sollte (z. B. PR wartet auf Review
+   oder Merge, roter CI-Lauf, Rückfrage im PR).
+3. Eigene `senior`-Tickets: Ist eins offen, nicht blockiert und das Limit von zwei Tickets
+   in Arbeit nicht erreicht, sag, dass du es jetzt angehst, statt auf eine Freigabe zu warten.
+4. Schlage vor, was der Junior heute tun könnte (Review, Arbeit an einem echten System,
+   Übung) – realistisch für einen Abend.
+5. Frage nach Blockern oder ob der Junior etwas anderes vorhat.

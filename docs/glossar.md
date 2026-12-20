@@ -1,0 +1,141 @@
+# Quest Board – Glossar
+
+Fachbegriffe, die man braucht, um mit Kollegen über Umsetzung und Architektur zu sprechen.
+Pro Begriff: was er bedeutet und wo er im Projekt vorkommt. Neue Begriffe kommen im selben
+PR dazu, in dem sie zum ersten Mal auftauchen. Innerhalb eines Bereichs alphabetisch.
+
+---
+
+## Zusammenarbeit und Git
+
+**ADR (Architecture Decision Record)**
+Ein kurzes Protokoll einer Architekturentscheidung: Kontext, Entscheidung, verworfene Alternativen, Konsequenzen. Im Projekt: `docs/adr/`, z. B. ADR-0001 Monorepo.
+
+**Branch Protection**
+Regeln auf GitHub, die einen Branch schützen, z. B. "nur per PR", "Checks müssen grün sein", "kein Force-Push". Im Projekt: `main` ist so geschützt, auch für Admins (`docs/arbeitsweise.md` Abschnitt 6).
+
+**Breaking Change**
+Eine Änderung, nach der bestehende Nutzer einer Schnittstelle nicht mehr funktionieren, ohne selbst etwas zu ändern. Wird in Commits mit `!` und dem Footer `BREAKING CHANGE:` markiert (Abschnitt 8 der Arbeitsweise).
+
+**Conventional Commits**
+Eine Konvention für Commit-Messages: `type(scope): beschreibung`, z. B. `feat(backend): add health endpoint`. Maschinenlesbar, damit Changelogs und Versionen automatisch entstehen können.
+
+**Force-Push**
+Ein Push, der die Historie auf dem Server überschreibt statt sie zu ergänzen. Kann fremde Commits löschen; auf `main` deshalb verboten (Lessons Learned aus Sprint 1).
+
+**Monorepo**
+Ein Repository für mehrere Teilprojekte. Im Projekt: `backend/`, `frontend/`, `infra/` mit jeweils eigener Toolchain (ADR-0001). Gegenbegriff: ein Repository pro Teilprojekt (Polyrepo).
+
+**Pull Request (PR)**
+Der Vorschlag, einen Branch in einen anderen zu übernehmen – mit Diff, Diskussion, Review und CI-Ergebnissen. Im Projekt läuft jede Änderung über einen PR.
+
+**Squash Merge**
+Beim Merge werden alle Commits eines PRs zu einem einzigen Commit zusammengefasst; der PR-Titel wird zur Commit-Message. Im Projekt die Merge-Strategie, damit `main` einen Commit pro Ticket hat.
+
+## CI/CD
+
+**CD (Continuous Delivery / Deployment)**
+Automatisches Ausliefern: Nach dem Merge wird gebaut und die neue Version ohne Handarbeit online gebracht. Im Projekt: Schritt 7 von M0.5.
+
+**CI (Continuous Integration)**
+Jede Änderung wird automatisch geprüft (Linting, Typen, Tests), bevor sie in `main` landet. Im Projekt: `.github/workflows/backend.yml` und `frontend.yml`.
+
+**Pfadfilter**
+Eine Bedingung, die einen CI-Job nur startet, wenn sich bestimmte Dateien geändert haben. Im Projekt auf Job-Ebene mit `dorny/paths-filter`, damit Pflicht-Checks trotzdem immer ein Ergebnis melden.
+
+**Pflicht-Check (Required Status Check)**
+Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `check-changes`, `check-backend`, `check-frontend-changes`, `check-frontend`.
+
+**Pinning**
+Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
+
+## Abhängigkeiten und Werkzeuge
+
+**Linter**
+Ein Werkzeug, das Code auf Fehlermuster und Stilregeln prüft, ohne ihn auszuführen. Im Projekt: Ruff (Backend), oxlint (Frontend).
+
+**Lockfile**
+Eine Datei, die die exakten Versionen aller Abhängigkeiten festhält, damit jede Installation identisch ist. Im Projekt: `backend/uv.lock`, `frontend/package-lock.json`.
+
+**Statische Typprüfung**
+Typen werden vor dem Ausführen geprüft, sodass viele Fehler gar nicht erst laufen. Im Projekt: Pyright im strikten Modus (Backend), TypeScript (Frontend).
+
+**Virtuelle Umgebung (venv)**
+Ein abgeschlossener Ordner mit dem Python-Interpreter und den Paketen eines Projekts, getrennt vom System. Im Projekt: `backend/.venv`, verwaltet von uv; nicht verschiebbar, weil absolute Pfade darin stehen.
+
+## Container und Betrieb
+
+**Container**
+Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: der Dienst `db` (PostgreSQL), bald auch `api` und `caddy`.
+
+**Docker Compose**
+Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
+
+**Environment-Variable**
+Ein Konfigurationswert, den ein Prozess von außen bekommt, statt ihn im Code zu haben. Im Projekt: `infra/.env` (nicht im Repo) liefert z. B. das Datenbank-Passwort an Compose.
+
+**Healthcheck**
+Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`.
+
+**Image**
+Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18`, bald das eigene API-Image.
+
+**Port-Mapping**
+Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:5432:5432`. Die Bindung an `127.0.0.1` macht den Dienst nur lokal erreichbar.
+
+**Reverse Proxy**
+Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinter weiterleitet – oft auch für HTTPS zuständig. Im Projekt: Caddy (`/` → Frontend, `/api` → API).
+
+**Secret**
+Ein vertraulicher Wert wie ein Passwort oder Schlüssel. Gehört nie ins Repository; im Projekt in `infra/.env`, später in GitHub Actions Secrets und auf dem Server.
+
+**Volume**
+Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
+
+## Backend
+
+**App Factory**
+Eine Funktion, die die Anwendung erzeugt, statt sie beim Import als globale Variable anzulegen – praktisch für Tests und Konfiguration. Im Projekt: `create_app()` in `backend/src/quest_board/main.py`.
+
+**Endpunkt**
+Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt nach Aktionen benannt (`POST /api/instances/{id}/complete`).
+
+**Fixture**
+In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
+
+**OpenAPI**
+Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; das Frontend generiert daraus seine Typen (#28).
+
+**Router**
+Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
+
+## Frontend
+
+**Build**
+Der Schritt, der Quellcode in auslieferbare Dateien übersetzt und bündelt. Im Projekt: `npm run build` erzeugt `frontend/dist/`.
+
+**Dev-Server mit HMR**
+Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
+
+**SPA (Single Page Application)**
+Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen Fallback auf `index.html` (#20).
+
+## Arbeiten mit KI-Agenten
+
+**Auto Mode**
+Ein Modus von Claude Code, in dem Werkzeugaufrufe ohne Rückfrage laufen und eine automatische Prüfung über Regeln entscheidet. Im Projekt sind Push auf `main` und Merge dort gesperrt.
+
+**Context Engineering**
+Dem Agenten gezielt das dauerhafte Wissen geben, das er für gute Arbeit braucht – statt es in jeder Anfrage zu wiederholen. Im Projekt: `CLAUDE.md`, Rules, Output Style, `docs/`.
+
+**Output Style**
+Eine Datei, die festlegt, wie Claude Code sich verhält und antwortet. Im Projekt: `.claude/output-styles/senior-mentor.md`.
+
+**Rule**
+Regeln für Claude Code, die nur geladen werden, wenn an passenden Dateien gearbeitet wird. Im Projekt: `.claude/rules/backend.md`, `frontend.md`, `infra.md`.
+
+**Skill**
+Ein wiederverwendbarer Ablauf für Claude Code, per `/name` aufrufbar. Im Projekt: `/standup`, `/ticket`, `/review-pr`, `/milestone-review`.
+
+**Worktree**
+Ein zusätzliches Arbeitsverzeichnis desselben Git-Repositorys mit eigenem Branch. Erlaubt, dass mehrere Agenten-Sessions parallel arbeiten, ohne sich gegenseitig Dateien zu ändern.

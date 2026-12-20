@@ -27,8 +27,10 @@ labels: ""
 
 ## Lernziel
 
-## Einstieg
+<!-- Nur bei Tickets für den Junior. -->
 
-<!-- Hinweise, wo man anfängt – keine Lösung. -->
+## Anleitung oder Einstieg
 
-Größe: 1 | 2 | 3 | 5 · Bereich: backend | frontend | infra | docs · Besitzer: junior | senior
+<!-- Nur bei Tickets für den Junior: Schritte mit Erklärung oder Hinweise, wo man anfängt. -->
+
+Bereich: backend | frontend | infra | docs · Besitzer: junior | senior

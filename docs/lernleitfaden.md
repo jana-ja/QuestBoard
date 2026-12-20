@@ -1,25 +1,28 @@
 # Quest Board – Lernleitfaden
 
-Stand: 01.10.2026
+Stand: 20.12.2026 (bis dahin: Backend selbst implementieren als Hauptlernziel)
 
-Dieses Dokument begleitet das Projekt über die gesamte Laufzeit. Es beschreibt, **wie** gelernt wird, Die Zusammenarbeit mit Claude Code im Team-Prozess ist in `docs/arbeitsweise.md` beschrieben, die technische Umsetzung in `CLAUDE.md`, `.claude/output-styles/senior-mentor.md` und `.claude/rules/`.
+Dieses Dokument beschreibt, **was** und **wie** im Projekt gelernt wird. Die Zusammenarbeit im Team-Prozess steht in `docs/arbeitsweise.md`, die technische Umsetzung in `CLAUDE.md`, `.claude/output-styles/senior-mentor.md` und `.claude/rules/`.
 
 ---
 
 ## 1. Ausgangslage und Ziel
 
-- **Hintergrund:** App-Entwicklung, gute Kenntnisse in Kotlin, etwas Python-Erfahrung.
-- **Lernziele:** Backend mit FastAPI und PostgreSQL; die komplette Betriebskette selbst beherrschen (Container, Server, Domain, HTTPS, CI/CD, Secrets, Backups); danach Infrastructure as Code, Monitoring und Cloud.
-- **Bewusst kein Lernziel:** Frontend. Das schreibt Claude Code als Senior Developer.
-- **Zusätzliches Lernziel:** Arbeiten wie in einem echten Team – Tickets, Branches, Pull Requests, Code Reviews, Sprints.
-- **Zeitmodell:** Bis zur benutzbaren App (M3) gründlich und zügig lernen. Danach ohne Zeitdruck weiterbauen und vertiefen.
+- **Hintergrund:** App-Entwicklung, gute Kenntnisse in Kotlin, etwas Python-Erfahrung. Neue Rolle mit Schwerpunkt auf KI-gestützter Entwicklung (Claude Code).
+- **Lernziele:**
+  1. **Zusammenspiel verstehen:** wie Browser, Reverse Proxy, API, Datenbank, Build und Deployment ineinandergreifen und was bei einer Anfrage passiert.
+  2. **Fachsprache:** die Begriffe, um mit Kollegen über Umsetzungen zu sprechen und Architekturentscheidungen zu diskutieren und zu treffen (`docs/glossar.md`).
+  3. **KI-Agenten steuern:** sinnvoll und effizient – mit Kontext, gutem Schnitt, Prüfungen, Grenzen und Kontrollpunkten.
+  4. **DevOps:** die komplette Betriebskette (Container, Server, Domain, HTTPS, CI/CD, Secrets, Backups), mit Fokus auf das, was KI-gestützte Entwicklung absichert.
+- **Bewusst kein Lernziel mehr:** Backend- oder Frontend-Code selbst schreiben. Das macht Claude Code.
+- **Zeitmodell:** Zügig bis zur benutzbaren App (M3), dann im Alltag testen. Der Umfang bleibt v1 laut PRD.
 
 ---
 
 ## 2. Lernprinzipien
 
 ### Erst manuell, dann automatisieren
-Jeder Betriebsschritt wird zuerst von Hand ausgeführt, dann in ein Skript gegossen, erst dann in eine Pipeline übernommen. So ist klar, was die Automatisierung eigentlich tut – und man kann sie reparieren, wenn sie bricht.
+Jeder Betriebsschritt wird zuerst von Hand ausgeführt, dann in ein Skript gegossen, erst dann in eine Pipeline übernommen. So ist klar, was die Automatisierung eigentlich tut – und man kann sie reparieren, wenn sie bricht. Den manuellen Schritt macht der Mensch selbst; Skript und Pipeline schreibt Claude, der Mensch versteht und prüft sie.
 
 ### Immer nur ein neues Thema gleichzeitig
 Wenn etwas nicht funktioniert, soll klar sein, wo man suchen muss. Deshalb gibt es den frühen Durchstich (M0.5): Die DevOps-Grundlagen werden mit einer leeren App gelernt, bevor Anmeldung, Datenbankmigrationen und Fachlogik dazukommen.
@@ -30,8 +33,11 @@ Jede Stufe endet mit einem lauffähigen Zustand. Keine Baustellen, die über Woc
 ### Absichtlich kaputt machen
 Nach jeder Stufe wird gezielt etwas zerstört und wieder repariert. Was man einmal geübt hat, versetzt einen im Ernstfall nicht in Panik. Konkrete Übungen stehen in Abschnitt 4.
 
+### Verstehen statt nachbauen
+Jeder PR von Claude erklärt, wie die neuen Teile ineinandergreifen. Neue Fachbegriffe landen im Glossar. Wer einen PR reviewt, sollte danach in zwei Sätzen erklären können, was er tut – wenn nicht, ist eine Rückfrage im PR genau richtig.
+
 ### Entscheidungen kurz festhalten
-Jede wichtige Entscheidung bekommt ein kurzes Entscheidungsprotokoll (Architecture Decision Record) in `docs/adr/`: Was wurde entschieden, warum, welche Alternativen gab es. Das zwingt dazu, die eigenen Gründe zu formulieren, und wird Teil der Projektdokumentation.
+Jede wichtige Entscheidung bekommt ein kurzes Entscheidungsprotokoll (Architecture Decision Record) in `docs/adr/`: Was wurde entschieden, warum, welche Alternativen gab es. Claude bereitet Entscheidungen mit Optionen vor und schreibt das ADR; bei Entscheidungsübungen entscheidet der Mensch und begründet in zwei, drei Sätzen.
 
 Vorlage:
 
@@ -53,72 +59,92 @@ Was wurde verworfen und warum?
 Was wird dadurch einfacher, was schwieriger?
 ```
 
-Erste Kandidaten: FastAPI als Backend, Monorepo, Sitzungen statt JWT, Tageswechsel "faul" statt als Job, VPS vor Cloud, Caddy als Reverse Proxy.
+Kandidaten: API-Versionierung, Sitzungen statt JWT, Tageswechsel "faul" statt als Job, VPS vor Cloud, Caddy als Reverse Proxy.
 
 ### Eigene Notizen zu Stolpersteinen
-Wenn etwas mehr als eine halbe Stunde gekostet hat: Ursache und Lösung in zwei, drei Sätzen notieren (z. B. `docs/lessons-learned.md`). Das ist später Gold wert.
+Wenn etwas mehr als eine halbe Stunde gekostet hat: Ursache und Lösung in zwei, drei Sätzen in `docs/lessons-learned.md`. Das ist später Gold wert.
 
 ---
 
 ## 3. Arbeitsweise mit Claude
 
-Claude Code arbeitet als **Senior Developer und Tech Lead**, der Mensch als **Junior Developer und Product Owner**. Der Prozess (Sprints, Tickets, Pull Requests, Reviews) ist in `docs/arbeitsweise.md` beschrieben.
+Claude Code arbeitet als **Senior Developer und Tech Lead** und schreibt den Code; der Mensch ist **Product Owner und Junior** und steuert, reviewt, entscheidet mit und macht die DevOps-Arbeit an echten Systemen. Der Prozess steht in `docs/arbeitsweise.md`.
 
-### Frontend: der Senior liefert
-Claude Code setzt das Frontend selbst um, auf eigenen Branches mit PR. Der Junior reviewt leichtgewichtig. Regeln: keine Fachlogik, alle Texte über Übersetzungsschlüssel, API-Typen nur generiert.
+### Code: Claude liefert, du verstehst
+- Jeder PR hat den Abschnitt "Wie es ineinandergreift": was zur Laufzeit passiert, welche Teile zusammenspielen, wo es in der Architektur sitzt.
+- Neue Fachbegriffe stehen im selben PR im Glossar.
+- Ab und zu stellt Claude eine Verständnisfrage ("Was passiert, wenn …?") – freiwillig, als Selbstcheck.
 
-### Backend: der Junior baut, der Senior führt
-- Der Senior schreibt Tickets mit Vorgaben und Akzeptanzkriterien und entscheidet technische Fragen mit kurzer Begründung.
-- Der Junior implementiert die Kernlogik (Datenmodell, Tageswechsel, Lebenszyklus, Pool-Ziehung, Balance) selbst.
-- Gerüste oder ein Beispiel als Muster darf der Senior als ausdrückliche "Vorgabe" liefern; Routine ohne Lerneffekt übernimmt er auf Nachfrage.
-- Hilfe erfolgt gestuft: Rückfrage → Hinweis → Konzept → Fragment → Lösung (nur auf Wunsch).
+### Steuern: die fünf Hebel
+Effizient steuern heißt, diese Hebel bewusst einzusetzen:
 
-### DevOps: der Senior ist Lehrer
-- Erst manuell, dann Skript, dann Pipeline – der Junior führt alle Schritte selbst aus.
-- Der Senior erklärt das Warum und Alternativen, zeigt höchstens einzelne Bausteine, reviewt und führt selbst keine Befehle gegen Server oder Cloud aus.
-- Fehler werden gemeinsam über Hypothesen eingegrenzt; das ist selbst Lernziel.
+| Hebel | Was es bedeutet | Hier im Projekt |
+|---|---|---|
+| **Kontext** | Was der Agent dauerhaft weiß, damit man es nicht jedes Mal sagen muss | `CLAUDE.md`, Rules, Output Style, `docs/` |
+| **Schnitt** | Wie groß ein Auftrag ist: zu groß, und das Ergebnis ist schwer zu prüfen; zu klein, und man kleinst | ein PR pro Baustein |
+| **Prüfung** | Woran der Agent selbst merkt, dass etwas falsch ist | Tests, Typen, Linting, CI, Pflicht-Checks |
+| **Grenzen** | Was der Agent nicht darf | Branch Protection, Rechte in `.claude/settings.json`, Auto-Mode-Regeln |
+| **Kontrollpunkte** | Wo der Mensch bewusst hinschaut und entscheidet | PR-Review, Meilenstein-Rückblick |
+
+Geübt wird das so:
+- **Steuerungs-Hinweise:** Hätte sich eine Anfrage effizienter steuern lassen, sagt Claude es in ein, zwei Sätzen – sparsam, nur bei echtem Gewinn.
+- **Meilenstein-Rückblick:** Wo hat eine kurze Anweisung gereicht, wo musste nachgebessert werden?
+- **Nach M3:** Feedback und Features als Tickets an Claude formulieren – Steuern über Spezifikationen.
+
+### DevOps: du machst, Claude erklärt
+- Erst manuell (du am echten System), dann Skript, dann Pipeline (Claude schreibt, du verstehst und prüfst).
+- Claude schreibt Schritt-für-Schritt-Anleitungen mit Erklärung pro Schritt und führt selbst keine Befehle gegen Server oder Cloud aus.
 - Sicherheitsrisiken werden immer angesprochen, auch ungefragt.
-- Nach jeder Stufe schlägt der Senior eine Kaputt-mach-Übung vor; sie wird als `learning`-Ticket in den Sprint aufgenommen.
+- Nach jeder Stufe gibt es eine Kaputt-mach-Übung als `learning`-Ticket.
+
+### Entscheiden
+Bei folgenreichen Architekturfragen legt Claude Optionen mit Trade-offs und Empfehlung vor. Bei Entscheidungsübungen entscheidest du und begründest kurz – genau die Art Diskussion, die im Team mit Kollegen ansteht.
 
 ---
 
 ## 4. Lernpfad
 
-### M0 – Fundament
-**Lernen:** Projektstruktur in Python mit uv, Ruff und Pyright; Docker und Docker Compose lokal; erste GitHub-Actions-Pipeline.
-**Kaputt machen:**
-- Einen Typfehler einbauen und prüfen, dass die CI ihn findet.
-- Den Datenbank-Container löschen und wieder hochfahren: Was ist mit den Daten passiert? (Stichwort Volumes.)
+Pro Meilenstein: was du **verstehen** solltest, was du **selbst machst**, was du **kaputt machst** und worauf du beim **Steuern** achtest.
+
+### M0 – Fundament (erledigt)
+Projektstruktur mit uv, Ruff und Pyright; Docker Compose mit PostgreSQL; CI mit GitHub Actions, Pfadfiltern und Pflicht-Checks; Branch Protection. Kaputt-mach-Übungen zu CI und Volumes sind erledigt.
 
 ### M0.5 – Durchstich
 Reihenfolge:
-1. Minimale FastAPI mit `/api/health`, minimales Frontend, je ein Dockerfile, Docker Compose mit Caddy. Lokal alles unter einer Adresse.
-2. VPS von Hand einrichten: SSH-Schlüssel, eigener Nutzer, kein Root-Login, Firewall, automatische Sicherheitsupdates, Docker.
-3. Domain kaufen, DNS-Eintrag auf den Server setzen.
-4. Manuell deployen, HTTPS über Caddy (optional vorher einmal Nginx mit manuell geholtem Zertifikat, um zu verstehen, was Caddy automatisiert).
-5. Deploy-Skript schreiben.
-6. CI: Linting, Typen, Tests.
-7. CD: Images bauen, in die GitHub Container Registry schieben, per SSH deployen.
+1. API und Frontend als Container hinter Caddy, lokal unter einer Adresse; Frontend nutzt generierte API-Typen. *(Claude)*
+2. VPS von Hand einrichten: SSH-Schlüssel, eigener Nutzer, kein Root-Login, Firewall, automatische Sicherheitsupdates, Docker. *(du, mit Anleitung)*
+3. Domain kaufen, DNS-Eintrag auf den Server setzen. *(du)*
+4. Manuell deployen, HTTPS über Caddy. *(du, mit Anleitung)*
+5. Deploy-Skript. *(Claude schreibt, du führst aus)*
+6. CI: Linting, Typen, Tests. *(erledigt)*
+7. CD: Images bauen, in die GitHub Container Registry schieben, per SSH deployen. *(Claude schreibt den Workflow, du richtest Secrets und Rechte ein)*
 
-**Lernen:** Linux-Grundlagen, SSH, Firewall, DNS, TLS-Zertifikate, Reverse Proxy, Container-Registry, Secrets in GitHub.
+**Verstehen:** der Weg einer Anfrage (Browser → DNS → TLS → Caddy → API), Image vs. Container, Build-Zeit vs. Laufzeit, Reverse Proxy, Container-Registry, Secrets in GitHub, OpenAPI als Vertrag zwischen Backend und Frontend.
+**Selbst machen:** Linux-Grundlagen, SSH, Firewall, DNS, Zertifikate (über Caddy), Secrets.
 **Kaputt machen:**
 - Server neu starten: Kommt alles von selbst wieder hoch? (Restart-Policies.)
 - API-Container stoppen: Was sieht man im Browser, was im Uptime-Check?
 - Eine absichtlich fehlerhafte Version deployen und zurückrollen.
 - Ein Secret absichtlich falsch setzen und die Fehlermeldung finden.
+**Steuern:** Beobachten, wie CI und Pflicht-Checks die PRs eines Agenten absichern – und wo noch eine Prüfung fehlt.
 
 ### M1 – Kern-Backend
-**Lernen:** SQLAlchemy 2.0, Alembic-Migrationen, Pydantic Discriminated Unions, Tests mit Testcontainers, Transaktionen und Sperren in PostgreSQL.
+**Verstehen:** Schichten (Router → Service → Datenzugriff), ORM, Migrationen, Transaktionen und Sperren (Abschnitt 5.2), Discriminated Unions, warum Fachlogik "jetzt" als Parameter bekommt, Testarten und Testcontainers.
+**Selbst machen:** Tests lokal laufen lassen und lesen; im Review prüfen, ob jede Regel aus dem Konzept einen Test hat.
 **Kaputt machen:**
-- Den Tageswechsel zweimal parallel auslösen (Test mit zwei gleichzeitigen Anfragen) und prüfen, dass die Sperre greift. Dann die Sperre entfernen und beobachten, was ohne sie passiert.
-- Eine Migration schreiben, die fehlschlägt, und prüfen, was mit der Datenbank passiert (Transaktionen bei Migrationen).
+- Den Tageswechsel zweimal parallel auslösen und prüfen, dass die Sperre greift. Dann die Sperre entfernen und beobachten, was ohne sie passiert.
+- Eine Migration schreiben lassen, die fehlschlägt, und prüfen, was mit der Datenbank passiert (Transaktionen bei Migrationen).
 - Tageswechsel über zwei Wochen Abwesenheit simulieren.
+**Steuern:** Tests als Spezifikation – das Konzept ist der Maßstab, die Tests zeigen, ob der Agent es getroffen hat.
 
 ### M2 – Frontend
-**Lernen:** Kaum eigenes Lernen, Fokus auf Zusammenspiel: OpenAPI als Vertrag, generierte Typen, PWA-Installation auf dem eigenen Handy.
+**Verstehen:** Single Page Application, generierte Typen, Server-State und Caching (TanStack Query), Übersetzungsschlüssel, Service Worker und PWA-Installation.
+**Selbst machen:** Die App auf dem eigenen Handy installieren.
+**Steuern:** Gestaltung und Texte sind Produktentscheidungen – mit Beispielen und Screenshots statt abstrakter Beschreibungen steuern.
 
 ### M3 – Benutzbar
-**Lernen:** Sitzungen und Cookies (siehe Abschnitt 5.1), Passwort-Hashing, Backups mit `pg_dump`, Verschlüsselung, externer Speicher, Wiederherstellung.
+**Verstehen:** Sitzungen und Cookies (Abschnitt 5.1), Passwort-Hashing, Backups mit `pg_dump`, Verschlüsselung, externer Speicher, Uptime-Check.
+**Selbst machen:** Backup-Ziel und Uptime-Check einrichten, Secrets setzen, Wiederherstellung durchführen.
 **Kaputt machen:**
 - **Pflicht:** Die Datenbank auf einer Testinstanz (oder lokal) komplett löschen und aus dem echten Backup wiederherstellen. Zeit messen und Schritte in einem Wiederherstellungs-Dokument festhalten.
 - Das Sitzungs-Cookie im Browser manipulieren oder löschen und das Verhalten beobachten.

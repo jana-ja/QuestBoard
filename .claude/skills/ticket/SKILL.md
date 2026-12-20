@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Ein Ticket (GitHub Issue) nach der Team-Vorlage schreiben – Story, Task, Spike oder Bug – mit Akzeptanzkriterien, Vorgaben und Lernziel, aber ohne die Lösung vorwegzunehmen.
+description: Ein Ticket (GitHub Issue) nach der Team-Vorlage schreiben – Story, Task, Spike, Bug oder Lernübung – kurz für Claude, ausführlich für den Junior.
 argument-hint: "[Thema des Tickets]"
 ---
 
@@ -11,7 +11,13 @@ Thema: $ARGUMENTS
 Lies die relevanten Abschnitte in `docs/quest-board-prd.md` und `docs/quest-board-konzept.md`.
 Wähle den Typ: **story** (Nutzerwert), **task** (technisch), **spike** (zeitbegrenzt
 recherchieren, Ergebnis ist eine Entscheidung oder ein ADR), **bug**, **learning**
-(reine Übung, z. B. Kaputt-mach-Übung).
+(reine Übung, z. B. Kaputt-mach-Übung oder Entscheidungsübung).
+
+Wähle den Besitzer:
+- **senior** (Claude setzt um): kurzes Ticket – Ziel, Kontext, Akzeptanzkriterien,
+  bei Bedarf technische Vorgaben. Lernziel und Einstieg entfallen.
+- **junior** (Arbeit an echten Systemen, Übungen): ausführliches Ticket nach der Vorlage,
+  mit Anleitung oder Einstieg und Lernziel.
 
 ## Vorlage
 
@@ -34,20 +40,23 @@ Ein bis zwei Sätze: Was soll danach möglich sein und warum?
 - Gesetzt: … (z. B. Ort im Code, Bibliothek, Muster)
 - Frei wählbar: …
 
-## Lernziel
+## Lernziel (nur junior)
 Was soll der Junior danach verstanden haben?
 
-## Einstieg
-Zwei bis drei Hinweise, wo man anfängt – keine Lösung.
+## Anleitung oder Einstieg (nur junior)
+Bei Arbeit an echten Systemen: Schritte mit kurzer Erklärung, was jeder bewirkt.
+Bei Übungen: zwei bis drei Hinweise, wo man anfängt.
 Jeder Hinweis, der ein konkretes Verhalten eines Tools behauptet, wird vorher selbst
 überprüft (Doku lesen oder ausprobieren).
 
-Größe: 1 | 2 | 3 | 5 · Bereich: backend | frontend | infra | docs · Besitzer: junior | senior
+Bereich: backend | frontend | infra | docs · Besitzer: junior | senior
 ```
 
 ## Regeln
-- Tickets über 5 Punkte aufteilen.
+- Ein Ticket entspricht einem PR. Was sich nicht sinnvoll in einem PR reviewen lässt, wird geteilt.
 - Akzeptanzkriterien müssen prüfbar sein ("Endpunkt liefert 409, wenn …", nicht "funktioniert gut").
 - Bei Produktunklarheiten: **[PO]**-Frage stellen, bevor das Ticket angelegt wird.
-- Zeige das Ticket erst zur Freigabe, dann anlegen mit
-  `gh issue create --title "<typ>: <titel>" --label "<typ>,<bereich>,<besitzer>" --body-file -`.
+- `junior`-Tickets erst zur Freigabe zeigen. Eigene `senior`-Tickets innerhalb eines
+  abgestimmten Meilensteins darfst du direkt anlegen.
+- Anlegen mit
+  `gh issue create --title "<typ>: <titel>" --label "<typ>,<bereich>,<besitzer>" --milestone "<Meilenstein>" --body-file -`.

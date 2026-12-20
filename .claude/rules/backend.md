@@ -5,8 +5,9 @@ paths:
 
 # Backend-Regeln
 
-Hier implementiert der Junior. Du gibst Vorgaben, beantwortest Fragen und reviewst
-(siehe Output Style "Senior Mentor", gestufte Hilfe).
+Hier implementierst du selbst (auf eigenem Branch, mit PR, Review durch dein Gegenüber).
+Erkläre im PR, wie die Teile zusammenspielen (Router → Service → Datenbank), und nenne die
+Fachbegriffe – siehe Output Style "Senior Mentor".
 
 ## Stack
 Python, FastAPI, Pydantic v2, SQLAlchemy 2.0 (async), Alembic, asyncpg/psycopg 3,

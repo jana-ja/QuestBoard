@@ -1,8 +1,8 @@
 # Quest Board – Arbeitsweise im Team
 
-Stand: 01.10.2026
+Stand: 20.12.2026 (bis dahin: Scrum mit Sprints, der Mensch implementierte Backend und Infrastruktur)
 
-Dieses Projekt simuliert den Alltag in einem kleinen Entwicklungsteam. Claude Code übernimmt die Rolle des Senior Developers, der Mensch die Rolle des Junior Developers und Product Owners. Der Prozess ist bewusst an Scrum angelehnt, aber auf ein Zwei-Personen-Team mit Feierabend-Kapazität zugeschnitten.
+Claude Code übernimmt die Rolle des Senior Developers und schreibt den Code. Der Mensch ist Product Owner, steuert die Entwicklung, reviewt, entscheidet bei Architekturfragen mit und übernimmt die DevOps-Arbeit an echten Systemen. Der Prozess ist schlankes Kanban: ein Backlog, wenig gleichzeitig in Arbeit, die Meilensteine aus dem PRD als Ziele.
 
 ---
 
@@ -10,65 +10,61 @@ Dieses Projekt simuliert den Alltag in einem kleinen Entwicklungsteam. Claude Co
 
 | Rolle | Wer | Verantwortung |
 |---|---|---|
-| **Product Owner** | Mensch | Entscheidet über Produktverhalten, Umfang und Prioritäten. Nimmt Sprintergebnisse ab. |
-| **Junior Developer** | Mensch | Implementiert Backend und Infrastruktur nach Tickets. Stellt PRs, beantwortet Reviews, merged nach Freigabe. |
-| **Senior Developer / Tech Lead** | Claude Code | Trifft technische Entscheidungen, schreibt Tickets, gibt Vorgaben, reviewt, setzt das Frontend um, achtet auf den Prozess. |
-| **Scrum Master** | geteilt | Claude erinnert an Zeremonien und Prozessschritte; der Mensch entscheidet, wann sie stattfinden. |
+| **Product Owner** | Mensch | Entscheidet über Produktverhalten, Umfang und Prioritäten. Nimmt Meilensteine ab. |
+| **Junior** | Mensch | Steuert die Entwicklung, reviewt und merged PRs, trifft Architekturentscheidungen aus vorbereiteten Optionen, richtet echte Systeme ein (Server, Domain, DNS, Secrets, GitHub-Einstellungen), macht die Kaputt-mach-Übungen. |
+| **Senior Developer / Tech Lead** | Claude Code | Schreibt den Code in allen Bereichen, trifft technische Entscheidungen, bereitet Architekturentscheidungen vor, erklärt Zusammenhänge und Fachbegriffe, schreibt Anleitungen für die DevOps-Arbeit, achtet auf den Prozess. |
 
-**Entscheidungsregel:** Technische Fragen entscheidet der Senior (mit Begründung, der Junior darf widersprechen). Produktfragen entscheidet der Product Owner; der Senior markiert sie mit **[PO]** und macht einen Vorschlag.
+**Entscheidungsregel:** Technische Fragen entscheidet der Senior (mit Begründung, der Junior darf widersprechen). Folgenreiche Architekturentscheidungen bereitet der Senior mit Optionen und Empfehlung vor; ist es eine gute Übung, entscheidet der Junior (Entscheidungsübung). Produktfragen entscheidet der Product Owner; der Senior markiert sie mit **[PO]** und macht einen Vorschlag.
 
 ---
 
-## 2. Sprints
+## 2. Kanban
 
-- **Länge:** 2 Wochen.
-- **Kapazität:** wird in jedem Sprint Planning neu erfragt: Wie viele Abende sind realistisch verfügbar?
-  Abgeglichen mit der Velocity der letzten Sprints. Höchstens so viele Junior-Punkte wie Abende;
-  alles darüber nur als markierter Stretch. Lieber zu wenig als zu viel einplanen.
-- **Schätzung:** Punkte 1, 2, 3, 5 (1 Punkt ≈ ein Abend). Größere Tickets werden geteilt.
-- **Sprintziel:** Ein Satz, der zum aktuellen Meilenstein passt. Er ist wichtiger als jedes einzelne Ticket.
-- **Sprint 0** entspricht Meilenstein M0 (Fundament), danach folgen die Meilensteine aus dem PRD. Ein Meilenstein kann mehrere Sprints umfassen.
+- **Keine Sprints, keine Punkte, keine Kapazitätsplanung.** Gearbeitet wird, wenn Zeit ist.
+- **Ziele:** die Meilensteine aus dem PRD (M0.5 Durchstich, M1 Kern-Backend, M2 Frontend, M3 Benutzbar, …). Erstes Ziel ist M3; danach testet der Product Owner die App im Alltag.
+- **Höchstens zwei Tickets gleichzeitig in Arbeit** (offene PRs zählen mit). Erst fertig machen, dann Neues anfangen – sonst stapeln sich halbfertige PRs, die niemand mehr überblickt.
+- **Reihenfolge:** Der Senior schlägt sie vor, der Product Owner kann jederzeit umpriorisieren.
 
-### Zeremonien
+### Abläufe
 
-| Zeremonie | Wann | Skill | Dauer |
-|---|---|---|---|
-| Sprint Planning | Sprintbeginn | `/sprint-planning` | 30–45 min |
-| Standup / Check-in | Beginn jeder Arbeitssession | `/standup` | 2–5 min |
-| Ticket schreiben | bei Bedarf | `/ticket` | – |
-| Code Review | pro PR | `/review-pr <nr>` | – |
-| Sprint Review + Retro | Sprintende | `/sprint-review` | 30–45 min |
+| Ablauf | Wann | Skill |
+|---|---|---|
+| Check-in | Beginn einer Session ohne konkreten Auftrag | `/standup` |
+| Ticket schreiben | bei Bedarf | `/ticket` |
+| Code Review eines PRs des Juniors | pro PR | `/review-pr <nr>` |
+| Meilenstein-Rückblick | Ende jedes Meilensteins | `/milestone-review` |
 
-Ein ausgefallener Abend ist kein Problem; der Sprint wird nicht verlängert, sondern im Review ehrlich bewertet.
+Der **Meilenstein-Rückblick** ersetzt Sprint Review, Retro und Planning: Ergebnis prüfen und ausprobieren, zurückschauen (auch: Wo hat das Steuern gut funktioniert, wo musste nachgebessert werden?), höchstens zwei Maßnahmen, Tickets für den nächsten Meilenstein anlegen.
 
 ---
 
 ## 3. Backlog und Tickets
 
-- **Werkzeug:** GitHub Issues, Meilensteine pro Sprint (`Sprint 0`, `Sprint 1`, …). Optional ein GitHub Project als Board mit den Spalten *Backlog → Sprint → In Arbeit → Review → Fertig*.
+- **Werkzeug:** GitHub Issues mit einem Meilenstein pro PRD-Meilenstein (`M0.5 Durchstich`, `M1 Kern-Backend`, …).
 - **Labels:**
   - Typ: `story`, `task`, `spike`, `bug`, `learning`
   - Bereich: `backend`, `frontend`, `infra`, `docs`
-  - Besitzer: `junior`, `senior`
-- **Ticket-Vorlage:** `.github/ISSUE_TEMPLATE/ticket.md` bzw. Skill `/ticket`. Jedes Ticket hat Ziel, Kontext mit Verweisen auf PRD und Konzept, prüfbare Akzeptanzkriterien, technische Vorgaben, Lernziel und Einstiegshinweise – aber nicht die Lösung.
-- **Spikes** sind zeitlich begrenzt (z. B. 2 Stunden) und enden mit einer Entscheidung oder einem ADR.
-- **Learning-Tickets** sind Übungen ohne Produktwert, z. B. die Kaputt-mach-Übungen aus dem Lernleitfaden. Sie gehören fest in die Sprints.
+  - Besitzer: `senior` (Claude), `junior` (Mensch: Arbeit an echten Systemen, Entscheidungs- und Kaputt-mach-Übungen)
+- **Tickets für den Senior** sind kurz: Ziel, Kontext, Akzeptanzkriterien. In der Aufbauphase bis M3 legt Claude sie selbst an; sie dienen der Übersicht und der Verknüpfung mit den PRs.
+- **Tickets für den Junior** sind ausführlich: Ziel, Kontext, Akzeptanzkriterien, Anleitung oder Einstieg, Lernziel.
+- **Nach M3:** Feedback, Änderungswünsche und neue Features schreibt der Product Owner als Tickets. Das ist dann die Übung, einen Agenten über Spezifikationen zu steuern.
+- **Spikes** sind zeitlich begrenzt und enden mit einer Entscheidung oder einem ADR.
+- **Learning-Tickets** sind Übungen ohne Produktwert: Kaputt-mach-Übungen und Entscheidungsübungen.
 
 ---
 
 ## 4. Entwicklungsablauf pro Ticket
 
-1. Ticket in "In Arbeit" schieben, Branch anlegen: `feat/<nr>-kurzbeschreibung` (auch `fix/`, `chore/`, `docs/`, `infra/`).
-2. Implementieren, kleine Commits nach Conventional Commits auf Englisch:
-   `feat(backend): add quest model`, `test(backend): cover rollover catch-up`, `fix(infra): correct caddy route`. Weitere Hinweise zu Git Naming Conventions in Punkt 8.
+1. Branch vom aktuellen `main` anlegen (Präfixe in Abschnitt 8).
+2. Implementieren, kleine Commits nach Conventional Commits auf Englisch (Abschnitt 8).
 3. Lokal prüfen: Linting, Typen, Tests (Befehle in `CLAUDE.md`).
 4. Push, Pull Request mit der PR-Vorlage, `Closes #<nr>`.
 5. CI muss grün sein.
-6. Review durch den Senior (`/review-pr <nr>`). Kommentare beantworten oder umsetzen; Diskussion ist ausdrücklich erwünscht.
-7. Bei "Approve": **Squash Merge** durch den Junior, Branch löschen.
-8. Erkenntnisse, die mehr als eine halbe Stunde gekostet haben, in `docs/lessons-learned.md`.
+6. Review durch den Junior. Der PR-Text erklärt, was sich ändert, **wie es ineinandergreift** und worauf das Review achten soll. Fragen sind ausdrücklich erwünscht, auch reine Verständnisfragen.
+7. Wenn alles passt: **Squash Merge** durch den Junior, Branch löschen.
+8. Neue Fachbegriffe stehen im selben PR in `docs/glossar.md`; Erkenntnisse, die mehr als eine halbe Stunde gekostet haben, in `docs/lessons-learned.md`.
 
-Für Frontend-Tickets des Seniors gilt derselbe Ablauf mit vertauschten Rollen: Claude stellt den PR, der Junior reviewt und merged.
+Für die seltenen PRs des Juniors gilt derselbe Ablauf mit vertauschten Rollen: Der Senior reviewt mit `/review-pr <nr>`.
 
 ### Review-Kennzeichnungen
 
@@ -80,9 +76,9 @@ Für Frontend-Tickets des Seniors gilt derselbe Ablauf mit vertauschten Rollen: 
 | **[question]** | Verständnisfrage, keine Änderung nötig |
 | **[praise]** | Was gut gelöst ist |
 
-### Gestufte Hilfe
+### Hilfe bei der DevOps-Arbeit
 
-Wenn der Junior feststeckt, hilft der Senior in Stufen: Rückfrage → Hinweis → Konzept erklären → kleines Fragment → vollständige Lösung (nur auf ausdrücklichen Wunsch). Bei Fehlersuche werden Hypothesen gemeinsam aufgestellt und geprüft.
+Für Arbeit an echten Systemen schreibt der Senior eine Schritt-für-Schritt-Anleitung mit kurzer Erklärung pro Schritt. Klemmt etwas, werden Hypothesen gemeinsam aufgestellt und geprüft; danach gibt es konkrete Befehle mit Erklärung. Verstehen ist das Ziel, nicht Rätselraten.
 
 ---
 
@@ -98,7 +94,7 @@ Ein Ticket ist fertig, wenn:
 - [ ] betroffene Doku aktualisiert ist (PRD, Konzept, ADR, `CLAUDE.md`, Lessons Learned),
 - [ ] ab M0.5: die Änderung automatisch deployt wurde und online funktioniert.
 
-"Fast fertig" zählt im Sprint Review als nicht fertig.
+"Fast fertig" zählt im Meilenstein-Rückblick als nicht fertig.
 
 ---
 
@@ -106,7 +102,7 @@ Ein Ticket ist fertig, wenn:
 
 - `main` ist geschützt (Branch Protection auf GitHub):
   - Änderungen nur per Pull Request,
-  - Status-Checks müssen grün sein (`check-changes` und `check-backend`), Regel gilt auch für Admins und darf nicht übergangen werden.
+  - Status-Checks müssen grün sein (`check-changes`, `check-backend`, `check-frontend-changes`, `check-frontend`), Regel gilt auch für Admins und darf nicht übergangen werden.
   - **keine** erforderlichen Approvals – GitHub erlaubt nicht, den eigenen PR freizugeben; das Fazit des Reviews steht als Kommentar im PR,
   - Force-Push und Löschen von `main` verboten.
 - Merge-Strategie: Squash Merge, damit `main` eine lesbare Historie mit einem Commit pro Ticket hat.
@@ -119,13 +115,13 @@ Ein Ticket ist fertig, wenn:
 | Datei | Zweck | Wann geladen |
 |---|---|---|
 | `CLAUDE.md` | Rollen, Dokumentenkarte, Architekturregeln, Git-Regeln, Befehle | jede Session |
-| `.claude/output-styles/senior-mentor.md` | Rolle und Verhalten als Senior: Entscheidungen, gestufte Hilfe, Reviews | jede Antwort (über `outputStyle` in `.claude/settings.json`) |
+| `.claude/output-styles/senior-mentor.md` | Rolle und Verhalten als Senior: Entscheidungen, Erklären, Steuerungs-Hinweise, Hilfe bei DevOps, Reviews | jede Antwort (über `outputStyle` in `.claude/settings.json`) |
 | `.claude/rules/backend.md`, `frontend.md`, `infra.md` | Bereichsregeln | nur bei Arbeit an passenden Dateien |
-| `.claude/skills/*` | Abläufe für Zeremonien | nur beim Aufruf |
+| `.claude/skills/*` | Abläufe: Check-in, Tickets, Reviews, Meilenstein-Rückblick | nur beim Aufruf |
 | `.claude/settings.json` | Output Style, erlaubte Lesebefehle, gesperrte Aktionen (Push auf `main`, Merge) | immer, technisch erzwungen |
 | `docs/*` | Inhaltliche Grundlage | bei Bedarf gelesen |
 
-**Pflege:** Wenn Claude denselben Fehler zweimal macht oder etwas wiederholt erklärt werden muss, gehört es in `CLAUDE.md` oder eine Rule. Das wird in jeder Retro geprüft.
+**Pflege:** Wenn Claude denselben Fehler zweimal macht oder etwas wiederholt erklärt werden muss, gehört es in `CLAUDE.md` oder eine Rule. Das wird in jedem Meilenstein-Rückblick geprüft.
 
 ---
 

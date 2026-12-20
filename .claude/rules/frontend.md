@@ -5,7 +5,7 @@ paths:
 
 # Frontend-Regeln
 
-Hier implementierst du selbst (auf eigenem Branch, mit PR, Review durch den Junior).
+Hier implementierst du selbst (auf eigenem Branch, mit PR, Review durch dein Gegenüber).
 
 ## Stack
 TypeScript, React (SPA), Vite, vite-plugin-pwa, TanStack Query, openapi-typescript +
