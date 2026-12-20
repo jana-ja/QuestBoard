@@ -74,6 +74,9 @@ Ein abgeschlossener Ordner mit dem Python-Interpreter und den Paketen eines Proj
 
 ## Container und Betrieb
 
+**Bad Gateway (502)**
+Der HTTP-Status, den ein Reverse Proxy schickt, wenn er den Dienst dahinter nicht erreicht. Im Projekt: Caddy antwortet unter `/api` mit 502, wenn der Container `api` nicht läuft.
+
 **Build-Cache**
 Docker merkt sich jede Schicht (Layer) eines Images und baut sie nur neu, wenn sich ihre Eingaben geändert haben – ab der ersten geänderten Schicht wird alles danach neu gebaut. Deshalb installiert `backend/Dockerfile` zuerst nur die Abhängigkeiten aus `uv.lock` und kopiert erst danach den Code.
 
@@ -104,8 +107,14 @@ Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container 
 **Layer (Schicht)**
 Die Änderung am Dateisystem, die eine Anweisung im Dockerfile bewirkt; ein Image ist ein Stapel solcher Schichten. `RUN`, `COPY` und `ADD` erzeugen je einen Layer (`RUN a && b` ist einer), `ENV`, `USER`, `EXPOSE` und `CMD` ändern nur Metadaten; beim Multi-Stage-Build landen nur die Layer der letzten Stufe im Image – ansehen mit `docker history quest_board-api`.
 
+**Loopback**
+Eine virtuelle Netzwerkschnittstelle (`lo`, Adresse `127.0.0.1`), über die ein System nur mit sich selbst spricht. Jeder Container hat sein eigenes Loopback – lauscht die API dort, ist sie von außen nicht erreichbar (Kaputt-mach-Übung zu #19: `--host 0.0.0.0` in `backend/Dockerfile`).
+
 **Multi-Stage-Build**
 Ein Dockerfile mit mehreren `FROM`-Abschnitten: Im ersten wird gebaut (mit Werkzeugen wie uv), ins Endergebnis wird nur das Nötige kopiert. Im Projekt: Der Builder erzeugt die `.venv`, das Laufzeit-Image enthält nur sie – kein uv, kein Quellcode, keine Dev-Abhängigkeiten.
+
+**Network Namespace**
+Ein eigener Netzwerkbereich mit eigenen Schnittstellen, IP-Adressen und Ports; jeder Container hat einen. Deshalb ist `127.0.0.1` im Container ein anderer Ort als `127.0.0.1` auf dem Mac, und Container sprechen über das Compose-Netz miteinander (`api:8000`).
 
 **Non-root-User**
 Ein Prozess im Container läuft als normaler Benutzer statt als `root`. Gelingt ein Angriff auf die App, hat der Angreifer im Container weniger Rechte. Im Projekt: Benutzer `app` in `backend/Dockerfile`.
@@ -120,7 +129,7 @@ Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinte
 Ein vertraulicher Wert wie ein Passwort oder Schlüssel. Gehört nie ins Repository; im Projekt in `infra/.env`, später in GitHub Actions Secrets und auf dem Server.
 
 **TLS-Terminierung**
-Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahinter unverschlüsseltes HTTP mit den Diensten. Im Projekt ab #20: Caddy hält das Zertifikat; die API im internen Docker-Netz braucht keins.
+Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahinter unverschlüsseltes HTTP mit den Diensten. Im Projekt sobald Server und Domain da sind: Caddy hält das Zertifikat; die API im internen Docker-Netz braucht keins.
 
 **Volume**
 Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
@@ -180,7 +189,7 @@ Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt:
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
 
 **Dev-Server-Proxy**
-Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das in Produktion Caddy übernimmt (#20). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
+Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das im Compose-Stack Caddy übernimmt (`infra/Caddyfile`). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
 
 **i18n (Internationalisierung)**
 Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); die Struktur mit react-i18next folgt in M2.
@@ -189,7 +198,7 @@ Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen;
 Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. der Health-Status oder später das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/health/HealthStatus.tsx`.
 
 **SPA (Single Page Application)**
-Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen Fallback auf `index.html` (#20).
+Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen **SPA-Fallback**: Unbekannte Pfade wie `/board` bekommen `index.html`, sonst gäbe es beim Neuladen einen 404. Im Projekt: `try_files {path} /index.html` in `infra/Caddyfile`.
 
 **Tree Shaking**
 Beim Bündeln fliegt Code raus, der nirgends importiert wird – auch ungenutzte Teile von Bibliotheken. Hält `frontend/dist/` klein.

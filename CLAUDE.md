@@ -53,11 +53,11 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 - Frontend checken: `cd frontend && npm run lint` · `npm run typecheck` · `npm run build`
 - Lokal entwickeln:
   - einmalig einrichten: `infra/.env.example` nach `infra/.env` kopieren und Werte eintragen.
-  - container starten (db): `cd infra && docker compose up -d`
+  - container starten (caddy, api, db): `cd infra && docker compose up -d` → http://127.0.0.1:8080
   - api starten: `cd backend && uv run uvicorn --factory quest_board.main:create_app`
-  - api im Container starten (statt lokal, gleicher Port 8000): `cd infra && docker compose up -d --build api`
+  - nach Code-Änderungen Images neu bauen: `cd infra && docker compose up -d --build`
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
-  - container stoppen (db): `cd infra && docker compose down`
+  - container stoppen: `cd infra && docker compose down`
   - container stoppen und db Daten löschen: `cd infra && docker compose down -v`
 - API-Typen neu erzeugen (nach jeder Änderung an der API, beide Dateien mit committen): `cd frontend && npm run api:generate` → `backend/openapi.json` und `frontend/src/api/schema.d.ts`
 
