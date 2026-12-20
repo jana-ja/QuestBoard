@@ -1,0 +1,9 @@
+{
+  "name": "quest-board-api-types",
+  "private": true,
+  "description": "Isolated toolchain for generating API types. openapi-typescript needs the TypeScript 5 compiler API, which TypeScript 7 no longer offers.",
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

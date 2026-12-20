@@ -77,6 +77,9 @@ Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projek
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
 
+**Docker-DNS**
+Im Netz eines Compose-Projekts ist jeder Dienst unter seinem Namen erreichbar, z. B. `api` oder `db` statt einer IP-Adresse. So leitet Caddy später `/api` an `http://api:8000` weiter, und die API erreicht die Datenbank unter `db:5432`.
+
 **Dockerfile**
 Die Bauanleitung für ein Image: Basis-Image, Schritte, Startbefehl. Im Projekt: `backend/Dockerfile` für die API.
 
@@ -99,13 +102,33 @@ Ein Prozess im Container läuft als normaler Benutzer statt als `root`. Gelingt 
 Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:5432:5432`. Die Bindung an `127.0.0.1` macht den Dienst nur lokal erreichbar.
 
 **Reverse Proxy**
-Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinter weiterleitet – oft auch für HTTPS zuständig. Im Projekt: Caddy (`/` → Frontend, `/api` → API).
+Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinter weiterleitet – oft auch für HTTPS zuständig. Er steht vor dem Server und handelt in dessen Namen; ein **Forward Proxy** steht dagegen vor dem Client und handelt in dessen Namen, z. B. ein Firmen-Proxy fürs Surfen. Im Projekt: Caddy (`/` → Frontend, `/api` → API) und lokal der Vite-Dev-Server-Proxy.
 
 **Secret**
 Ein vertraulicher Wert wie ein Passwort oder Schlüssel. Gehört nie ins Repository; im Projekt in `infra/.env`, später in GitHub Actions Secrets und auf dem Server.
 
+**TLS-Terminierung**
+Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahinter unverschlüsseltes HTTP mit den Diensten. Im Projekt ab #20: Caddy hält das Zertifikat; die API im internen Docker-Netz braucht keins.
+
 **Volume**
 Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
+
+## Web und Browser
+
+**CDN (Content Delivery Network)**
+Ein Netz von Servern, das statische Dateien wie Skripte, Bilder oder Schriften nah beim Nutzer ausliefert. Funktioniert über Origin-Grenzen hinweg, weil die SOP das Laden solcher Dateien erlaubt; im Projekt nutzen wir keins, Caddy liefert alles selbst aus.
+
+**CORS (Cross-Origin Resource Sharing)**
+Lockert die SOP gezielt: Der Server schickt Header wie `Access-Control-Allow-Origin` mit der Liste erlaubter Origins, dann darf JavaScript von dort die Antwort lesen. Schützt Nutzer im Browser, nicht die API; im Projekt brauchen wir es nicht, weil Frontend und API unter einem Origin laufen.
+
+**Origin**
+Die Kombination aus Schema, Host und Port, z. B. `http://localhost:5173`. Schon ein anderer Port ist ein anderer Origin – `http://127.0.0.1:8000` ist für den Browser fremd, auch wenn beides auf demselben Rechner läuft.
+
+**Preflight**
+Vor einer „nicht einfachen“ Anfrage an einen fremden Origin (z. B. POST mit JSON) fragt der Browser per `OPTIONS` nach, ob sie erlaubt ist. Antwortet der Server ohne passende CORS-Header, wird die eigentliche Anfrage gar nicht erst gesendet.
+
+**Same-Origin Policy (SOP)**
+Sicherheitsregel im Browser: JavaScript darf Antworten nur von seinem eigenen Origin lesen; Bilder, Skripte und CSS von anderen Origins dürfen geladen werden. Im Projekt der Grund für den Dev-Server-Proxy und für die Architekturregel „Frontend und API unter einer Domain“.
 
 ## Backend
 
@@ -119,21 +142,45 @@ Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt
 In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
 
 **OpenAPI**
-Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; das Frontend generiert daraus seine Typen (#28).
+Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; `python -m quest_board.export_openapi` schreibt es ohne laufenden Server nach `backend/openapi.json`, und das Frontend generiert daraus seine Typen.
 
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
 
 ## Frontend
 
+**API-Client (typisiert)**
+Eine kleine Bibliothek, über die das Frontend die API aufruft und die dabei Pfade, Parameter und Antworten aus den generierten Typen kennt. Ein Tippfehler im Pfad oder ein falsches Feld fällt schon bei `npm run typecheck` auf. Im Projekt: `openapi-fetch` in `frontend/src/api/client.ts`.
+
 **Build**
 Der Schritt, der Quellcode in auslieferbare Dateien übersetzt und bündelt. Im Projekt: `npm run build` erzeugt `frontend/dist/`.
+
+**Bundling**
+Beim Build folgt Vite allen Imports ab `main.tsx` und packt den Code samt Bibliotheken in wenige Dateien, statt hunderte Einzeldateien auszuliefern. Im Projekt: `frontend/dist/assets/index-<hash>.js`.
+
+**Cache Busting (Content-Hash)**
+Der Dateiname enthält einen Hash des Inhalts (`index-DTTsnj6E.js`); ändert sich der Code, ändert sich der Name. So darf der Browser die Datei lange cachen und bekommt nach einem Deployment trotzdem sofort die neue Version.
+
+**Codegenerierung (API-Typen)**
+Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle.
 
 **Dev-Server mit HMR**
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
 
+**Dev-Server-Proxy**
+Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das in Produktion Caddy übernimmt (#20). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
+
+**i18n (Internationalisierung)**
+Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); die Struktur mit react-i18next folgt in M2.
+
+**Server State**
+Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. der Health-Status oder später das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/health/HealthStatus.tsx`.
+
 **SPA (Single Page Application)**
 Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen Fallback auf `index.html` (#20).
+
+**Tree Shaking**
+Beim Bündeln fliegt Code raus, der nirgends importiert wird – auch ungenutzte Teile von Bibliotheken. Hält `frontend/dist/` klein.
 
 ## Arbeiten mit KI-Agenten
 
