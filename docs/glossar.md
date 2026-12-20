@@ -104,18 +104,30 @@ Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt
 In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
 
 **OpenAPI**
-Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; das Frontend generiert daraus seine Typen (#28).
+Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; `python -m quest_board.export_openapi` schreibt es ohne laufenden Server nach `backend/openapi.json`, und das Frontend generiert daraus seine Typen.
 
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
 
 ## Frontend
 
+**API-Client (typisiert)**
+Eine kleine Bibliothek, über die das Frontend die API aufruft und die dabei Pfade, Parameter und Antworten aus den generierten Typen kennt. Ein Tippfehler im Pfad oder ein falsches Feld fällt schon bei `npm run typecheck` auf. Im Projekt: `openapi-fetch` in `frontend/src/api/client.ts`.
+
 **Build**
 Der Schritt, der Quellcode in auslieferbare Dateien übersetzt und bündelt. Im Projekt: `npm run build` erzeugt `frontend/dist/`.
 
+**Codegenerierung (API-Typen)**
+Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle.
+
 **Dev-Server mit HMR**
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
+
+**Dev-Server-Proxy**
+Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das in Produktion Caddy übernimmt (#20). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
+
+**Server State**
+Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. der Health-Status oder später das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/health/HealthStatus.tsx`.
 
 **SPA (Single Page Application)**
 Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen Fallback auf `index.html` (#20).
