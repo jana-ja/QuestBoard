@@ -43,6 +43,10 @@ die Daten mit `docker compose down -v` löschen.
 | `docker compose down` | Entfernt den Container; die Daten im Volume bleiben erhalten |
 | `docker compose down -v` | Entfernt Container **und Volume – alle Daten sind weg** |
 
+**Wichtig:** `docker compose up` baut ein Image nur, wenn es noch keins gibt – Änderungen an
+Code oder Dockerfile landen erst mit `--build` im Container. Im Zweifel prüfen, womit ein
+Container wirklich läuft: `docker inspect quest_board-api-1 --format '{{json .Config.Cmd}}'`.
+
 Restart-Policy ist `unless-stopped`: Nach einem Absturz oder Neustart von Docker starten die
 Dienste von selbst wieder, außer sie wurden von Hand gestoppt.
 
