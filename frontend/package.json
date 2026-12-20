@@ -8,9 +8,14 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint --type-aware --deny-warnings",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api:generate": "npm run api:export && npm run api:types",
+    "api:export": "uv --directory ../backend run python -m quest_board.export_openapi openapi.json",
+    "api:types": "npm ci --prefix tools/api-types --silent && tools/api-types/node_modules/.bin/openapi-typescript ../backend/openapi.json --output src/api/schema.d.ts"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
