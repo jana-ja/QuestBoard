@@ -203,17 +203,32 @@ Der Browser nennt den gewünschten Hostnamen unverschlüsselt in der ersten Nach
 **App Factory**
 Eine Funktion, die die Anwendung erzeugt, statt sie beim Import als globale Variable anzulegen – praktisch für Tests und Konfiguration. Im Projekt: `create_app()` in `backend/src/quest_board/main.py`.
 
+**Connection Pool**
+Ein Vorrat offener Datenbankverbindungen, die Anfragen sich ausleihen und zurückgeben, statt jedes Mal neu zu verbinden. Im Projekt: die Engine in `backend/src/quest_board/main.py`; `pool_pre_ping` tauscht Verbindungen aus, die einen Neustart der Datenbank nicht überlebt haben.
+
+**Dependency Injection**
+Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen. Im Projekt: Ein Endpunkt gibt `SessionDep` als Parameter an, und FastAPI reicht ihm pro Anfrage eine Datenbank-Session.
+
 **Endpunkt**
 Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt nach Aktionen benannt (`POST /api/instances/{id}/complete`).
 
 **Fixture**
 In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
 
+**Migration**
+Ein versioniertes Skript, das das Datenbankschema von einem Stand zum nächsten bringt, wie ein Commit für die Tabellenstruktur. Im Projekt: Alembic mit `backend/src/quest_board/migrations/`; die Datenbank merkt sich in `alembic_version`, welcher Stand gilt.
+
 **OpenAPI**
 Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Antworten. FastAPI erzeugt es automatisch; `python -m quest_board.export_openapi` schreibt es ohne laufenden Server nach `backend/openapi.json`, und das Frontend generiert daraus seine Typen.
 
+**ORM (Object-Relational Mapper)**
+Übersetzt zwischen Tabellenzeilen und Objekten im Code, sodass man selten SQL von Hand schreibt. Im Projekt: SQLAlchemy; alle Tabellen erben von `Base` in `backend/src/quest_board/db/base.py`.
+
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
+
+**Testcontainers**
+Eine Bibliothek, die für die Dauer eines Testlaufs echte Dienste als Wegwerf-Container startet. Im Projekt: `backend/tests/conftest.py` startet PostgreSQL 18, damit Tests dieselbe Datenbank sehen wie die Produktion.
 
 ## Frontend
 

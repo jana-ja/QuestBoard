@@ -50,11 +50,13 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 ## Befehle
 
 - Backend checken: `cd backend && uv run pytest` · `uv run ruff check --fix` · `uv run ruff format` · `uv run pyright`
+  - Die Tests brauchen ein laufendes Docker (Testcontainers).
+- Migration erzeugen (Container `db` muss laufen und auf `head` sein): `cd backend && uv run alembic revision --autogenerate -m "<beschreibung>"` · anwenden: `uv run alembic upgrade head`
 - Frontend checken: `cd frontend && npm run lint` · `npm run typecheck` · `npm run build`
 - Lokal entwickeln:
   - einmalig einrichten: `infra/.env.example` nach `infra/.env` kopieren und Werte eintragen.
   - container starten (caddy, api, db): `cd infra && docker compose up -d` → http://127.0.0.1:8080
-  - api starten: `cd backend && uv run uvicorn --factory quest_board.main:create_app`
+  - api starten (braucht den Container `db`): `cd backend && uv run uvicorn --factory quest_board.main:create_app`
   - nach Code-Änderungen Images neu bauen: `cd infra && docker compose up -d --build`
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
   - container stoppen: `cd infra && docker compose down`

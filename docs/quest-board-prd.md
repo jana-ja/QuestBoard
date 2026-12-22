@@ -144,8 +144,8 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | Framework | FastAPI | OpenAPI-Beschreibung wird automatisch erzeugt |
 | Server | Uvicorn | |
 | Modelle, Validierung | Pydantic v2 | Discriminated Unions für Seite, Wiederholung, Verbindlichkeit |
-| Datenbankzugriff | SQLAlchemy 2.0 (async) | Core für SQL-nahe Auswertungen, ORM wo praktisch |
-| Treiber | asyncpg oder psycopg 3 | async-fähig |
+| Datenbankzugriff | SQLAlchemy 2.x (async) | Core für SQL-nahe Auswertungen, ORM wo praktisch |
+| Treiber | psycopg 3 | async für die API, sync für Alembic |
 | Migrationen | Alembic | |
 | Paketverwaltung | uv | |
 | Codequalität | Ruff (Linting, Formatierung), Pyright im strikten Modus | |

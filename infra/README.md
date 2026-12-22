@@ -73,7 +73,9 @@ Prüfen:
 curl http://127.0.0.1:8080/api/health
 ```
 
-Läuft die API nicht, antwortet Caddy unter `/api` mit `502 Bad Gateway`.
+Läuft die API nicht, antwortet Caddy unter `/api` mit `502 Bad Gateway`. Läuft sie, erreicht aber
+die Datenbank nicht, antwortet sie selbst mit `503` und `health.database_unavailable`; der Grund
+steht in `docker compose logs api`.
 
 **Zwei Wege lokal:** Der Stack hier zeigt das Zusammenspiel wie in Produktion. Für die tägliche
 Arbeit am Code bleibt `uv run uvicorn …` (Port 8000) plus `npm run dev` (Port 5173) schneller,

@@ -22,6 +22,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "`health.database_unavailable`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -29,6 +39,20 @@
   },
   "components": {
     "schemas": {
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse",
+        "description": "Same shape as FastAPI's HTTPException: detail holds a code, not a sentence."
+      },
       "HealthResponse": {
         "properties": {
           "status": {
