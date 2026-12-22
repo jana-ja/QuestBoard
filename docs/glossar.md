@@ -160,14 +160,23 @@ Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Conta
 **Authentifizierung und Autorisierung**
 Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung klärt, was diese Person darf. Im Projekt auf dem Server: Passwort bei `sudo` und die Regeln in `/etc/sudoers`; später in der App: Anmeldung und die Prüfung nach Besitzer.
 
+**Basic Auth**
+Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und schickt beides bei jeder Anfrage mit, darum nur über HTTPS sicher. Im Projekt: vorläufiger Schutz der Seite in `infra/Caddyfile`, bis die Anmeldung in M3 kommt.
+
 **Deploy Key**
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
+
+**Fail Closed**
+Fehlt etwas oder geht etwas schief, bleibt die Tür zu statt offen (Gegenteil: Fail Open). Im Projekt: Ohne `BASIC_AUTH_HASH` startet Caddy nicht, statt die Seite ungeschützt auszuliefern.
 
 **Forced Command**
 Eine Einstellung in `authorized_keys`, die einen SSH-Schlüssel auf einen einzigen Befehl festlegt, egal was der Client ausführen möchte. Im Projekt: Der Schlüssel von GitHub Actions kann auf dem Server nur `deploy.sh` starten.
 
 **Härtung (Hardening)**
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
+
+**Hash (Passwort-Hash)**
+Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen lässt; geprüft wird, indem man die Eingabe genauso hasht. Verfahren wie bcrypt oder Argon2 sind absichtlich langsam, damit massenhaftes Raten teuer wird. Im Projekt: `BASIC_AUTH_HASH` auf dem Server, ab M3 die Passwörter der Nutzer.
 
 **Known Hosts**
 Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schlüssel nicht, bricht er ab, weil sich jemand als der Server ausgeben könnte. Im Projekt: `DEPLOY_KNOWN_HOSTS` für das Deployment aus GitHub Actions.
