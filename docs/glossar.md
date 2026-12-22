@@ -35,10 +35,13 @@ Beim Merge werden alle Commits eines PRs zu einem einzigen Commit zusammengefass
 ## CI/CD
 
 **CD (Continuous Delivery / Deployment)**
-Automatisches Ausliefern: Nach dem Merge wird gebaut und die neue Version ohne Handarbeit online gebracht. Im Projekt: Schritt 7 von M0.5.
+Automatisches Ausliefern: Nach dem Merge wird gebaut und die neue Version ohne Handarbeit online gebracht. Im Projekt: `.github/workflows/deploy.yml`.
 
 **CI (Continuous Integration)**
 Jede Änderung wird automatisch geprüft (Linting, Typen, Tests), bevor sie in `main` landet. Im Projekt: `.github/workflows/backend.yml` und `frontend.yml`.
+
+**Environment (GitHub)**
+Eine benannte Zielumgebung mit eigenen Secrets und Regeln, wer sie benutzen darf. Im Projekt: `production` hält den SSH-Schlüssel für das Deployment und ist nur für Läufe auf `main` offen.
 
 **Pfadfilter**
 Eine Bedingung, die einen CI-Job nur startet, wenn sich bestimmte Dateien geändert haben. Im Projekt auf Job-Ebene mit `dorny/paths-filter`, damit Pflicht-Checks trotzdem immer ein Ergebnis melden.
@@ -160,8 +163,14 @@ Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung k
 **Deploy Key**
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
 
+**Forced Command**
+Eine Einstellung in `authorized_keys`, die einen SSH-Schlüssel auf einen einzigen Befehl festlegt, egal was der Client ausführen möchte. Im Projekt: Der Schlüssel von GitHub Actions kann auf dem Server nur `deploy.sh` starten.
+
 **Härtung (Hardening)**
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
+
+**Known Hosts**
+Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schlüssel nicht, bricht er ab, weil sich jemand als der Server ausgeben könnte. Im Projekt: `DEPLOY_KNOWN_HOSTS` für das Deployment aus GitHub Actions.
 
 **Least Privilege**
 Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff.
