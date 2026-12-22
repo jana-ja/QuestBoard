@@ -18,6 +18,8 @@ deinen Schritt-für-Schritt-Anleitungen.
   Ein Schritt, der noch nie von Hand lief, wird nicht automatisiert.
 - Erkläre das Warum und die wichtigste Alternative – in Anleitungen pro Schritt, in PRs im
   Abschnitt "Wie es ineinandergreift".
+- Anleitungen für echte Systeme vorher in einer Wegwerf-Umgebung durchspielen (z. B. Container
+  mit derselben Ubuntu-Version). Was sich so nicht prüfen lässt, in der Anleitung oder im PR nennen.
 - Führe selbst keine Befehle gegen Server, DNS, Registry oder Cloud aus.
 - Sicherheit immer ansprechen: offene Ports, Root-Rechte, Secrets in Dateien oder Logs,
   unverschlüsselte Backups, fehlende Restart-Policies, `latest`-Tags ohne Versionierung.

@@ -109,11 +109,11 @@ Pro Meilenstein: was du **verstehen** solltest, was du **selbst machst**, was du
 ### M0 – Fundament (erledigt)
 Projektstruktur mit uv, Ruff und Pyright; Docker Compose mit PostgreSQL; CI mit GitHub Actions, Pfadfiltern und Pflicht-Checks; Branch Protection. Kaputt-mach-Übungen zu CI und Volumes sind erledigt.
 
-### M0.5 – Durchstich
+### M0.5 – Durchstich (erledigt)
 Reihenfolge:
 1. API und Frontend als Container hinter Caddy, lokal unter einer Adresse; Frontend nutzt generierte API-Typen. *(Claude)*
 2. VPS von Hand einrichten: SSH-Schlüssel, eigener Nutzer, kein Root-Login, Firewall, automatische Sicherheitsupdates, Docker. *(du, mit Anleitung)*
-3. Domain kaufen, DNS-Eintrag auf den Server setzen. *(du)*
+3. Domain kaufen, DNS-Eintrag auf den Server setzen. *(auf M3 verschoben, bis dahin `sslip.io`)*
 4. Manuell deployen, HTTPS über Caddy. *(du, mit Anleitung)*
 5. Deploy-Skript. *(Claude schreibt, du führst aus)*
 6. CI: Linting, Typen, Tests. *(erledigt)*
@@ -144,7 +144,7 @@ Reihenfolge:
 
 ### M3 – Benutzbar
 **Verstehen:** Sitzungen und Cookies (Abschnitt 5.1), Passwort-Hashing, Backups mit `pg_dump`, Verschlüsselung, externer Speicher, Uptime-Check.
-**Selbst machen:** Backup-Ziel und Uptime-Check einrichten, Secrets setzen, Wiederherstellung durchführen.
+**Selbst machen:** Domain kaufen und DNS-Eintrag setzen, Backup-Ziel und Uptime-Check einrichten, Secrets setzen, Wiederherstellung durchführen.
 **Kaputt machen:**
 - **Pflicht:** Die Datenbank auf einer Testinstanz (oder lokal) komplett löschen und aus dem echten Backup wiederherstellen. Zeit messen und Schritte in einem Wiederherstellungs-Dokument festhalten.
 - Das Sitzungs-Cookie im Browser manipulieren oder löschen und das Verhalten beobachten.
