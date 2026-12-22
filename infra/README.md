@@ -125,6 +125,8 @@ compose.yaml             Gemeinsame Basis: Dienste, Volumes, Healthchecks
 compose.override.yaml    Lokal: bauen, Ports auf 127.0.0.1 – wird automatisch geladen
 compose.prod.yaml        Server: fertige Images, Netz "edge"
 DEPLOYMENT.md            Anleitung: Deployment, Update, Rollback
+scripts/release.sh       Mac: Images bauen und hochladen
+scripts/deploy.sh        Server: auf eine Version umschalten, auch zurück
 Caddyfile                Routing von Caddy: /api → API, sonst Frontend
 ../backend/Dockerfile    Bauanleitung für das API-Image
 ../frontend/Dockerfile   Bauanleitung für das Caddy-Image mit dem gebauten Frontend

@@ -50,7 +50,7 @@ Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `
 Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Es gibt verschiedene Stärken – Digest, Versions-Tag, Versionsbereich plus Lockfile (siehe „Abhängigkeiten und Werkzeuge“); im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
 
 **Rollback**
-Zurück auf die vorherige Version, wenn eine neue Probleme macht. Im Projekt: den alten `IMAGE_TAG` in der `.env` auf dem Server eintragen und neu starten (`infra/DEPLOYMENT.md`).
+Zurück auf die vorherige Version, wenn eine neue Probleme macht. Im Projekt: `infra/scripts/deploy.sh` mit dem alten Tag aufrufen; scheitert ein Deployment, macht das Skript es von selbst.
 
 ## Abhängigkeiten und Werkzeuge
 
