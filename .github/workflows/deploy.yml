@@ -1,0 +1,75 @@
+name: deploy
+
+# Runs after the merge: the pull request has already passed the required checks.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/**'
+      - 'infra/**'
+      - '.github/workflows/deploy.yml'
+      - '!**/*.md'
+
+# One deployment at a time. A running one is never cancelled halfway; of several
+# waiting ones only the newest remains.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+      packages: write # push images to ghcr.io
+
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Log in to the registry
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }} # created by GitHub for this run only
+      - name: Build and push images
+        id: release
+        run: |
+          infra/scripts/release.sh
+          echo "tag=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # Holds the SSH key; only runs on main may use it.
+    environment:
+      name: production
+      url: https://quest.217-154-117-3.sslip.io
+
+    permissions: {}
+
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+          TAG: ${{ needs.release.outputs.tag }}
+        # The server decides what this key may do: it starts deploy.sh and treats
+        # whatever we send as the tag (see infra/DEPLOYMENT.md).
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/deploy_key
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 \
+            deploy@217.154.117.3 "$TAG"

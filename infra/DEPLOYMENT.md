@@ -1,11 +1,11 @@
 # Quest Board – Deployment
 
-Auf den eigenen Server, erreichbar unter `https://quest.217-154-117-3.sslip.io`. Ein Skript auf
-dem Mac baut die Images, ein Skript auf dem Server schaltet um. Die Automatisierung (CD) folgt.
+Auf den eigenen Server, erreichbar unter `https://quest.217-154-117-3.sslip.io`. Nach
+jedem Merge auf `main` geht die neue Version von selbst online. Von Hand geht es auch.
 
 ```
-Mac: bauen (linux/amd64) ──push──▶ ghcr.io ──pull──▶ Server: /opt/quest-board/infra
-                                                       caddy ◀── Edge-Proxy ◀── Internet
+GitHub Actions (oder Mac): bauen ──push──▶ ghcr.io ──pull──▶ Server: /opt/quest-board/infra
+                                                               caddy ◀── Edge-Proxy ◀── Internet
 ```
 
 Der Server baut nichts, dafür fehlt ihm der Arbeitsspeicher. Er holt fertige Images aus der
@@ -14,7 +14,23 @@ gebaut wurde.
 
 Voraussetzung ist der Edge-Proxy mit dem Docker-Netz `edge` (Repository `jana-ja/Server`).
 
-## Neue Version ausliefern
+## Automatisch: nach dem Merge
+
+`.github/workflows/deploy.yml` läuft bei jedem Merge auf `main`, der `backend/`, `frontend/` oder
+`infra/` ändert (reine Markdown-Änderungen nicht):
+
+1. **release:** führt `release.sh` aus, baut also die Images und lädt sie hoch.
+2. **deploy:** meldet sich per SSH beim Server und startet dort `deploy.sh` mit dem neuen Tag.
+
+Ob es geklappt hat, steht auf GitHub unter Actions → deploy. Ist nur der Job `deploy` rot, läuft
+in der Regel die vorherige Version weiter; die Logs zeigen den Grund.
+
+Der nächste Merge deployt wieder den neuesten Stand. Nach einem Rollback also erst den Fehler auf
+`main` beheben oder die Änderung dort zurücknehmen (`Revert` im PR).
+
+## Von Hand
+
+Zum Beispiel, wenn GitHub Actions gestört ist.
 
 **1. Auf dem Mac**, im Hauptordner des Repositories auf aktuellem `main`:
 
@@ -89,6 +105,114 @@ sudo docker login ghcr.io -u jana-ja
 Den Token bei `Password:` einfügen, die Eingabe bleibt unsichtbar. `sudo` ist wichtig: Docker
 merkt sich die Anmeldung pro Nutzer, und hier läuft Docker als root. Zum Austauschen denselben
 Befehl mit dem neuen Token ausführen und danach den alten auf GitHub löschen.
+
+## Einmalig: automatisches Deployment einrichten
+
+GitHub bekommt einen eigenen Nutzer und einen eigenen Schlüssel, der auf dem Server **nur**
+`deploy.sh` starten kann. Wird er gestohlen, lässt sich damit eine vorhandene Version ausliefern,
+aber keine Shell öffnen.
+
+### 1. Schlüsselpaar erzeugen (Mac)
+
+```bash
+ssh-keygen -t ed25519 -N "" -C github-actions-quest-board -f ~/.ssh/quest_board_deploy
+```
+
+`-N ""`: ohne Passphrase, denn beim Deployment sitzt niemand davor, der sie eintippt.
+
+```bash
+cat ~/.ssh/quest_board_deploy.pub
+```
+
+Der **öffentliche** Schlüssel kommt gleich auf den Server.
+
+### 2. Nutzer `deploy` anlegen (Server)
+
+```bash
+sudo adduser --disabled-password --gecos "" deploy
+```
+
+Ohne Passwort: Anmelden geht nur mit dem Schlüssel.
+
+```bash
+echo 'deploy ALL=(root) NOPASSWD: /opt/quest-board/infra/scripts/deploy.sh' | sudo tee /etc/sudoers.d/quest-board-deploy
+```
+
+```bash
+sudo chmod 440 /etc/sudoers.d/quest-board-deploy && sudo visudo -c
+```
+
+Erlaubt genau dieses eine Skript als root, ohne Passwort. `visudo -c` prüft die Datei und muss
+überall `parsed OK` melden.
+
+### 3. Schlüssel hinterlegen (Server)
+
+```bash
+sudo install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+```
+
+```bash
+sudo nano /home/deploy/.ssh/authorized_keys
+```
+
+Diese Zeile einfügen und `<öffentlicher-schlüssel>` ersetzen. Es muss **eine** Zeile bleiben:
+
+```
+restrict,command="sudo /opt/quest-board/infra/scripts/deploy.sh \"$SSH_ORIGINAL_COMMAND\"" <öffentlicher-schlüssel>
+```
+
+- `command=…`: Egal, was der Client ausführen will, es startet immer dieses Skript. Der Wunsch des
+  Clients kommt nur als Tag an, und das Skript lehnt alles ab, was kein Commit ist.
+- `restrict`: schaltet Terminal, Port-Weiterleitung und Ähnliches ab.
+
+```bash
+sudo chown deploy:deploy /home/deploy/.ssh/authorized_keys && sudo chmod 600 /home/deploy/.ssh/authorized_keys
+```
+
+```bash
+sudo sshd -T | grep -i allowusers
+```
+
+Keine Ausgabe ist gut. Steht dort eine Liste, muss `deploy` in der SSH-Konfiguration ergänzt werden.
+
+### 4. Zugang testen (Mac)
+
+```bash
+ssh -i ~/.ssh/quest_board_deploy -o IdentitiesOnly=yes deploy@217.154.117.3 bash
+```
+
+Erwartet: `Error: usage: deploy.sh <tag> …` und **keine** Shell.
+
+### 5. Umgebung auf GitHub anlegen
+
+Im Repository unter Settings → Environments → New environment: Name `production`. Dann unter
+"Deployment branches and tags" → "Selected branches and tags" die Regel `main` hinzufügen. So
+kommt kein Lauf auf einem anderen Branch an den Schlüssel.
+
+### 6. Schlüssel zu GitHub bringen (Mac)
+
+```bash
+gh secret set DEPLOY_SSH_KEY --env production < ~/.ssh/quest_board_deploy
+```
+
+```bash
+ssh-keygen -F 217.154.117.3 | grep -v '^#' | gh variable set DEPLOY_KNOWN_HOSTS --env production
+```
+
+Das zweite ist der Fingerabdruck des Servers, den dein Mac schon kennt. Damit merkt GitHub, wenn
+sich ein fremder Rechner als dein Server ausgibt.
+
+```bash
+rm ~/.ssh/quest_board_deploy ~/.ssh/quest_board_deploy.pub
+```
+
+Der Schlüssel liegt jetzt nur noch bei GitHub. Geht er verloren, erzeugst du einfach einen neuen.
+
+### 7. Hochladen aus dem Repository erlauben
+
+Auf GitHub unter Profil → Packages, für `quest-board-api` **und** `quest-board-web`: Package
+settings → Manage Actions access → Add repository → `QuestBoard`, Rolle **Write**. Nötig, weil
+die Pakete vom Mac aus angelegt wurden und noch zu keinem Repository gehören.
 
 ## Erstes Deployment (Server)
 
@@ -180,6 +304,9 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | `unauthorized` oder `denied` beim Pull | Token fehlt oder ist abgelaufen: "Zugang zur Registry" |
 | `not found` beim Pull | Den Tag gibt es nicht: `release.sh` gelaufen? |
 | `exec format error` | Image nicht mit `release.sh` gebaut, sondern für den ARM-Mac |
+| Actions: `denied` beim Push | "Manage Actions access" fehlt für das Paket (Einrichtung, Schritt 7) |
+| Actions: `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` fehlt, oder der Server wurde neu aufgesetzt |
+| Actions: `Permission denied (publickey)` | Schlüssel in `authorized_keys` oder `DEPLOY_SSH_KEY` prüfen |
 | Compose will bauen | `COMPOSE_FILE` fehlt in `.env` |
 
 ## Noch offen
