@@ -27,7 +27,7 @@ Work und Fun misst. Solo-Projekt und gleichzeitig Lernprojekt für Backend und D
 | `docs/quest-board-prd.md` | Anforderungen mit IDs (Q-1, B-3 …), Tech Stack, Architektur, API-Design, Meilensteine |
 | `docs/quest-board-konzept.md` | Fachlogik: Quest-Modell, Lebenszyklus, Bearbeiten, Tageswechsel, Balance, Belohnungen |
 | `docs/lernleitfaden.md` | Lernpfad pro Meilenstein, Kaputt-mach-Übungen, Wissensbausteine |
-| `docs/arbeitsweise.md` | Scrum-Prozess, Konventionen, Review-Stufen |
+| `docs/arbeitsweise.md` | Kanban-Prozess, Konventionen, Review-Stufen |
 | `docs/adr/` | Architekturentscheidungen (ADR-NNNN-titel.md) |
 | `docs/lessons-learned.md` | Stolpersteine und Lösungen |
 | `docs/glossar.md` | Fachbegriffe mit Bezug zum Projekt – bei neuen Begriffen im selben PR ergänzen |
