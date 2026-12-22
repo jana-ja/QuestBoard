@@ -301,6 +301,7 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 |---|---|
 | `502` im Browser | `sudo docker compose ps`: Läuft `caddy`? Hängt er am Netz? `sudo docker network inspect edge` |
 | Seite lädt, aber "nicht erreichbar" | `sudo docker compose logs api` |
+| `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |
 | `unauthorized` oder `denied` beim Pull | Token fehlt oder ist abgelaufen: "Zugang zur Registry" |
 | `not found` beim Pull | Den Tag gibt es nicht: `release.sh` gelaufen? |
 | `exec format error` | Image nicht mit `release.sh` gebaut, sondern für den ARM-Mac |

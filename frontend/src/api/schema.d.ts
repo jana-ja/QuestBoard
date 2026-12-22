@@ -25,6 +25,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ErrorResponse
+         * @description Same shape as FastAPI's HTTPException: detail holds a code, not a sentence.
+         */
+        ErrorResponse: {
+            /** Detail */
+            detail: string;
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -58,6 +66,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+            /** @description `health.database_unavailable` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

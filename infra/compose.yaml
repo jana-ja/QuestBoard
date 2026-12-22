@@ -21,6 +21,15 @@ services:
 
   api:
     # No published port: only reachable inside the Compose network, via Caddy.
+    environment:
+      # "db" is the service name below. The other values must match that service.
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-quest_board}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing POSTGRES_PASSWORD environment variable, must be set in infra/.env}
+    depends_on:
+      db:
+        condition: service_healthy
     healthcheck:
       # The slim image has no curl; Python is there anyway.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]

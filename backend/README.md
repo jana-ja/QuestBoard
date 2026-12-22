@@ -7,6 +7,8 @@ API für Quest Board, gebaut mit FastAPI. Überblick über das Gesamtprojekt: [R
 - [uv](https://docs.astral.sh/uv/) – verwaltet Python-Version, Abhängigkeiten und virtuelle Umgebung.
   Python 3.13 muss nicht separat installiert werden; uv lädt die Version aus `.python-version` bei Bedarf selbst.
 
+- Docker – für die lokale Datenbank und die Tests
+
 Alle Befehle werden im Ordner `backend/` ausgeführt.
 
 ## Einrichten
@@ -19,6 +21,9 @@ Legt `.venv/` an und installiert alle Abhängigkeiten exakt so, wie sie in `uv.l
 (inklusive der Entwicklungswerkzeuge).
 
 ## Starten
+
+Die API braucht die Datenbank aus `infra/` (`cd ../infra && docker compose up -d db`). Benutzer und
+Passwort liest sie lokal aus `infra/.env`; Umgebungsvariablen wie `POSTGRES_HOST` haben Vorrang.
 
 ```bash
 uv run uvicorn --factory quest_board.main:create_app
@@ -36,12 +41,27 @@ Interaktive API Dokumentation läuft unter http://127.0.0.1:8000/docs.
 | `uv run pyright` | Statische Typprüfung (strikter Modus) |
 | `uv run pytest` | Tests ausführen |
 
+Die Tests starten mit Testcontainers eine eigene PostgreSQL und räumen sie danach weg. Die lokale
+Datenbank rühren sie nicht an, Docker muss aber laufen.
+
 Automatisch korrigieren:
 
 ```bash
 uv run ruff check --fix
 uv run ruff format
 ```
+
+## Migrationen
+
+Das Schema wird nur über Migrationen geändert, nie von Hand.
+
+| Befehl | Zweck |
+|---|---|
+| `uv run alembic revision --autogenerate -m "add quests"` | Vergleicht Modelle und Datenbank und schreibt eine neue Migration – danach immer lesen und prüfen |
+| `uv run alembic upgrade head` | Bringt die Datenbank auf den neuesten Stand |
+| `uv run alembic current` | Zeigt, welcher Stand gerade gilt |
+
+Ein Test schlägt fehl, wenn ein Modell geändert wurde und die Migration dazu fehlt.
 
 ## Struktur
 

@@ -10,7 +10,7 @@ Erkläre im PR, wie die Teile zusammenspielen (Router → Service → Datenbank)
 Fachbegriffe – siehe Output Style "Senior Mentor".
 
 ## Stack
-Python, FastAPI, Pydantic v2, SQLAlchemy 2.0 (async), Alembic, asyncpg/psycopg 3,
+Python, FastAPI, Pydantic v2, SQLAlchemy 2.x (async), Alembic, psycopg 3,
 uv, Ruff, Pyright (strict), structlog, pytest + pytest-asyncio + Testcontainers.
 
 ## Konventionen
