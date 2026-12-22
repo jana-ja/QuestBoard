@@ -1,0 +1,48 @@
+name: pr-title
+
+# The title becomes the commit message on main (squash merge), so it has to follow
+# the conventions in docs/arbeitsweise.md, section 8.
+on:
+  pull_request:
+    branches:
+      - main
+    # The defaults plus "edited": changing only the title has to trigger the check.
+    types: [opened, reopened, synchronize, edited]
+
+# Needs neither the code nor the API: the title is part of the event.
+permissions: {}
+
+jobs:
+  # Required check: matched by this name in the branch protection of main.
+  check-pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check title against the conventions
+        env:
+          # Anyone can choose a title. As a variable it stays data; written directly
+          # into the script below, it could run commands (script injection).
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|refactor|test|docs|build|ci|chore|style|perf'
+          scopes='backend|frontend|infra'
+
+          fail() {
+            echo "::error::$1"
+            echo "Expected: type(scope): lowercase description without a final period"
+            echo "Example:  feat(backend): add health endpoint"
+            echo "Types:    ${types//|/, }"
+            echo "Scopes:   ${scopes//|/, } (optional)"
+            exit 1
+          }
+
+          [[ $TITLE =~ ^($types)(\(($scopes)\))?!?:\ [^[:space:]] ]] ||
+            fail "The title does not start with an allowed type and scope."
+          [[ ! $TITLE =~ ^[^:]+:\ [[:upper:]] ]] ||
+            fail "The description starts with a capital letter."
+          [[ ! $TITLE =~ [.[:space:]]$ ]] ||
+            fail "The title ends with a period or a space."
+          [[ ! $TITLE =~ \#[0-9] ]] ||
+            fail "The title contains a number like #22. Use 'Closes #22' in the description."
+          echo "Title is fine."

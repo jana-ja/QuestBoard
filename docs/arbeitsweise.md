@@ -188,7 +188,7 @@ Fehler → `fix/`. Nur Doku → `docs/`. Sonst nach Bereich: `infra/` (infra/, .
 
 `type(scope): describe the changes so others and future you understand what you did here`
 
-Format: wie bei Commits
+Format: wie bei Commits. Die CI prüft Typ, Scope und Schreibweise (`.github/workflows/pr-title.yml`). Ändern sich hier Typen oder Scopes, dort mit anpassen.
 
 #### Inhalt des Titels
 Beim Squash-Merge wird der PR Titel zur einzigen Commit Message.

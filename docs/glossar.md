@@ -47,7 +47,7 @@ Eine benannte Zielumgebung mit eigenen Secrets und Regeln, wer sie benutzen darf
 Eine Bedingung, die einen CI-Job nur startet, wenn sich bestimmte Dateien geändert haben. Im Projekt auf Job-Ebene mit `dorny/paths-filter`, damit Pflicht-Checks trotzdem immer ein Ergebnis melden.
 
 **Pflicht-Check (Required Status Check)**
-Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `check-changes`, `check-backend`, `check-frontend-changes`, `check-frontend`.
+Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `check-changes`, `check-backend`, `check-frontend-changes`, `check-frontend`, `check-pr-title`.
 
 **Pinning**
 Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Es gibt verschiedene Stärken – Digest, Versions-Tag, Versionsbereich plus Lockfile (siehe „Abhängigkeiten und Werkzeuge“); im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
@@ -174,6 +174,9 @@ Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schl�
 
 **Least Privilege**
 Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff.
+
+**Script Injection**
+Fremder Text landet ungeprüft in einem Skript und wird dort als Befehl ausgeführt statt als Text behandelt. Im Projekt: `pr-title.yml` übergibt den PR-Titel darum als Umgebungsvariable, statt ihn direkt ins Skript zu schreiben.
 
 ## Web und Browser
 
