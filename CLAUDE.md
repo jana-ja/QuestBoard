@@ -59,6 +59,7 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
   - container stoppen: `cd infra && docker compose down`
   - container stoppen und db Daten löschen: `cd infra && docker compose down -v`
+- Deployment, Update und Rollback auf dem Server (macht dein Gegenüber): `infra/DEPLOYMENT.md`
 - API-Typen neu erzeugen (nach jeder Änderung an der API, beide Dateien mit committen): `cd frontend && npm run api:generate` → `backend/openapi.json` und `frontend/src/api/schema.d.ts`
 
 ## Architekturregeln (nicht verhandelbar ohne ADR)

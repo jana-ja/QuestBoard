@@ -1,7 +1,7 @@
 # Quest Board – Infrastruktur
 
 Lokale Umgebung mit Docker Compose: Reverse Proxy (`caddy`) mit dem gebauten Frontend, API
-(`api`) und Datenbank (`db`) – so, wie es später auf dem Server laufen soll. Überblick über das Gesamtprojekt:
+(`api`) und Datenbank (`db`) – so, wie es auch auf dem Server läuft. Deployment: [DEPLOYMENT.md](DEPLOYMENT.md). Überblick über das Gesamtprojekt:
 [README im Root](../README.md).
 
 ## Voraussetzungen
@@ -80,10 +80,14 @@ Arbeit am Code bleibt `uv run uvicorn …` (Port 8000) plus `npm run dev` (Port 
 weil Änderungen ohne Neubau sichtbar sind. Beides kann gleichzeitig laufen.
 
 **Datenbank-Port:** `db` behält lokal das Mapping auf `127.0.0.1:5432`, damit `psql` und
-Werkzeuge vom Mac aus funktionieren. Es ist nur lokal erreichbar. Auf dem Server fällt es weg.
+Werkzeuge vom Mac aus funktionieren. Es ist nur lokal erreichbar. Auf dem Server gibt es das Mapping nicht.
 
-**HTTPS:** Lokal nur HTTP (`:80` im Caddyfile). Mit Domain und Server holt Caddy sich das
-Zertifikat selbst; dafür sind die Volumes `caddy_data` und `caddy_config` schon da.
+**HTTPS:** Dieser Caddy spricht nur HTTP (`:80` im Caddyfile). Auf dem Server steht der
+Edge-Proxy davor und kümmert sich um HTTPS und Zertifikate.
+
+**Lokal und Produktion:** `compose.yaml` ist die gemeinsame Basis. Lokal lädt Compose
+`compose.override.yaml` automatisch dazu (bauen, Ports auf `127.0.0.1`). Auf dem Server gilt
+stattdessen `compose.prod.yaml` (fertige Images, Netz `edge`, keine Ports).
 
 ## Verbinden
 
@@ -117,7 +121,10 @@ Unter macOS liegt das Volume in der Linux-VM von Docker Desktop, nicht im Dateis
 ## Struktur
 
 ```
-compose.yaml             Dienste, Volumes, Ports, Healthchecks
+compose.yaml             Gemeinsame Basis: Dienste, Volumes, Healthchecks
+compose.override.yaml    Lokal: bauen, Ports auf 127.0.0.1 – wird automatisch geladen
+compose.prod.yaml        Server: fertige Images, Netz "edge"
+DEPLOYMENT.md            Anleitung: Deployment, Update, Rollback
 Caddyfile                Routing von Caddy: /api → API, sonst Frontend
 ../backend/Dockerfile    Bauanleitung für das API-Image
 ../frontend/Dockerfile   Bauanleitung für das Caddy-Image mit dem gebauten Frontend
