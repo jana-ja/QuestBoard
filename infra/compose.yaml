@@ -1,16 +1,14 @@
+# Shared base for local use and production. It publishes no ports and says
+# nothing about where the images come from – that is what the second file adds:
+#   compose.override.yaml  local: build from source, ports on 127.0.0.1.
+#                          Loaded automatically by "docker compose".
+#   compose.prod.yaml      server: finished images, network "edge".
+#                          Selected via COMPOSE_FILE in .env (see DEPLOYMENT.md).
 name: quest_board
 services:
   caddy:
-    build:
-      context: ../frontend
-    ports:
-      # The only entry point. Bound to 127.0.0.1: not reachable from the network.
-      - "127.0.0.1:${HTTP_PORT:-8080}:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      # Certificates and state – matters once Caddy fetches HTTPS certificates.
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on:
       api:
         condition: service_healthy
@@ -22,8 +20,6 @@ services:
     restart: unless-stopped
 
   api:
-    build:
-      context: ../backend
     # No published port: only reachable inside the Compose network, via Caddy.
     healthcheck:
       # The slim image has no curl; Python is there anyway.
@@ -46,13 +42,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    ports:
-      # Kept for local tools like psql; bound to 127.0.0.1 only.
-      # On the server this mapping goes away (see infra/README.md).
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     restart: unless-stopped
 
 volumes:
   db_data:
-  caddy_data:
-  caddy_config:

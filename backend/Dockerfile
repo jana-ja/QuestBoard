@@ -33,6 +33,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # --- Runtime stage: no uv, no source tree, no dev tools ----------------------
 FROM ${PYTHON_IMAGE}
 
+# Links the package in the registry to this repository.
+LABEL org.opencontainers.image.source=https://github.com/jana-ja/QuestBoard
+
 RUN groupadd --system app && useradd --system --gid app --no-create-home app
 
 COPY --from=builder --chown=app:app /app/.venv /app/.venv
