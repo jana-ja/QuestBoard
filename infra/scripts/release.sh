@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the Mac: builds both images for the server and pushes them to the
+# Runs in GitHub Actions after a merge, or by hand on the Mac: builds both images for the server and pushes them to the
 # registry. The tag is the current commit. Changes nothing on the server.
 set -euo pipefail
 

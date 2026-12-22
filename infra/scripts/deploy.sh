@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Runs on the server: switches Quest Board to the given image tag.
 # A rollback is the same command with the previous tag.
+# GitHub Actions starts it over SSH with a key that can run nothing else, so the
+# tag is untrusted input: validate it before doing anything.
 #
 #   sudo /opt/quest-board/infra/scripts/deploy.sh <tag>
 set -euo pipefail
