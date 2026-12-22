@@ -1,0 +1,36 @@
+# Production additions, used on the server together with compose.yaml.
+# No published ports: the edge proxy (repository jana-ja/Server) owns 80/443,
+# terminates TLS and forwards to "quest-board:80" on the shared network "edge".
+
+# Docker does not rotate json-file logs by itself: 3 x 10 MB per container.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    # The tag is a commit, never "latest": .env shows what is running, and a
+    # rollback means going back to the previous tag.
+    image: ghcr.io/jana-ja/quest-board-web:${IMAGE_TAG:?missing IMAGE_TAG, must be set in infra/.env}
+    logging: *default-logging
+    networks:
+      # "default" must be listed: "networks:" replaces the implicit membership,
+      # and Caddy would no longer find "api".
+      default:
+      edge:
+        aliases:
+          - quest-board
+
+  api:
+    image: ghcr.io/jana-ja/quest-board-api:${IMAGE_TAG:?missing IMAGE_TAG, must be set in infra/.env}
+    logging: *default-logging
+
+  db:
+    logging: *default-logging
+
+networks:
+  # Created once by hand on the server, belongs to no project.
+  edge:
+    external: true

@@ -49,6 +49,9 @@ Ein CI-Job, der grün sein muss, bevor ein PR gemergt werden darf. Im Projekt: `
 **Pinning**
 Eine Abhängigkeit auf eine exakte Version festlegen, damit sich nichts unbemerkt ändert. Es gibt verschiedene Stärken – Digest, Versions-Tag, Versionsbereich plus Lockfile (siehe „Abhängigkeiten und Werkzeuge“); im Projekt: GitHub Actions per Commit-SHA, Images mit festem Tag statt `latest`.
 
+**Rollback**
+Zurück auf die vorherige Version, wenn eine neue Probleme macht. Im Projekt: den alten `IMAGE_TAG` in der `.env` auf dem Server eintragen und neu starten (`infra/DEPLOYMENT.md`).
+
 ## Abhängigkeiten und Werkzeuge
 
 **Digest (Pinning per Prüfsumme)**
@@ -83,8 +86,17 @@ Docker merkt sich jede Schicht (Layer) eines Images und baut sie nur neu, wenn s
 **Build-Kontext**
 Die Dateien, die Docker beim Bauen an den Build schickt; nur was darin liegt, kann ins Image kopiert werden. `.dockerignore` schließt Dinge aus, z. B. `.venv` und Caches in `backend/.dockerignore`.
 
+**Compose-Override**
+Eine zweite Compose-Datei, die eine Basis ergänzt, damit lokale und Produktions-Umgebung sich nur dort unterscheiden, wo sie müssen. Im Projekt: `compose.yaml` plus `compose.override.yaml` (lokal, automatisch geladen) oder `compose.prod.yaml` (Server).
+
 **Container**
 Ein laufender, isolierter Prozess, der aus einem Image gestartet wird. Im Projekt: die Dienste `db` (PostgreSQL) und `api`, bald auch `caddy`.
+
+**Container-Registry**
+Ein Speicher für Images, aus dem Server sie herunterladen – was GitHub für Code ist, ist die Registry für gebaute Images. Im Projekt: GitHub Container Registry (`ghcr.io/jana-ja/quest-board-api` und `-web`).
+
+**Cross-Build**
+Ein Image für eine andere Prozessor-Architektur bauen als die des eigenen Rechners. Im Projekt: `--platform linux/amd64`, weil der Mac einen ARM- und der Server einen x86-Prozessor hat.
 
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
@@ -95,8 +107,14 @@ Im Netz eines Compose-Projekts ist jeder Dienst unter seinem Namen erreichbar, z
 **Dockerfile**
 Die Bauanleitung für ein Image: Basis-Image, Schritte, Startbefehl. Im Projekt: `backend/Dockerfile` für die API.
 
+**Edge-Proxy**
+Der Reverse Proxy ganz vorne, der als einziger aus dem Internet erreichbar ist und Anfragen nach Hostnamen verteilt. Im Projekt: ein eigener Caddy für alle Projekte auf dem Server (Repository `jana-ja/Server`).
+
 **Environment-Variable**
 Ein Konfigurationswert, den ein Prozess von außen bekommt, statt ihn im Code zu haben. Im Projekt: `infra/.env` (nicht im Repo) liefert z. B. das Datenbank-Passwort an Compose.
+
+**Externes Netz und Netzwerk-Alias**
+Ein Docker-Netz, das keinem Compose-Projekt gehört und mehrere Projekte verbindet; ein Alias gibt einem Dienst darin einen eindeutigen Namen. Im Projekt: Netz `edge`, in dem unser Caddy `quest-board` heißt.
 
 **Healthcheck**
 Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`, ein Aufruf von `/api/health` im Dienst `api`.
@@ -134,6 +152,20 @@ Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahi
 **Volume**
 Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
 
+## Sicherheit
+
+**Authentifizierung und Autorisierung**
+Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung klärt, was diese Person darf. Im Projekt auf dem Server: Passwort bei `sudo` und die Regeln in `/etc/sudoers`; später in der App: Anmeldung und die Prüfung nach Besitzer.
+
+**Deploy Key**
+Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
+
+**Härtung (Hardening)**
+Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
+
+**Least Privilege**
+Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff.
+
 ## Web und Browser
 
 **CDN (Content Delivery Network)**
@@ -150,6 +182,9 @@ Vor einer „nicht einfachen“ Anfrage an einen fremden Origin (z. B. POST mit 
 
 **Same-Origin Policy (SOP)**
 Sicherheitsregel im Browser: JavaScript darf Antworten nur von seinem eigenen Origin lesen; Bilder, Skripte und CSS von anderen Origins dürfen geladen werden. Im Projekt der Grund für den Dev-Server-Proxy und für die Architekturregel „Frontend und API unter einer Domain“.
+
+**SNI (Server Name Indication)**
+Der Browser nennt den gewünschten Hostnamen unverschlüsselt in der ersten Nachricht des TLS-Verbindungsaufbaus, damit der Server das passende Zertifikat wählen kann. Im Projekt unterscheidet der Edge-Proxy so Quest Board und Magic Personality.
 
 ## Backend
 

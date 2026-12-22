@@ -1,0 +1,17 @@
+# Local additions, loaded automatically by "docker compose".
+# All ports are bound to 127.0.0.1: not reachable from the network.
+services:
+  caddy:
+    build:
+      context: ../frontend
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+
+  api:
+    build:
+      context: ../backend
+
+  db:
+    ports:
+      # For local tools like psql.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
