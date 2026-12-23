@@ -63,6 +63,9 @@ Das Schema wird nur über Migrationen geändert, nie von Hand.
 
 Ein Test schlägt fehl, wenn ein Modell geändert wurde und die Migration dazu fehlt.
 
+Auf dem Server führt `deploy.sh` die Migrationen aus (`python -m quest_board.migrate`). Jede muss
+auch zur vorherigen Version passen: [DEPLOYMENT.md](../infra/DEPLOYMENT.md), Abschnitt "Migrationen".
+
 ## Struktur
 
 ```

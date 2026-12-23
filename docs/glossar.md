@@ -116,6 +116,9 @@ Der Reverse Proxy ganz vorne, der als einziger aus dem Internet erreichbar ist u
 **Environment-Variable**
 Ein Konfigurationswert, den ein Prozess von außen bekommt, statt ihn im Code zu haben. Im Projekt: `infra/.env` (nicht im Repo) liefert z. B. das Datenbank-Passwort an Compose.
 
+**Exit-Code**
+Die Zahl, mit der ein Programm endet: 0 heißt Erfolg, alles andere Fehler. Im Projekt: `ssh` reicht den Exit-Code von `deploy.sh` weiter, und GitHub Actions färbt danach den Job grün oder rot.
+
 **Externes Netz und Netzwerk-Alias**
 Ein Docker-Netz, das keinem Compose-Projekt gehört und mehrere Projekte verbindet; ein Alias gibt einem Dienst darin einen eindeutigen Namen. Im Projekt: Netz `edge`, in dem unser Caddy `quest-board` heißt.
 
@@ -221,6 +224,9 @@ Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen
 **Endpunkt**
 Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt nach Aktionen benannt (`POST /api/instances/{id}/complete`).
 
+**Expand/Contract**
+Eine Schemaänderung in mehreren Deployments: erst Neues ergänzen (Expand), dann den Code umstellen, zuletzt Altes entfernen (Contract). So passt die Datenbank immer auch zur vorherigen Version, und ein Rollback bleibt möglich. Im Projekt: Regel für alle Migrationen (`infra/DEPLOYMENT.md`).
+
 **Fixture**
 In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
 
@@ -235,6 +241,9 @@ Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Ant
 
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
+
+**Transaktion**
+Mehrere Datenbankbefehle, die nur zusammen gelten: Entweder klappen alle, oder die Datenbank bleibt, wie sie war. Im Projekt: Alle ausstehenden Migrationen laufen in einer Transaktion, das kann PostgreSQL auch bei Schemaänderungen.
 
 **Testcontainers**
 Eine Bibliothek, die für die Dauer eines Testlaufs echte Dienste als Wegwerf-Container startet. Im Projekt: `backend/tests/conftest.py` startet PostgreSQL 18, damit Tests dieselbe Datenbank sehen wie die Produktion.

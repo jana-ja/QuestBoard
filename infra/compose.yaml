@@ -18,6 +18,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+      start_period: 15s
+      start_interval: 1s
     restart: unless-stopped
 
   api:
@@ -37,6 +39,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+      # Ask every second while starting: Caddy waits for the first success, and until
+      # then the site is down. Failures during this period do not count.
+      start_period: 15s
+      start_interval: 1s
     restart: unless-stopped
 
   db:
