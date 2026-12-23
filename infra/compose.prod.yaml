@@ -29,6 +29,13 @@ services:
     image: ghcr.io/jana-ja/quest-board-api:${IMAGE_TAG:?missing IMAGE_TAG, must be set in infra/.env}
     logging: *default-logging
 
+  migrate:
+    image: ghcr.io/jana-ja/quest-board-api:${IMAGE_TAG:?missing IMAGE_TAG, must be set in infra/.env}
+    logging: *default-logging
+
+  db-roles:
+    logging: *default-logging
+
   db:
     logging: *default-logging
 

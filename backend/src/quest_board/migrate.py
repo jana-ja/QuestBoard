@@ -11,13 +11,13 @@ from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import NullPool, create_engine
 
-from quest_board.config import DatabaseSettings
+from quest_board.config import OwnerDatabaseSettings
 
 logger = logging.getLogger(__name__)
 
 
 def migrate(
-    database: DatabaseSettings, script_location: str = "quest_board:migrations"
+    database: OwnerDatabaseSettings, script_location: str = "quest_board:migrations"
 ) -> None:
     config = Config(attributes={"database": database})
     config.set_main_option("script_location", script_location)
@@ -41,7 +41,7 @@ def known_revisions(config: Config) -> set[str]:
     return {script.revision for script in scripts.walk_revisions()}
 
 
-def applied_revisions(database: DatabaseSettings) -> set[str]:
+def applied_revisions(database: OwnerDatabaseSettings) -> set[str]:
     with create_engine(database.url, poolclass=NullPool).connect() as connection:
         return set(MigrationContext.configure(connection).get_current_heads())
 
@@ -49,4 +49,4 @@ def applied_revisions(database: DatabaseSettings) -> set[str]:
 if __name__ == "__main__":
     # INFO also shows every migration that Alembic runs.
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    migrate(DatabaseSettings())  # pyright: ignore[reportCallIssue]
+    migrate(OwnerDatabaseSettings())  # pyright: ignore[reportCallIssue]

@@ -21,7 +21,7 @@ set_tag() {
 
 # Runs the migrations of the version from .env, while the previous one keeps serving.
 # On a rollback the older image finds a newer database and leaves it alone.
-migrate() { docker compose run --rm -T api python -m quest_board.migrate; }
+migrate() { docker compose run --rm -T migrate; }
 
 # Starts the version from .env, waits for the healthchecks, then asks from
 # outside through the edge proxy, the way a browser does.

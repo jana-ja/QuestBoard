@@ -25,14 +25,15 @@ services:
   api:
     # No published port: only reachable inside the Compose network, via Caddy.
     environment:
-      # "db" is the service name below. The other values must match that service.
+      # "db" is the service name below.
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-quest_board}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing POSTGRES_PASSWORD environment variable, must be set in infra/.env}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
+      # Only until deploy.sh on the server uses the service "migrate" (issue #55).
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?missing, must be set in infra/.env}
     depends_on:
-      db:
-        condition: service_healthy
+      db-roles:
+        condition: service_completed_successfully
     healthcheck:
       # The slim image has no curl; Python is there anyway.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
@@ -44,6 +45,37 @@ services:
       start_period: 15s
       start_interval: 1s
     restart: unless-stopped
+
+  # Changes the schema, then exits. Has its own user, so the API needs no such rights.
+  # The profile keeps it out of "up": deploy.sh starts it with "docker compose run".
+  migrate:
+    profiles: [migrate]
+    command: ["python", "-m", "quest_board.migrate"]
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-quest_board}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?missing, must be set in infra/.env}
+    depends_on:
+      db-roles:
+        condition: service_completed_successfully
+
+  # Creates the two users with their rights and passwords, then exits. Apart from "db"
+  # the only container that knows the superuser password.
+  db-roles:
+    image: postgres:18
+    command: ["psql", "--no-psqlrc", "--quiet", "--set=ON_ERROR_STOP=1", "--single-transaction", "--file=/db/roles.sql"]
+    volumes:
+      - ./db:/db:ro
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-quest_board}
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?missing, must be set in infra/.env}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?missing, must be set in infra/.env}
+      POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
+    depends_on:
+      db:
+        condition: service_healthy
 
   db:
     image: postgres:18

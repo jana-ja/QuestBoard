@@ -3,7 +3,7 @@ import socket
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from quest_board.config import DatabaseSettings
+from quest_board.config import ApiDatabaseSettings
 from quest_board.main import create_app
 
 
@@ -13,8 +13,8 @@ def test_health(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
-def settings_for_port(port: int) -> DatabaseSettings:
-    return DatabaseSettings(port=port, password=SecretStr("unused"))
+def settings_for_port(port: int) -> ApiDatabaseSettings:
+    return ApiDatabaseSettings(port=port, api_password=SecretStr("unused"))
 
 
 def test_health_reports_unreachable_database() -> None:
