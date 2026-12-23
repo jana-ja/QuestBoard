@@ -4,6 +4,8 @@ services:
   caddy:
     build:
       context: ../frontend
+    environment:
+      SITE_ACCESS: open # no password on your own machine, see Caddyfile
     ports:
       - "127.0.0.1:${HTTP_PORT:-8080}:80"
 

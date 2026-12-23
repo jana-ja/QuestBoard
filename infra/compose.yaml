@@ -13,7 +13,8 @@ services:
       api:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:80/"]
+      # The only path without a password in production (see Caddyfile).
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:80/api/health"]
       interval: 10s
       timeout: 5s
       retries: 3

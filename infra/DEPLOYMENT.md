@@ -74,6 +74,59 @@ sudo /opt/quest-board/infra/scripts/deploy.sh <alter-tag>
 Zurück gehen nur die Images, die Compose-Dateien bleiben auf dem Stand von `main`. Sobald es
 Datenbank-Migrationen gibt, reicht das nicht immer: Der alte Code muss zum neuen Schema passen.
 
+## Passwort für die Seite
+
+Bis zur Anmeldung in M3 schützt Caddy die ganze Seite mit einem Passwort, der Benutzername ist
+`quest`. Offen bleibt nur `/api/health`, damit `deploy.sh` und die Healthchecks ohne Passwort prüfen
+können. Auf dem Server liegt nur der **Hash**: Damit lässt sich ein Passwort prüfen, aber nicht
+zurückrechnen.
+
+### Setzen (Server)
+
+Lass dir vom Passwortmanager ein zufälliges Passwort mit mindestens 20 Zeichen erzeugen.
+
+```bash
+sudo docker run --rm -it caddy:2.11.9-alpine caddy hash-password
+```
+
+Fragt zweimal nach dem Passwort (die Eingabe bleibt unsichtbar) und gibt den Hash aus. Als Option
+übergeben würde es in der Shell-History landen.
+
+```bash
+sudo nano /opt/quest-board/infra/.env
+```
+
+Diese Zeile ergänzen, die **einfachen Anführungszeichen** gehören dazu:
+
+```
+BASIC_AUTH_HASH='<hash>'
+```
+
+Ohne sie hält Compose die `$` im Hash für Variablen, und kein Passwort passt mehr. Prüfen:
+
+```bash
+sudo grep -c "^BASIC_AUTH_HASH='\$2a\$.*'$" /opt/quest-board/infra/.env
+```
+
+Erwartet: `1`. Wirksam wird die Zeile mit dem nächsten Deployment. Fehlt sie, bricht das Deployment
+ab, und die vorherige Version läuft weiter.
+
+### Prüfen (Mac)
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://quest.217-154-117-3.sslip.io/
+```
+
+Erwartet: `401`. Im Browser erscheint ein Anmeldefenster.
+
+### Ändern (Server)
+
+Neuen Hash erzeugen und in der `.env` ersetzen wie oben, dann den Container neu erstellen:
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose up -d --wait
+```
+
 ## Einmalig: Zugang zur Registry
 
 Die Pakete sind privat. Mac und Server brauchen darum je einen eigenen Zugang.
@@ -253,6 +306,8 @@ sudo sh -c 'umask 077; printf "COMPOSE_FILE=compose.yaml:compose.prod.yaml\nIMAG
 
 **Nicht noch einmal ausführen:** Das neue Passwort würde nicht zur bestehenden Datenbank passen.
 
+Danach das Passwort für die Seite setzen, wie unter "Passwort für die Seite" beschrieben.
+
 ### 4. Konfiguration prüfen
 
 ```bash
@@ -281,7 +336,7 @@ sudo docker compose up -d --wait
 curl -i https://quest.217-154-117-3.sslip.io/api/health
 ```
 
-Erwartet: `200` und `{"status":"ok"}`. Im Browser zeigt die Startseite "Verbindung zum Server: ok".
+Erwartet: `200` und `{"status":"ok"}`. Im Browser zeigt die Startseite nach der Passwortabfrage "Verbindung zum Server: ok".
 
 ```bash
 curl -i https://217-154-117-3.sslip.io/healthz
@@ -301,6 +356,8 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 |---|---|
 | `502` im Browser | `sudo docker compose ps`: Läuft `caddy`? Hängt er am Netz? `sudo docker network inspect edge` |
 | Seite lädt, aber "nicht erreichbar" | `sudo docker compose logs api` |
+| `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
+| `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |
 | `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |
 | `unauthorized` oder `denied` beim Pull | Token fehlt oder ist abgelaufen: "Zugang zur Registry" |
 | `not found` beim Pull | Den Tag gibt es nicht: `release.sh` gelaufen? |

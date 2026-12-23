@@ -1,15 +1,35 @@
 # Caddy: one address for the browser.
 #   /api/*  → API container (path stays as is, the API expects the /api prefix)
 #   /*      → static frontend files from /srv, with SPA fallback to index.html
-#
+
+# Who gets in? Temporary until the login in M3 (issue #43).
+# "password" is the default, so forgetting a setting never opens the site:
+# without BASIC_AUTH_HASH Caddy refuses to start.
+(password) {
+	# Open for the healthchecks and deploy.sh, which have no password.
+	@protected not path /api/health
+	basic_auth @protected {
+		quest {$BASIC_AUTH_HASH}
+	}
+}
+
+# Only for local use, set in compose.override.yaml.
+(open) {
+}
+
 # ":80" means: plain HTTP on port 80, any host name. On the server the edge
 # proxy in front (repository jana-ja/Server) handles HTTPS and certificates.
 :80 {
+	import {$SITE_ACCESS:password}
+
 	encode zstd gzip
 
 	handle /api/* {
 		# "api" is the Compose service name, resolved by Docker's internal DNS.
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			# The site password is Caddy's business, the API never sees it.
+			header_up -Authorization
+		}
 	}
 
 	# Built assets have a content hash in their name (index-<hash>.js):
