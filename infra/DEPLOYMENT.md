@@ -194,6 +194,19 @@ cd /opt/quest-board/infra && sudo docker compose up -d --wait
 `db-roles` setzt das neue Passwort in der Datenbank, die API startet damit neu. Für
 `POSTGRES_PASSWORD` gilt das **nicht**: Der Superuser muss es zuerst in der Datenbank selbst ändern.
 
+## Einmalig: Nutzer der App anlegen (Server)
+
+Bis zur Anmeldung (M3) gehören alle Quests einem einzigen Nutzer. Ohne ihn antworten die Endpunkte für
+Quests mit 503 und `user.not_set_up`. Den Namen kannst du frei wählen:
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose exec api python -m quest_board.create_user <name>
+```
+
+Vorgaben sind die Zeitzone `Europe/Berlin` und der Tagesbeginn 4:00 Uhr, änderbar mit `--time-zone` und
+`--day-start`. Einen zweiten Nutzer lehnt der Befehl ab. Mit dem Passwort der Seite hat dieser Name
+nichts zu tun.
+
 ## Einmalig: Zugang zur Registry
 
 Die Pakete sind privat. Mac und Server brauchen darum je einen eigenen Zugang.

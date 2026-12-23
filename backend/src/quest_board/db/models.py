@@ -162,6 +162,14 @@ class QuestRow(Base):
             name="due_date_requires_binding",
         ),
         CheckConstraint(
+            "binding_type <> 'from' OR recurrence_type = 'once'",
+            name="from_requires_once",
+        ),
+        CheckConstraint(
+            "due_date IS NULL OR recurrence_type = 'once'",
+            name="due_date_requires_once",
+        ),
+        CheckConstraint(
             "due_within_amount IS NULL"
             " OR (recurrence_type = 'cooldown' AND binding_type = 'always')",
             name="due_within_requires_always",

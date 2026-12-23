@@ -87,13 +87,24 @@ def test_side_quest_has_no_due_date() -> None:
     assert error_codes(due_date="2027-02-01") == ["quest.due_date_requires_binding"]
 
 
-@pytest.mark.parametrize("binding", [SIDE, LATER])
-def test_due_within_only_for_main_quests(binding: dict[str, Any]) -> None:
+@pytest.mark.parametrize("recurrence", [COOLDOWN, WEEKLY])
+def test_only_one_time_quests_become_binding_later(recurrence: dict[str, Any]) -> None:
+    assert error_codes(recurrence=recurrence, binding=LATER) == [
+        "quest.from_requires_once"
+    ]
+
+
+@pytest.mark.parametrize("recurrence", [COOLDOWN, WEEKLY])
+def test_only_one_time_quests_have_a_due_date(recurrence: dict[str, Any]) -> None:
+    assert error_codes(recurrence=recurrence, binding=MAIN, due_date="2027-02-01") == [
+        "quest.due_date_requires_once"
+    ]
+
+
+def test_due_within_only_for_main_quests() -> None:
     recurrence = COOLDOWN | {"due_within": {"amount": 2, "unit": "weeks"}}
 
-    assert error_codes(recurrence=recurrence, binding=binding) == [
-        "quest.due_within_requires_always"
-    ]
+    assert error_codes(recurrence=recurrence) == ["quest.due_within_requires_always"]
 
 
 def test_lifespan_cannot_be_longer_than_the_interval() -> None:
@@ -114,6 +125,7 @@ def test_fields_of_another_variant_are_rejected() -> None:
 def test_name_is_required_and_trimmed() -> None:
     assert quest(name="  Read ").name == "Read"
     assert error_codes(name="   ") == ["string_too_short"]
+    assert error_codes(name="a\x00") == ["string_pattern_mismatch"]
 
 
 def test_timespan_is_positive() -> None:

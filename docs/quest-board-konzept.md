@@ -22,7 +22,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Lebensspanne | Gibt es nur bei festem Turnus. Default = Turnus, kürzer erlaubt, länger nicht. |
 | Turnus-Anker | Statt eines Offsets gibt es ein Anker-Datum (erstes Auftreten). Rotationen entstehen durch versetzte Anker. |
 | Zeiteinheiten | Tage, Wochen, Monate, Jahre. |
-| Verbindlichkeit | **Keine**, **Immer** oder **Ab Datum** (Eskalation). "Ab Datum" nur bei Work. Fun wird nur als fester Termin oder Ritual verbindlich. |
+| Verbindlichkeit | **Keine**, **Immer** oder **Ab Datum** (Eskalation). "Ab Datum" nur bei einmaligen Work-Quests. Fun wird nur als fester Termin oder Ritual verbindlich. |
 | Eskalation | Eine Side Quest mit "Ab Datum" wird an diesem Datum zur Main Quest und automatisch ins Logbuch gesetzt (Siegel-Moment). |
 | Zurücklegen | Side Quests können aus dem Logbuch zurückgelegt werden, Main Quests nicht. Die Regel wird aus der aktuellen Verbindlichkeit abgeleitet. |
 | Verfallen | Nur Quests mit festem Turnus verfallen (am Ende ihrer Lebensspanne). Alles andere bleibt, bis es erledigt oder zurückgelegt wird. |
@@ -123,7 +123,7 @@ class Always(BaseModel):
     type: Literal["always"] = "always"     # immer verbindlich
 
 class From(BaseModel):
-    type: Literal["from"] = "from"         # ab Datum verbindlich (nur Work)
+    type: Literal["from"] = "from"         # ab Datum verbindlich (nur Work, nur Once)
     date: date
 
 Binding = Annotated[NotBinding | Always | From, Field(discriminator="type")]
@@ -144,7 +144,7 @@ class Quest(BaseModel):
     recurrence: Recurrence
     binding: Binding
     visible_from: date | None = None      # erscheint ab
-    due_date: date | None = None          # absolute Frist, nur mit Always oder From
+    due_date: date | None = None          # absolute Frist, nur mit Once und Always oder From
     size: Size                            # Gewicht für Punkte und Balance
     path_id: UUID | None = None           # später: Pfade
     faction_id: UUID | None = None        # später: Fraktionen
@@ -225,9 +225,9 @@ times_offered    = Anzahl angebotener Instanzen seit der letzten Annahme
 
 ### Validierungsregeln
 
-- `From` nur bei `Work`.
+- `From` nur bei `Work` und nur bei `Once`.
 - Bei `Fun` ist Verbindlichkeit nur als Termin (`Once` + `Always`) oder Ritual (`Fixed` + `Always`) erlaubt; `Cooldown` + `Always` nicht.
-- `due_date` nur mit `Always` oder `From`.
+- `due_date` nur mit `Always` oder `From` und nur bei `Once`. Wiederkehrende Quests haben stattdessen `due_within` (Cooldown) oder verfallen am Ende ihrer Lebensspanne (Fixed).
 - `due_within` nur bei `Cooldown` mit `Always`.
 - `lifespan ≤ every` bei `Fixed`.
 - Pro Quest gibt es höchstens eine offene Instanz (Status `OFFERED` oder `ACCEPTED`). In der Datenbank als partieller Unique-Index abgesichert.

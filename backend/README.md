@@ -32,6 +32,15 @@ uv run uvicorn --factory quest_board.main:create_app
 Startet einen Server lokal auf `http://127.0.0.1:8000` auf dem die API läuft.
 Interaktive API Dokumentation läuft unter http://127.0.0.1:8000/docs. 
 
+Die Endpunkte für Quests brauchen einen Nutzer. Bis zur Anmeldung (M3) gibt es genau einen, er wird
+einmal angelegt, nachdem die Migrationen gelaufen sind (Zeitzone und Tagesbeginn: siehe `--help`):
+
+```bash
+uv run python -m quest_board.create_user <name>
+```
+
+Ohne ihn antwortet die API mit 503 und `user.not_set_up`.
+
 ## Prüfen
 
 | Befehl | Zweck |
@@ -61,7 +70,8 @@ Das Schema wird nur über Migrationen geändert, nie von Hand.
 | `uv run alembic upgrade head` | Bringt die Datenbank auf den neuesten Stand |
 | `uv run alembic current` | Zeigt, welcher Stand gerade gilt |
 
-Ein Test schlägt fehl, wenn ein Modell geändert wurde und die Migration dazu fehlt.
+Ein Test schlägt fehl, wenn ein Modell geändert wurde und die Migration dazu fehlt. CHECK-Constraints
+erkennt `--autogenerate` nicht, sie werden in der Migration von Hand ergänzt.
 
 Migrationen laufen als `quest_board_owner`, die API als `quest_board_api`, der nur Zeilen lesen und
 schreiben darf. Auf dem Server führt `deploy.sh` die Migrationen aus (`python -m quest_board.migrate`). Jede muss
@@ -71,10 +81,12 @@ auch zur vorherigen Version passen: [DEPLOYMENT.md](../infra/DEPLOYMENT.md), Abs
 
 ```
 src/quest_board/   Anwendungscode
-  domain/          Fachlogik ohne Datenbank und HTTP: Quest-Modell und Regeln
+  api/             Router: nehmen HTTP-Anfragen an, rufen einen Service auf
+  schemas/         Ein- und Ausgaben der Endpunkte
+  services/        Abläufe: laden, Fachlogik anwenden, speichern
+  domain/          Fachlogik ohne Datenbank und HTTP: Quest-Modell, Regeln, Kalender
   db/              Tabellen (models.py) und Übersetzung zum Quest-Modell (mapping.py)
   migrations/      Schemaänderungen (Alembic)
-  api/, schemas/   Endpunkte und ihre Ein- und Ausgaben
 tests/             Tests (pytest)
 pyproject.toml     Abhängigkeiten und Konfiguration von Ruff und Pyright
 uv.lock            Exakt aufgelöste Versionen aller Abhängigkeiten – wird eingecheckt

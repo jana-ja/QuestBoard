@@ -21,10 +21,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Quests
+         * @description All active quests of the user, newest first.
+         */
+        get: operations["list_quests_api_quests_get"];
+        put?: never;
+        /**
+         * Create Quest
+         * @description Forbidden combinations are answered with 422, `type` holds the code, for example
+         *     `quest.from_requires_work`.
+         */
+        post: operations["create_quest_api_quests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Always */
+        Always: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "always";
+        };
+        /**
+         * Cooldown
+         * @description Comes back some time after it was completed.
+         */
+        Cooldown: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "cooldown";
+            after: components["schemas"]["Timespan"];
+            due_within?: components["schemas"]["Timespan"] | null;
+        };
+        /**
+         * CreateQuestRequest
+         * @description With only a name it is a one-time, medium-sized side quest for work.
+         */
+        CreateQuestRequest: {
+            /** Name */
+            name: string;
+            /**
+             * Side
+             * @default {
+             *       "type": "work"
+             *     }
+             */
+            side: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            /**
+             * Recurrence
+             * @default {
+             *       "type": "once"
+             *     }
+             */
+            recurrence: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /**
+             * Binding
+             * @default {
+             *       "type": "none"
+             *     }
+             */
+            binding: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
+            /** @default m */
+            size: components["schemas"]["Size"];
+            /** Visible From */
+            visible_from?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+        };
         /**
          * ErrorResponse
          * @description Same shape as FastAPI's HTTPException: detail holds a code, not a sentence.
@@ -33,6 +114,59 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /**
+         * Fixed
+         * @description Appears by the calendar, starting at the anchor.
+         */
+        Fixed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "fixed";
+            every: components["schemas"]["Timespan"];
+            /**
+             * Anchor
+             * Format: date
+             */
+            anchor: string;
+            lifespan?: components["schemas"]["Timespan"] | null;
+        };
+        /**
+         * From
+         * @description A side quest that turns into a main quest on this date.
+         */
+        From: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "from";
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+        };
+        /** Fun */
+        Fun: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "fun";
+            kind?: components["schemas"]["FunKind"] | null;
+        };
+        /**
+         * FunKind
+         * @enum {string}
+         */
+        FunKind: "rest" | "exploration";
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -40,6 +174,82 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** NotBinding */
+        NotBinding: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "none";
+        };
+        /** Once */
+        Once: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "once";
+        };
+        /** QuestResponse */
+        QuestResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Is Main */
+            is_main: boolean;
+            /** Side */
+            side: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            /** Recurrence */
+            recurrence: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /** Binding */
+            binding: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
+            size: components["schemas"]["Size"];
+            /** Visible From */
+            visible_from: string | null;
+            /** Due Date */
+            due_date: string | null;
+        };
+        /**
+         * Size
+         * @enum {string}
+         */
+        Size: "s" | "m" | "l";
+        /**
+         * TimeUnit
+         * @enum {string}
+         */
+        TimeUnit: "days" | "weeks" | "months" | "years";
+        /** Timespan */
+        Timespan: {
+            /** Amount */
+            amount: number;
+            unit: components["schemas"]["TimeUnit"];
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
+        /** Work */
+        Work: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "work";
         };
     };
     responses: never;
@@ -69,6 +279,77 @@ export interface operations {
                 };
             };
             /** @description `health.database_unavailable` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_quests_api_quests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"][];
+                };
+            };
+            /** @description `user.not_set_up` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_quest_api_quests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateQuestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `user.not_set_up` */
             503: {
                 headers: {
                     [name: string]: unknown;

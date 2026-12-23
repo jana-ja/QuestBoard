@@ -140,6 +140,16 @@ def test_changing_the_variant_leaves_nothing_behind(
             {"due_within_amount": 1, "due_within_unit": "days"},
             "due_within_requires_always",
         ),
+        (
+            {"recurrence": COOLDOWN},
+            {"binding_type": "from", "binding_from": date(2027, 2, 1)},
+            "from_requires_once",
+        ),
+        (
+            {"recurrence": WEEKLY, "binding": MAIN},
+            {"due_date": date(2027, 2, 1)},
+            "due_date_requires_once",
+        ),
         ({}, {"fun_kind": "rest"}, "fun_kind_only_fun"),
         ({}, {"cooldown_amount": 1, "cooldown_unit": "days"}, "cooldown_columns"),
         ({}, {"anchor": date(2027, 1, 4)}, "fixed_columns"),
