@@ -48,4 +48,4 @@ EXPOSE 8000
 
 # 0.0.0.0: listen on all interfaces of the container. Uvicorn's default 127.0.0.1
 # would only be reachable from inside the container itself.
-CMD ["uvicorn", "--factory", "quest_board.main:create_ap", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "quest_board.main:create_app", "--host", "0.0.0.0", "--port", "8000"]
