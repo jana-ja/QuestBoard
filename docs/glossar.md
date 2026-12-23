@@ -166,6 +166,9 @@ Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung k
 **Basic Auth**
 Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und schickt beides bei jeder Anfrage mit, darum nur über HTTPS sicher. Im Projekt: vorläufiger Schutz der Seite in `infra/Caddyfile`, bis die Anmeldung in M3 kommt.
 
+**Blast Radius (Schadensradius)**
+Wie weit der Schaden reicht, wenn ein Teil des Systems übernommen wird oder ausfällt. Ihn zu begrenzen verhindert den Einbruch nicht, hält aber die Folgen klein. Im Projekt: Wer die API übernimmt, kommt an die Zeilen, aber nicht an das Schema oder andere Passwörter, weil `migrate` und `db-roles` eigene Container mit eigenen Zugangsdaten sind.
+
 **Deploy Key**
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
 
@@ -221,11 +224,17 @@ Eine Funktion, die die Anwendung erzeugt, statt sie beim Import als globale Vari
 **Connection Pool**
 Ein Vorrat offener Datenbankverbindungen, die Anfragen sich ausleihen und zurückgeben, statt jedes Mal neu zu verbinden. Im Projekt: die Engine in `backend/src/quest_board/main.py`; `pool_pre_ping` tauscht Verbindungen aus, die einen Neustart der Datenbank nicht überlebt haben.
 
+**Constraint**
+Eine Regel, die die Datenbank bei jedem Schreiben selbst prüft, z. B. `CHECK` (Bedingung), `UNIQUE` (keine Doppelten) oder Fremdschlüssel (der Verweis muss existieren). Im Projekt: `backend/src/quest_board/db/models.py`; sie halten auch dann, wenn unser Code einen Fehler hat.
+
 **Datenbankrolle**
 Ein Nutzer in der Datenbank mit eigenen Rechten. Im Projekt: `quest_board_owner` ändert das Schema, `quest_board_api` darf nur Zeilen lesen und schreiben (`infra/db/roles.sql`).
 
 **Dependency Injection**
 Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen. Im Projekt: Ein Endpunkt gibt `SessionDep` als Parameter an, und FastAPI reicht ihm pro Anfrage eine Datenbank-Session.
+
+**Discriminated Union**
+Ein Typ, der genau eine von mehreren Varianten ist; ein Feld (hier `type`) sagt, welche. Jede Variante hat nur ihre eigenen Felder, darum lassen sich viele unsinnige Kombinationen gar nicht erst ausdrücken. Im Projekt: Seite, Wiederholung und Verbindlichkeit einer Quest in `backend/src/quest_board/domain/quests.py`.
 
 **Endpunkt**
 Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt nach Aktionen benannt (`POST /api/instances/{id}/complete`).
@@ -244,6 +253,9 @@ Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Ant
 
 **ORM (Object-Relational Mapper)**
 Übersetzt zwischen Tabellenzeilen und Objekten im Code, sodass man selten SQL von Hand schreibt. Im Projekt: SQLAlchemy; alle Tabellen erben von `Base` in `backend/src/quest_board/db/base.py`.
+
+**Partieller Index**
+Ein Index, der nur für Zeilen gilt, die eine Bedingung erfüllen. Im Projekt: `uq_quest_instances_open` erlaubt pro Quest nur eine offene Instanz, aber beliebig viele erledigte.
 
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.

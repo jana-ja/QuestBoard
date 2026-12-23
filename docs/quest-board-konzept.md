@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 29.09.2026
+Stand: 24.12.2026
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -74,7 +74,9 @@ class TimeUnit(StrEnum):
 class Timespan(BaseModel):
     amount: int = Field(gt=0)
     unit: TimeUnit
-    # fits_into(other): konservativer Vergleich in Tagen (Monat = 28, Jahr = 365)
+    # fits_into(other): nie länger als other, egal an welchem Datum. Monate und Jahre
+    # untereinander exakt (1 Jahr = 12 Monate), sonst zählt der ungünstigste Fall
+    # (Monat = 28 bis 31 Tage, Jahr = 365 bis 366 Tage).
 
 
 # --- Seite (Work / Fun) --------------------------------------------------
@@ -179,6 +181,7 @@ class QuestInstance(BaseModel):
     accepted_at: datetime | None
     completed_at: datetime | None
     status: Status
+    origin: Origin | None                 # steht ab der Annahme fest
     snapshot: "QuestSnapshot | None"      # wird bei Erledigung geschrieben
 
 
@@ -192,13 +195,12 @@ class QuestSnapshot(BaseModel):
     completed_at: datetime
     was_main: bool
     was_escalated: bool
-    origin: Origin
     path_id: UUID | None                  # in v1 noch nicht ausgewertet
     faction_id: UUID | None               # in v1 noch nicht ausgewertet
     balance_at_completion: float
 ```
 
-In der Datenbank werden die Varianten als flache Spalten gespeichert (z. B. `side`, `fun_kind`, `recurrence_type`, `every_amount`, …) und über CHECK-Constraints abgesichert. Das Mapping zwischen Tabellen und Pydantic-Modellen ist die einzige Stelle, an der beide Welten aufeinandertreffen.
+In der Datenbank werden die Varianten als flache Spalten gespeichert (z. B. `side`, `fun_kind`, `recurrence_type`, `every_amount`, …) und über CHECK-Constraints abgesichert. Die Felder für Pfade, Fraktionen, Events und Questreihen bekommen ihre Spalten erst mit dem jeweiligen Feature. Die Regel `lifespan ≤ every` braucht Kalenderrechnung und wird nur im Code geprüft. Das Mapping zwischen Tabellen und Pydantic-Modellen ist die einzige Stelle, an der beide Welten aufeinandertreffen.
 
 ### Abgeleitete Werte
 
@@ -506,7 +508,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 ## 12. Später
 
-- **Pfade und Fraktionen:** gemeinsam konzipieren, beide als zusätzliche Punktetöpfe mit Rängen. Die Snapshots speichern Pfad und Fraktion bereits, sodass rückwirkende Auswertung möglich ist.
+- **Pfade und Fraktionen:** gemeinsam konzipieren, beide als zusätzliche Punktetöpfe mit Rängen. Ab ihrer Einführung speichern die Snapshots Pfad und Fraktion mit.
 - **Level fixieren**
 - **Zielwert der Balance im Profil**
 - **Buffs und Debuffs** abhängig von der Balance

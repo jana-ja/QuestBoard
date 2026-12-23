@@ -4,7 +4,7 @@ from alembic import context
 from sqlalchemy import NullPool, create_engine
 
 from quest_board.config import OwnerDatabaseSettings
-from quest_board.db.base import Base
+from quest_board.db.models import Base  # not from base.py: this loads the tables
 
 # Tests pass their own settings, on the command line they come from the environment.
 settings: OwnerDatabaseSettings = (

@@ -71,6 +71,10 @@ auch zur vorherigen Version passen: [DEPLOYMENT.md](../infra/DEPLOYMENT.md), Abs
 
 ```
 src/quest_board/   Anwendungscode
+  domain/          Fachlogik ohne Datenbank und HTTP: Quest-Modell und Regeln
+  db/              Tabellen (models.py) und Übersetzung zum Quest-Modell (mapping.py)
+  migrations/      Schemaänderungen (Alembic)
+  api/, schemas/   Endpunkte und ihre Ein- und Ausgaben
 tests/             Tests (pytest)
 pyproject.toml     Abhängigkeiten und Konfiguration von Ruff und Pyright
 uv.lock            Exakt aufgelöste Versionen aller Abhängigkeiten – wird eingecheckt
