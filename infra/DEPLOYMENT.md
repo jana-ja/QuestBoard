@@ -56,10 +56,12 @@ Was das Skript tut:
 
 1. Images holen. Klappt das nicht, bricht es ab und die alte Version läuft unverändert weiter.
 2. Compose-Dateien und `Caddyfile` per `git pull` aktualisieren.
-3. `IMAGE_TAG` in der `.env` ändern, neu starten und warten, bis alles `healthy` ist.
-4. Von außen über HTTPS prüfen, ob die API antwortet.
-5. Wird die neue Version nicht gesund: Logs zeigen und die vorherige Version zurückholen.
-6. Sonst ältere Images löschen, bis auf die aktuelle und die vorherige Version.
+3. `IMAGE_TAG` in der `.env` ändern und die Datenbank migrieren. Die alte Version läuft dabei
+   weiter. Schlägt eine Migration fehl, bleibt es dabei, und die Datenbank ist unverändert.
+4. Neu starten und warten, bis alles `healthy` ist.
+5. Von außen über HTTPS prüfen, ob die API antwortet.
+6. Wird die neue Version nicht gesund: Logs zeigen und die vorherige Version zurückholen.
+7. Sonst ältere Images löschen, bis auf die aktuelle und die vorherige Version.
 
 Beim Umschalten ist die Seite einige Sekunden nicht erreichbar.
 
@@ -71,8 +73,25 @@ Derselbe Befehl mit dem vorherigen Tag. Das Skript zeigt ihn nach jedem Deployme
 sudo /opt/quest-board/infra/scripts/deploy.sh <alter-tag>
 ```
 
-Zurück gehen nur die Images, die Compose-Dateien bleiben auf dem Stand von `main`. Sobald es
-Datenbank-Migrationen gibt, reicht das nicht immer: Der alte Code muss zum neuen Schema passen.
+Zurück gehen nur die Images. Die Compose-Dateien bleiben auf dem Stand von `main`, und die
+**Datenbank behält das neue Schema**: Migrationen rückwärts laufen zu lassen, könnte Daten löschen.
+
+## Migrationen: passend zur vorherigen Version
+
+Alter Code muss mit dem neuen Schema zurechtkommen. Er läuft während der Migration noch und nach
+einem Rollback wieder. Darum gilt: Eine Migration darf nichts entfernen oder umbenennen, was die
+vorherige Version noch benutzt. Solche Änderungen verteilen sich auf mehrere Deployments
+(**Expand/Contract**). Beispiel: Die Spalte `title` soll `name` heißen.
+
+| Deployment | Datenbank | Code |
+|---|---|---|
+| 1. Expand | `name` kommt dazu und darf leer sein | schreibt beide Spalten, liest noch `title` |
+| 2. Umstellen | `name` für alte Zeilen füllen | liest `name`, schreibt weiter beide |
+| 3. Loslassen | `title` darf leer sein | benutzt nur noch `name` |
+| 4. Contract | `title` wird gelöscht | unverändert |
+
+Ohne diese Aufteilung hilft ein Rollback der Images nicht: Der alte Code sucht eine Spalte, die es
+nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unkritisch.
 
 ## Passwort für die Seite
 
@@ -322,7 +341,15 @@ Erwartet: drei Images, `quest-board-api` und `quest-board-web` mit deinem Tag.
 sudo docker compose pull
 ```
 
-### 6. Starten
+### 6. Datenbank migrieren
+
+```bash
+sudo docker compose run --rm api python -m quest_board.migrate
+```
+
+Startet die Datenbank und legt die Tabellen an. Bei späteren Deployments macht das `deploy.sh`.
+
+### 7. Starten
 
 ```bash
 sudo docker compose up -d --wait
@@ -330,7 +357,7 @@ sudo docker compose up -d --wait
 
 `--wait` kehrt erst zurück, wenn alle Dienste `healthy` sind.
 
-### 7. Prüfen
+### 8. Prüfen
 
 ```bash
 curl -i https://quest.217-154-117-3.sslip.io/api/health
@@ -356,6 +383,7 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 |---|---|
 | `502` im Browser | `sudo docker compose ps`: Läuft `caddy`? Hängt er am Netz? `sudo docker network inspect edge` |
 | Seite lädt, aber "nicht erreichbar" | `sudo docker compose logs api` |
+| `the migration failed` | Der Grund steht darüber im Log. Bei `lock timeout` war eine Tabelle gerade in Benutzung: Lauf wiederholen |
 | `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
 | `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |
 | `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |

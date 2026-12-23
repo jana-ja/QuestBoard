@@ -19,6 +19,10 @@ set_tag() {
   (umask 077 && sed "s/^IMAGE_TAG=.*/IMAGE_TAG=$1/" .env >.env.new) && mv .env.new .env
 }
 
+# Runs the migrations of the version from .env, while the previous one keeps serving.
+# On a rollback the older image finds a newer database and leaves it alone.
+migrate() { docker compose run --rm -T api python -m quest_board.migrate; }
+
 # Starts the version from .env, waits for the healthchecks, then asks from
 # outside through the edge proxy, the way a browser does.
 start() {
@@ -53,6 +57,14 @@ main() {
   git pull --ff-only --quiet
 
   set_tag "$tag"
+  echo "Migrating the database"
+  if ! migrate; then
+    # Nothing to restart: the previous containers were not touched.
+    git reset --quiet --keep "$previous_commit"
+    set_tag "$previous"
+    fail "$tag was not deployed: the migration failed, $previous is still running"
+  fi
+
   if start; then
     echo "Deployed $tag. Rollback: sudo $PWD/scripts/deploy.sh $previous"
     [ "$tag" = "$previous" ] || remove_old_images "$tag" "$previous"

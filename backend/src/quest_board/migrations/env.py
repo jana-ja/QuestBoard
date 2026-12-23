@@ -1,7 +1,7 @@
 """Alembic runs this file for every command that needs the database."""
 
 from alembic import context
-from sqlalchemy import create_engine
+from sqlalchemy import NullPool, create_engine
 
 from quest_board.config import DatabaseSettings
 from quest_board.db.base import Base
@@ -12,9 +12,16 @@ settings: DatabaseSettings = (
 )
 
 # psycopg works sync and async: migrations need no event loop.
-engine = create_engine(settings.url)
+# lock_timeout: the running version may be using a table that a migration wants to
+# change. Give up after 10 s instead of blocking every request that queues up behind.
+# NullPool closes the connection right away, even if a migration fails.
+engine = create_engine(
+    settings.url,
+    connect_args={"options": "-c lock_timeout=10s"},
+    poolclass=NullPool,
+)
 with engine.connect() as connection:
     context.configure(connection=connection, target_metadata=Base.metadata)
+    # One transaction for all pending migrations: if one fails, none is applied.
     with context.begin_transaction():
         context.run_migrations()
-engine.dispose()

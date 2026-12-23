@@ -2,7 +2,6 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
@@ -10,6 +9,7 @@ from testcontainers.community.postgres import PostgresContainer
 
 from quest_board.config import DatabaseSettings
 from quest_board.main import create_app
+from quest_board.migrate import migrate
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
 
@@ -34,11 +34,9 @@ def alembic_config(empty_database: DatabaseSettings) -> Config:
 
 
 @pytest.fixture(scope="session")
-def database(
-    empty_database: DatabaseSettings, alembic_config: Config
-) -> DatabaseSettings:
+def database(empty_database: DatabaseSettings) -> DatabaseSettings:
     """The database with the schema that the migrations create, like in production."""
-    command.upgrade(alembic_config, "head")
+    migrate(empty_database)
     return empty_database
 
 

@@ -26,6 +26,8 @@ uv, Ruff, Pyright (strict), structlog, pytest + pytest-asyncio + Testcontainers.
 - Konfiguration über pydantic-settings und Umgebungsvariablen; Balance- und Pool-Konstanten
   gesammelt in einer Settings-Gruppe.
 - Jede Schemaänderung als Alembic-Migration; Migrationen sind Teil des PRs.
+- Migrationen müssen zur vorherigen Version passen (Expand/Contract, `infra/DEPLOYMENT.md`):
+  nichts entfernen oder umbenennen, was sie noch benutzt; neue Pflichtspalten brauchen einen Default.
 
 ## Tests
 - Jede Fachregel aus `docs/quest-board-konzept.md`, die umgesetzt wird, bekommt mindestens
