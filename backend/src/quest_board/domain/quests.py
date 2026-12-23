@@ -1,0 +1,191 @@
+"""What a quest is and which combinations are allowed (concept, sections 2 and 3)."""
+
+from datetime import date
+from enum import StrEnum
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic_core import PydanticCustomError
+
+
+class Model(BaseModel):
+    # An unknown field is an error: "lifespan" on a one-time quest must not get lost
+    # silently.
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+# --- Timespans ------------------------------------------------------------------------
+
+
+class TimeUnit(StrEnum):
+    DAYS = "days"
+    WEEKS = "weeks"
+    MONTHS = "months"
+    YEARS = "years"
+
+
+class Timespan(Model):
+    amount: int = Field(gt=0, le=1000)
+    unit: TimeUnit
+
+    def fits_into(self, other: Self) -> bool:
+        """Whether this timespan is never longer than the other, on any date."""
+        match self._months(), other._months():
+            case int(mine), int(others):
+                return mine <= others
+            case _:
+                return self._days(longest=True) <= other._days(longest=False)
+
+    def _months(self) -> int | None:
+        match self.unit:
+            case TimeUnit.YEARS:
+                return self.amount * 12
+            case TimeUnit.MONTHS:
+                return self.amount
+            case TimeUnit.WEEKS | TimeUnit.DAYS:
+                return None
+
+    def _days(self, *, longest: bool) -> int:
+        # Months and years differ in length, so take the worst case.
+        months = self._months()
+        if months is None:
+            return self.amount * 7 if self.unit is TimeUnit.WEEKS else self.amount
+        years, months = divmod(months, 12)
+        return years * 366 + months * 31 if longest else years * 365 + months * 28
+
+
+# --- Side -----------------------------------------------------------------------------
+
+
+class FunKind(StrEnum):
+    REST = "rest"
+    EXPLORATION = "exploration"
+
+
+class Work(Model):
+    type: Literal["work"] = "work"
+
+
+class Fun(Model):
+    type: Literal["fun"] = "fun"
+    kind: FunKind | None = None
+
+
+Side = Annotated[Work | Fun, Field(discriminator="type")]
+
+
+# --- Recurrence -----------------------------------------------------------------------
+
+
+class Once(Model):
+    type: Literal["once"] = "once"
+
+
+class Cooldown(Model):
+    """Comes back some time after it was completed."""
+
+    type: Literal["cooldown"] = "cooldown"
+    after: Timespan
+    due_within: Timespan | None = None
+
+
+class Fixed(Model):
+    """Appears by the calendar, starting at the anchor."""
+
+    type: Literal["fixed"] = "fixed"
+    every: Timespan
+    anchor: date
+    lifespan: Timespan | None = None  # None = until the next one appears
+
+    @model_validator(mode="after")
+    def _check_lifespan(self) -> Self:
+        if self.lifespan and not self.lifespan.fits_into(self.every):
+            raise PydanticCustomError(
+                "quest.lifespan_too_long", "lifespan is longer than the interval"
+            )
+        return self
+
+
+Recurrence = Annotated[Once | Cooldown | Fixed, Field(discriminator="type")]
+
+
+# --- Binding --------------------------------------------------------------------------
+
+
+class NotBinding(Model):
+    type: Literal["none"] = "none"
+
+
+class Always(Model):
+    type: Literal["always"] = "always"
+
+
+class From(Model):
+    """A side quest that turns into a main quest on this date."""
+
+    type: Literal["from"] = "from"
+    date: date
+
+
+Binding = Annotated[NotBinding | Always | From, Field(discriminator="type")]
+
+
+# --- Quest ----------------------------------------------------------------------------
+
+
+class Size(StrEnum):
+    S = "s"
+    M = "m"
+    L = "l"
+
+
+class QuestDetails(Model):
+    """Everything about a quest that its owner decides."""
+
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+    ]
+    side: Side
+    recurrence: Recurrence
+    binding: Binding
+    size: Size
+    visible_from: date | None = None
+    due_date: date | None = None
+
+    @model_validator(mode="after")
+    def _check_rules(self) -> Self:
+        # The error type is the code for the API, the frontend translates it.
+        # The database checks the same rules: see QuestRow in db/models.py.
+        match self:
+            case QuestDetails(side=Fun(), binding=From()):
+                raise PydanticCustomError(
+                    "quest.from_requires_work", "only work can become binding later"
+                )
+            case QuestDetails(side=Fun(), recurrence=Cooldown(), binding=Always()):
+                raise PydanticCustomError(
+                    "quest.fun_cooldown_not_binding",
+                    "fun is only binding as an appointment or a ritual",
+                )
+            case QuestDetails(due_date=date(), binding=NotBinding()):
+                raise PydanticCustomError(
+                    "quest.due_date_requires_binding", "a side quest has no due date"
+                )
+            case QuestDetails(
+                recurrence=Cooldown(due_within=Timespan()),
+                binding=NotBinding() | From(),
+            ):
+                raise PydanticCustomError(
+                    "quest.due_within_requires_always",
+                    "only a main quest can be due within a timespan",
+                )
+            case _:
+                return self
+
+
+class Quest(QuestDetails):
+    """The template. When it appears, that is a quest instance."""
+
+    id: UUID
+    user_id: UUID
+    is_active: bool = True
