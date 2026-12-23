@@ -29,8 +29,6 @@ services:
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-quest_board}
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
-      # Only until deploy.sh on the server uses the service "migrate" (issue #55).
-      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?missing, must be set in infra/.env}
     depends_on:
       db-roles:
         condition: service_completed_successfully
