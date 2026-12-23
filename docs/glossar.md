@@ -175,6 +175,9 @@ Fehlt etwas oder geht etwas schief, bleibt die Tür zu statt offen (Gegenteil: F
 **Forced Command**
 Eine Einstellung in `authorized_keys`, die einen SSH-Schlüssel auf einen einzigen Befehl festlegt, egal was der Client ausführen möchte. Im Projekt: Der Schlüssel von GitHub Actions kann auf dem Server nur `deploy.sh` starten.
 
+**Idempotent**
+Mehrmals ausführen ergibt dasselbe wie einmal. Im Projekt: `infra/db/roles.sql` läuft vor jedem Start, egal ob es die Nutzer schon gibt; später auch der Tageswechsel.
+
 **Härtung (Hardening)**
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
 
@@ -185,7 +188,7 @@ Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen läs
 Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schlüssel nicht, bricht er ab, weil sich jemand als der Server ausgeben könnte. Im Projekt: `DEPLOY_KNOWN_HOSTS` für das Deployment aus GitHub Actions.
 
 **Least Privilege**
-Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff.
+Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff, API ohne Rechte am Schema.
 
 **Script Injection**
 Fremder Text landet ungeprüft in einem Skript und wird dort als Befehl ausgeführt statt als Text behandelt. Im Projekt: `pr-title.yml` übergibt den PR-Titel darum als Umgebungsvariable, statt ihn direkt ins Skript zu schreiben.
@@ -217,6 +220,9 @@ Eine Funktion, die die Anwendung erzeugt, statt sie beim Import als globale Vari
 
 **Connection Pool**
 Ein Vorrat offener Datenbankverbindungen, die Anfragen sich ausleihen und zurückgeben, statt jedes Mal neu zu verbinden. Im Projekt: die Engine in `backend/src/quest_board/main.py`; `pool_pre_ping` tauscht Verbindungen aus, die einen Neustart der Datenbank nicht überlebt haben.
+
+**Datenbankrolle**
+Ein Nutzer in der Datenbank mit eigenen Rechten. Im Projekt: `quest_board_owner` ändert das Schema, `quest_board_api` darf nur Zeilen lesen und schreiben (`infra/db/roles.sql`).
 
 **Dependency Injection**
 Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen. Im Projekt: Ein Endpunkt gibt `SessionDep` als Parameter an, und FastAPI reicht ihm pro Anfrage eine Datenbank-Session.

@@ -1,10 +1,16 @@
+from abc import abstractmethod
+from typing import ClassVar
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class DatabaseSettings(BaseSettings):
-    """Connection to PostgreSQL, read from POSTGRES_HOST, POSTGRES_PASSWORD etc.
+    """Connection to PostgreSQL, read from POSTGRES_HOST, POSTGRES_DB etc.
+
+    There are two users with different rights, see the subclasses. infra/db/roles.sql
+    creates them, their names must match.
 
     The names and defaults match infra/compose.yaml. For local development the values
     come from infra/.env (relative to backend/), so they exist only once. In a container
@@ -18,11 +24,16 @@ class DatabaseSettings(BaseSettings):
         extra="ignore",  # the file also holds values for Compose
     )
 
+    user: ClassVar[str]
+
     host: str = "127.0.0.1"
     port: int = 5432
-    user: str = "postgres"
-    password: SecretStr
     db: str = "quest_board"
+
+    # Not a field: it would be read from POSTGRES_PASSWORD, which is the superuser's.
+    @property
+    @abstractmethod
+    def password(self) -> SecretStr: ...
 
     @property
     def url(self) -> URL:
@@ -35,3 +46,25 @@ class DatabaseSettings(BaseSettings):
             port=self.port,
             database=self.db,
         )
+
+
+class ApiDatabaseSettings(DatabaseSettings):
+    """For the running API: reads and writes rows, cannot change the schema."""
+
+    user = "quest_board_api"
+    api_password: SecretStr
+
+    @property
+    def password(self) -> SecretStr:
+        return self.api_password
+
+
+class OwnerDatabaseSettings(DatabaseSettings):
+    """For migrations only: owns the tables."""
+
+    user = "quest_board_owner"
+    owner_password: SecretStr
+
+    @property
+    def password(self) -> SecretStr:
+        return self.owner_password

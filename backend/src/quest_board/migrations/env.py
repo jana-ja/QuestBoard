@@ -3,12 +3,12 @@
 from alembic import context
 from sqlalchemy import NullPool, create_engine
 
-from quest_board.config import DatabaseSettings
+from quest_board.config import OwnerDatabaseSettings
 from quest_board.db.base import Base
 
 # Tests pass their own settings, on the command line they come from the environment.
-settings: DatabaseSettings = (
-    context.config.attributes.get("database") or DatabaseSettings()  # pyright: ignore[reportCallIssue]
+settings: OwnerDatabaseSettings = (
+    context.config.attributes.get("database") or OwnerDatabaseSettings()  # pyright: ignore[reportCallIssue]
 )
 
 # psycopg works sync and async: migrations need no event loop.

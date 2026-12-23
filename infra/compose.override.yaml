@@ -13,6 +13,10 @@ services:
     build:
       context: ../backend
 
+  migrate:
+    build:
+      context: ../backend
+
   db:
     ports:
       # For local tools like psql.

@@ -22,8 +22,8 @@ Legt `.venv/` an und installiert alle Abhängigkeiten exakt so, wie sie in `uv.l
 
 ## Starten
 
-Die API braucht die Datenbank aus `infra/` (`cd ../infra && docker compose up -d db`). Benutzer und
-Passwort liest sie lokal aus `infra/.env`; Umgebungsvariablen wie `POSTGRES_HOST` haben Vorrang.
+Die API braucht die Datenbank aus `infra/` (`cd ../infra && docker compose up -d db-roles`, das
+startet auch `db`). Die Passwörter liest sie lokal aus `infra/.env`; Umgebungsvariablen wie `POSTGRES_HOST` haben Vorrang.
 
 ```bash
 uv run uvicorn --factory quest_board.main:create_app
@@ -63,7 +63,8 @@ Das Schema wird nur über Migrationen geändert, nie von Hand.
 
 Ein Test schlägt fehl, wenn ein Modell geändert wurde und die Migration dazu fehlt.
 
-Auf dem Server führt `deploy.sh` die Migrationen aus (`python -m quest_board.migrate`). Jede muss
+Migrationen laufen als `quest_board_owner`, die API als `quest_board_api`, der nur Zeilen lesen und
+schreiben darf. Auf dem Server führt `deploy.sh` die Migrationen aus (`python -m quest_board.migrate`). Jede muss
 auch zur vorherigen Version passen: [DEPLOYMENT.md](../infra/DEPLOYMENT.md), Abschnitt "Migrationen".
 
 ## Struktur

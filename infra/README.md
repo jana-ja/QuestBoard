@@ -21,13 +21,16 @@ cp .env.example .env
 
 | Variable | Bedeutung | Default |
 |---|---|---|
-| `POSTGRES_USER` | Benutzer der Datenbank | `postgres` |
-| `POSTGRES_PASSWORD` | Passwort dieses Benutzers | - (Pflicht) |
+| `POSTGRES_USER` | Superuser der Datenbank | `postgres` |
+| `POSTGRES_PASSWORD` | Passwort des Superusers | - (Pflicht) |
+| `POSTGRES_OWNER_PASSWORD` | Passwort von `quest_board_owner` (Migrationen) | - (Pflicht) |
+| `POSTGRES_API_PASSWORD` | Passwort von `quest_board_api` (die API) | - (Pflicht) |
 | `POSTGRES_DB` | Name der Datenbank (Unterstrich statt Bindestrich) | `quest_board` |
 | `POSTGRES_PORT` | Port der Datenbank auf dem Host | `5432` |
 | `HTTP_PORT` | Port von Caddy auf dem Host – die eine Adresse für Frontend und API | `8080` |
 
-`.env` enthält Zugangsdaten und wird nicht eingecheckt. Benutzer, Passwort und Datenbankname
+`.env` enthält Zugangsdaten und wird nicht eingecheckt. Die Passwörter von API und Migrationen lassen
+sich jederzeit ändern, `docker compose up -d` übernimmt sie. Superuser, dessen Passwort und Datenbankname
 werden nur beim **ersten** Start mit leerem Volume ausgewertet – wer sie später ändert, muss
 die Daten mit `docker compose down -v` löschen.
 
@@ -87,6 +90,11 @@ Werkzeuge vom Mac aus funktionieren. Es ist nur lokal erreichbar. Auf dem Server
 **Passwort:** Auf dem Server fragt Caddy nach einem Passwort, lokal nicht (`SITE_ACCESS: open` in
 `compose.override.yaml`). Einrichten und ändern: [DEPLOYMENT.md](DEPLOYMENT.md).
 
+**Datenbanknutzer:** Die API darf nur Zeilen lesen und schreiben, das Schema ändert ein eigener Nutzer.
+Beide legt der Dienst `db-roles` bei jedem Start an und beendet sich dann. Mehr dazu:
+[DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt "Datenbanknutzer". Migrationen im Container ausführen:
+`docker compose run --build --rm migrate`.
+
 **HTTPS:** Dieser Caddy spricht nur HTTP (`:80` im Caddyfile). Auf dem Server steht der
 Edge-Proxy davor und kümmert sich um HTTPS und Zertifikate.
 
@@ -132,6 +140,7 @@ compose.prod.yaml        Server: fertige Images, Netz "edge"
 DEPLOYMENT.md            Anleitung: Deployment, Update, Rollback
 scripts/release.sh       Images bauen und hochladen (GitHub Actions oder Mac)
 scripts/deploy.sh        Server: auf eine Version umschalten, auch zurück
+db/roles.sql             Datenbanknutzer und ihre Rechte
 Caddyfile                Routing von Caddy: /api → API, sonst Frontend
 ../backend/Dockerfile    Bauanleitung für das API-Image
 ../frontend/Dockerfile   Bauanleitung für das Caddy-Image mit dem gebauten Frontend

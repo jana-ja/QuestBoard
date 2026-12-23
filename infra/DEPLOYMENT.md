@@ -146,6 +146,54 @@ Neuen Hash erzeugen und in der `.env` ersetzen wie oben, dann den Container neu 
 cd /opt/quest-board/infra && sudo docker compose up -d --wait
 ```
 
+## Datenbanknutzer
+
+| Nutzer | Wofür | Darf |
+|---|---|---|
+| `postgres` | nur der Dienst `db-roles` und Handarbeit | alles (Superuser) |
+| `quest_board_owner` | Migrationen | Tabellen anlegen, ändern, löschen |
+| `quest_board_api` | die laufende API | Zeilen lesen, schreiben, löschen |
+
+Wird die API angegriffen, lässt sich über sie also nicht das Schema ändern. Vor jedem Start legt der
+Dienst `db-roles` die beiden Nutzer an, falls sie fehlen, und setzt Rechte und Passwörter
+(`db/roles.sql`). Danach beendet er sich, `Exited (0)` ist bei ihm also richtig. Das funktioniert
+auch mit einer Datenbank, die es schon gibt.
+
+### Passwörter setzen (Server)
+
+Einmalig, bevor die Version mit getrennten Nutzern online geht:
+
+```bash
+sudo sh -c 'printf "POSTGRES_OWNER_PASSWORD=%s\nPOSTGRES_API_PASSWORD=%s\n" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" >> /opt/quest-board/infra/.env'
+```
+
+Hängt zwei zufällige Passwörter an die `.env` an, ohne sie anzuzeigen. Prüfen:
+
+```bash
+sudo grep -c '^POSTGRES_.*PASSWORD=.' /opt/quest-board/infra/.env
+```
+
+Erwartet: `3`. Fehlt eins, bricht das Deployment ab, und die vorherige Version läuft weiter.
+
+### Prüfen, wer verbunden ist (Server)
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose exec db psql -U postgres -c "SELECT DISTINCT usename FROM pg_stat_activity WHERE client_addr IS NOT NULL"
+```
+
+Erwartet: nur `quest_board_api`.
+
+### Passwörter ändern (Server)
+
+Den Wert von `POSTGRES_API_PASSWORD` oder `POSTGRES_OWNER_PASSWORD` in der `.env` ersetzen, dann:
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose up -d --wait
+```
+
+`db-roles` setzt das neue Passwort in der Datenbank, die API startet damit neu. Für
+`POSTGRES_PASSWORD` gilt das **nicht**: Der Superuser muss es zuerst in der Datenbank selbst ändern.
+
 ## Einmalig: Zugang zur Registry
 
 Die Pakete sind privat. Mac und Server brauchen darum je einen eigenen Zugang.
@@ -325,7 +373,7 @@ sudo sh -c 'umask 077; printf "COMPOSE_FILE=compose.yaml:compose.prod.yaml\nIMAG
 
 **Nicht noch einmal ausführen:** Das neue Passwort würde nicht zur bestehenden Datenbank passen.
 
-Danach das Passwort für die Seite setzen, wie unter "Passwort für die Seite" beschrieben.
+Danach die Passwörter setzen, wie unter "Datenbanknutzer" und "Passwort für die Seite" beschrieben.
 
 ### 4. Konfiguration prüfen
 
@@ -344,10 +392,10 @@ sudo docker compose pull
 ### 6. Datenbank migrieren
 
 ```bash
-sudo docker compose run --rm api python -m quest_board.migrate
+sudo docker compose run --rm migrate
 ```
 
-Startet die Datenbank und legt die Tabellen an. Bei späteren Deployments macht das `deploy.sh`.
+Startet die Datenbank, legt Nutzer und Tabellen an. Bei späteren Deployments macht das `deploy.sh`.
 
 ### 7. Starten
 
@@ -386,7 +434,8 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | `the migration failed` | Der Grund steht darüber im Log. Bei `lock timeout` war eine Tabelle gerade in Benutzung: Lauf wiederholen |
 | `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
 | `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |
-| `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |
+| `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt ein Passwort nicht: `sudo docker compose up -d` setzt die von API und Migrationen neu |
+| `service "db-roles" didn't complete successfully` | `sudo docker compose logs db-roles`. Meist passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |
 | `unauthorized` oder `denied` beim Pull | Token fehlt oder ist abgelaufen: "Zugang zur Registry" |
 | `not found` beim Pull | Den Tag gibt es nicht: `release.sh` gelaufen? |
 | `exec format error` | Image nicht mit `release.sh` gebaut, sondern für den ARM-Mac |
