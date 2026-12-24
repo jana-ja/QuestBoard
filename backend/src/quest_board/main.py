@@ -2,12 +2,13 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from quest_board.api.router import api_router
 from quest_board.config import ApiDatabaseSettings, BalanceSettings
-from quest_board.domain.errors import NotFoundError, RuleError
+from quest_board.domain.errors import InvalidQuestError, NotFoundError, RuleError
 
 
 async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
@@ -18,6 +19,15 @@ async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
         else status.HTTP_409_CONFLICT
     )
     return JSONResponse({"detail": str(error)}, code)
+
+
+async def answer_like_invalid_input(request: Request, error: Exception) -> JSONResponse:
+    """The same answer as for a new quest that breaks a rule."""
+    assert isinstance(error, InvalidQuestError)
+    details = [{**e, "loc": ("body", *e["loc"])} for e in error.details]
+    return JSONResponse(
+        {"detail": jsonable_encoder(details)}, status.HTTP_422_UNPROCESSABLE_CONTENT
+    )
 
 
 def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
@@ -40,6 +50,7 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
 
     app.add_exception_handler(NotFoundError, answer_with_code)
     app.add_exception_handler(RuleError, answer_with_code)
+    app.add_exception_handler(InvalidQuestError, answer_like_invalid_input)
     app.include_router(api_router, prefix="/api")
 
     return app

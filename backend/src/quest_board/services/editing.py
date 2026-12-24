@@ -1,0 +1,107 @@
+"""Changing and deleting quests (concept, section 6).
+
+Changes apply at once to everything that is open or still to come. The past stays: this
+module never touches a snapshot.
+"""
+
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import delete, func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from quest_board.db.mapping import read_quest, write_details
+from quest_board.db.models import QuestInstanceRow, UserRow
+from quest_board.domain.appearance import appearance, can_accept, due_at, is_main
+from quest_board.domain.editing import (
+    apply_changes,
+    is_postponed,
+    move_anchor,
+    new_end,
+)
+from quest_board.domain.instances import OPEN, Origin, Status
+from quest_board.domain.quests import QuestChanges
+from quest_board.services.quests import (
+    QuestState,
+    accept,
+    add_instance,
+    calendar_of,
+    last_completion,
+    lock_quest,
+    open_instance,
+)
+
+
+async def update_quest(
+    session: AsyncSession,
+    user: UserRow,
+    quest_id: UUID,
+    changes: QuestChanges,
+    now: datetime,
+) -> QuestState:
+    calendar = calendar_of(user)
+    today = calendar.day_of(now)
+    row = await lock_quest(session, user, quest_id)
+
+    # Only occurrences of a fixed schedule expire.
+    last_shown = await session.scalar(
+        select(func.max(QuestInstanceRow.logical_day)).where(
+            QuestInstanceRow.quest_id == quest_id,
+            QuestInstanceRow.expires_at.is_not(None),
+        )
+    )
+    old = read_quest(row)
+    new = move_anchor(old, apply_changes(old, changes), last_shown)
+    write_details(row, new)
+
+    # What was completed today can still be reopened, so its dates have to follow too.
+    current = await session.scalars(
+        select(QuestInstanceRow).where(
+            QuestInstanceRow.quest_id == quest_id,
+            or_(
+                QuestInstanceRow.status.in_(OPEN),
+                QuestInstanceRow.completed_at >= calendar.start_of(today),
+            ),
+        )
+    )
+    for instance in current:
+        instance.due_at = due_at(new, instance.logical_day, calendar)
+        end = new_end(old, new, instance.logical_day, today)
+        if instance.expires_at and end:
+            instance.expires_at = calendar.start_of(end)
+
+    done_at = await last_completion(session, quest_id)
+    last_done = calendar.day_of(done_at) if done_at else None
+    instance = await open_instance(session, quest_id)
+    if instance and is_postponed(old, new, today):
+        # Deleted, not returned or expired: postponing is not skipping.
+        await session.delete(instance)
+        await session.flush()
+        instance = None
+    if instance is None:
+        # The change may be the reason why the quest is due now.
+        appears = appearance(
+            new, now, calendar, last_shown=last_shown, last_done=last_done
+        )
+        if appears:
+            instance = add_instance(session, row, appears, now)
+    elif instance.status is Status.OFFERED and is_main(new, today):
+        accept(instance, now, Origin.AUTO_LOGBOOK)
+
+    open_status = instance.status if instance else None
+    state = QuestState(read_quest(row), can_accept(new, open_status, last_done, today))
+    await session.commit()
+    return state
+
+
+async def delete_quest(session: AsyncSession, user: UserRow, quest_id: UUID) -> None:
+    """Archives a quest that was completed before, the history refers to it."""
+    row = await lock_quest(session, user, quest_id)
+    instances = delete(QuestInstanceRow).where(QuestInstanceRow.quest_id == quest_id)
+    if await last_completion(session, quest_id):
+        await session.execute(instances.where(QuestInstanceRow.status.in_(OPEN)))
+        row.is_active = False
+    else:
+        await session.execute(instances)
+        await session.delete(row)
+    await session.commit()

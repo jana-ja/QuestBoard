@@ -114,6 +114,7 @@ async def return_instance(
         "instance.not_done",
         "instance.done_on_another_day",
         "quest.already_open",
+        "quest.deleted",
     ),
 )
 async def reopen_instance(

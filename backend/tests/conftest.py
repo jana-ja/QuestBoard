@@ -155,3 +155,11 @@ def app(database: Database, new_user: Callable[[], UserRow]) -> FastAPI:
 def api(app: FastAPI) -> Iterator[TestClient]:
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture
+def travel(app: FastAPI) -> Callable[[datetime], None]:
+    def to(moment: datetime) -> None:
+        app.dependency_overrides[get_now] = lambda: moment
+
+    return to

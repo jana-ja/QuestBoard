@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session
 
-from quest_board.api.dependencies import get_current_user, get_now
+from quest_board.api.dependencies import get_current_user
 from quest_board.db.models import QuestInstanceRow, QuestRow, SideType, UserRow
 from quest_board.domain.instances import Origin, Status
 
@@ -23,14 +23,6 @@ from .test_quest_rules import COOLDOWN, FUN, MAIN, WEEKLY
 from .test_quests_api import create
 
 THREE_DAYS = {"type": "cooldown", "after": {"amount": 3, "unit": "days"}}
-
-
-@pytest.fixture
-def travel(app: FastAPI) -> Callable[[datetime], None]:
-    def to(moment: datetime) -> None:
-        app.dependency_overrides[get_now] = lambda: moment
-
-    return to
 
 
 def act(api: TestClient, path: str, **body: Any) -> dict[str, Any]:

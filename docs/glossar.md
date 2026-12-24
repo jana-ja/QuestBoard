@@ -260,6 +260,9 @@ Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Ant
 **Partieller Index**
 Ein Index, der nur für Zeilen gilt, die eine Bedingung erfüllen. Im Projekt: `uq_quest_instances_open` erlaubt pro Quest nur eine offene Instanz, aber beliebig viele erledigte.
 
+**PATCH**
+Die HTTP-Methode für teilweises Ändern: Nur mitgeschickte Felder ändern sich, der Rest bleibt (`PUT` ersetzt dagegen alles). Im Projekt: `PATCH /api/quests/{id}`; ein fehlendes Feld heißt "so lassen", `null` heißt "entfernen".
+
 **Reine Funktion (Pure Function)**
 Eine Funktion, deren Ergebnis nur von ihren Parametern abhängt und die nichts anderes verändert. Im Projekt: Die Kalenderlogik in `backend/src/quest_board/domain/calendar.py` bekommt "jetzt" als Parameter, darum lässt sich jeder Tag im Test simulieren.
 
@@ -267,10 +270,13 @@ Eine Funktion, deren Ergebnis nur von ihren Parametern abhängt und die nichts a
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
 
 **Row Lock (Zeilensperre)**
-Eine Transaktion sperrt eine Zeile, andere warten, bis sie fertig ist. So kommen sich zwei gleichzeitige Anfragen nicht in die Quere (**Race Condition**). Im Projekt: Jede Aktion im Logbuch sperrt zuerst ihre Quest (`SELECT … FOR UPDATE` in `services/logbook.py`), ein Doppelklick auf "Abhaken" zählt darum nur einmal.
+Eine Transaktion sperrt eine Zeile, andere warten, bis sie fertig ist. So kommen sich zwei gleichzeitige Anfragen nicht in die Quere (**Race Condition**). Im Projekt: Jede Aktion im Logbuch und jedes Bearbeiten sperrt zuerst die Quest (`SELECT … FOR UPDATE` in `services/quests.py`), ein Doppelklick auf "Abhaken" zählt darum nur einmal.
 
 **Schichtenarchitektur**
 Der Code ist nach Aufgaben getrennt, und jede Schicht ruft nur die darunter auf. Im Projekt: Router (HTTP) → Service (Ablauf und Speichern) → Domain (Fachregeln), z. B. `api/quests.py`, `services/quests.py`, `domain/quests.py`.
+
+**Soft Delete**
+Eine Zeile wird nicht gelöscht, sondern nur als gelöscht markiert, damit Verweise und Historie erhalten bleiben. Im Projekt: Schon einmal erledigte Quests bekommen beim Löschen `is_active = false`, nie erledigte verschwinden wirklich (**Hard Delete**).
 
 **Statuscode (HTTP)**
 Die Zahl, mit der ein Server sagt, wie eine Anfrage ausging: 2xx geklappt, 4xx Fehler beim Aufrufer, 5xx Fehler beim Server. Im Projekt z. B. 404 (gibt es nicht oder gehört jemand anderem), 409 (passt nicht zum aktuellen Zustand) und 422 (ungültige Eingabe).
