@@ -3,9 +3,10 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 
+from quest_board.config import BalanceSettings
 from quest_board.db.models import UserRow
 from quest_board.db.session import SessionDep
 
@@ -28,5 +29,10 @@ async def get_current_user(session: SessionDep) -> UserRow:
     return users[0]
 
 
+def get_balance_settings(request: Request) -> BalanceSettings:
+    return request.app.state.balance
+
+
+BalanceSettingsDep = Annotated[BalanceSettings, Depends(get_balance_settings)]
 NowDep = Annotated[datetime, Depends(get_now)]
 CurrentUserDep = Annotated[UserRow, Depends(get_current_user)]

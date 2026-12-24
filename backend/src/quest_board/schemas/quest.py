@@ -9,13 +9,13 @@ from quest_board.domain.quests import (
     Binding,
     NotBinding,
     Once,
-    Quest,
     QuestDetails,
     Recurrence,
     Side,
     Size,
     Work,
 )
+from quest_board.services.quests import QuestState
 
 
 class CreateQuestRequest(QuestDetails):
@@ -31,6 +31,7 @@ class QuestResponse(BaseModel):
     id: UUID
     name: str
     is_main: bool
+    can_accept: bool
     side: Side
     recurrence: Recurrence
     binding: Binding
@@ -39,11 +40,13 @@ class QuestResponse(BaseModel):
     due_date: date | None
 
     @classmethod
-    def of(cls, quest: Quest, today: date) -> Self:
+    def of(cls, state: QuestState, today: date) -> Self:
+        quest = state.quest
         return cls(
             id=quest.id,
             name=quest.name,
             is_main=is_main(quest, today),
+            can_accept=state.can_accept,
             side=quest.side,
             recurrence=quest.recurrence,
             binding=quest.binding,

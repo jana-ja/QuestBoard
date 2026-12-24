@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import NamedTuple, assert_never
 
 from quest_board.domain.calendar import UserCalendar, add, current_occurrence
+from quest_board.domain.instances import Status
 from quest_board.domain.quests import (
     Always,
     Cooldown,
@@ -61,15 +62,50 @@ def first_appearance(
                 shown_from=calendar.start_of(occurrence.first_day),
                 expires_at=calendar.start_of(occurrence.end),
             )
-        case Once():
-            due_day = quest.due_date
-        case Cooldown(due_within=due_within):
-            due_day = add(today, due_within) if due_within else None
+        case Once() | Cooldown():
+            if not main:
+                return None
+            return Appearance(
+                in_logbook=True,
+                logical_day=today,
+                shown_from=now,
+                due_at=due_at(quest, today, calendar),
+            )
         case _ as unreachable:
             assert_never(unreachable)
 
-    if not main:
-        return None
+
+def due_at(
+    quest: QuestDetails, appeared: date, calendar: UserCalendar
+) -> datetime | None:
+    """When a quest that appeared on this day is overdue."""
+    match quest.recurrence:
+        case Once():
+            due_day = quest.due_date
+        case Cooldown(due_within=due_within):
+            due_day = add(appeared, due_within) if due_within else None
+        case Fixed():
+            due_day = None  # it expires instead
+        case _ as unreachable:
+            assert_never(unreachable)
     # The due day itself still counts.
-    due_at = calendar.end_of(due_day) if due_day else None
-    return Appearance(True, logical_day=today, shown_from=now, due_at=due_at)
+    return calendar.end_of(due_day) if due_day else None
+
+
+def can_accept(
+    quest: QuestDetails, open_status: Status | None, last_done: date | None, today: date
+) -> bool:
+    """Whether the quest can be taken into the logbook now."""
+    if open_status is not None:
+        return open_status is Status.OFFERED
+    if quest.visible_from and today < quest.visible_from:
+        return False
+    match quest.recurrence:
+        case Once():
+            return last_done is None
+        case Cooldown(after=after):
+            return last_done is None or add(last_done, after) <= today
+        case Fixed():
+            return False  # only while an occurrence is on the board
+        case _ as unreachable:
+            assert_never(unreachable)

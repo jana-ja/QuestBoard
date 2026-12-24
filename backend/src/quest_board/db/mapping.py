@@ -10,10 +10,12 @@ from quest_board.domain.quests import (
     Fixed,
     From,
     Fun,
+    FunKind,
     NotBinding,
     Once,
     Quest,
     QuestDetails,
+    Side,
     Timespan,
     TimeUnit,
     Work,
@@ -78,19 +80,19 @@ def read_quest(row: QuestRow) -> Quest:
             "size": row.size,
             "visible_from": row.visible_from,
             "due_date": row.due_date,
-            "side": _side(row),
+            "side": read_side(row.side, row.fun_kind),
             "recurrence": _recurrence(row),
             "binding": _binding(row),
         }
     )
 
 
-def _side(row: QuestRow) -> dict[str, Any]:
-    match row.side:
+def read_side(side: SideType, fun_kind: FunKind | None) -> Side:
+    match side:
         case SideType.WORK:
-            return {"type": "work"}
+            return Work()
         case SideType.FUN:
-            return {"type": "fun", "kind": row.fun_kind}
+            return Fun(kind=fun_kind)
 
 
 def _recurrence(row: QuestRow) -> dict[str, Any]:

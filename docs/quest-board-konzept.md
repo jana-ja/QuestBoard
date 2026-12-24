@@ -197,7 +197,7 @@ class QuestSnapshot(BaseModel):
     was_escalated: bool
     path_id: UUID | None                  # in v1 noch nicht ausgewertet
     faction_id: UUID | None               # in v1 noch nicht ausgewertet
-    balance_at_completion: float
+    balance_at_completion: float          # Stand der Waage vor dieser Quest
 ```
 
 In der Datenbank werden die Varianten als flache Spalten gespeichert (z. B. `side`, `fun_kind`, `recurrence_type`, `every_amount`, …) und über CHECK-Constraints abgesichert. Die Felder für Pfade, Fraktionen, Events und Questreihen bekommen ihre Spalten erst mit dem jeweiligen Feature. Die Regel `lifespan ≤ every` braucht Kalenderrechnung und wird nur im Code geprüft. Das Mapping zwischen Tabellen und Pydantic-Modellen ist die einzige Stelle, an der beide Welten aufeinandertreffen.
@@ -267,6 +267,8 @@ Für alle Arten gilt: `size` ist immer gesetzt, Fun-Quests haben optional eine F
 | **Side, Cooldown** | zurück in den Pool mit Cooldown | zurück in den Pool | – |
 | **Main, Once** | erledigt | nicht möglich | – (bleibt, ggf. überfällig) |
 | **Main, Cooldown** | neue Instanz nach Cooldown | nicht möglich | – (bleibt, ggf. überfällig) |
+
+Beim Zurücklegen einer Turnus-Quest geht dieselbe Instanz zurück aufs Board, sie zählt also höchstens einmal als übersprungen. Während eines Cooldowns lässt sich eine Quest nicht annehmen, wohl aber nachtragen.
 
 ### Rückgängig machen
 

@@ -42,7 +42,7 @@
           "quests"
         ],
         "summary": "List Quests",
-        "description": "All active quests of the user, newest first.",
+        "description": "All quests that can still come up, newest first. Completed one-time quests are\ngone.",
         "operationId": "list_quests_api_quests_get",
         "responses": {
           "200": {
@@ -101,6 +101,483 @@
           },
           "503": {
             "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/logbook": {
+      "get": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Read Logbook",
+        "description": "Open quests, the most urgent first, and what was completed today.",
+        "operationId": "read_logbook_api_logbook_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/quests/{quest_id}/accept": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Accept Quest",
+        "operationId": "accept_quest_api_quests__quest_id__accept_post",
+        "parameters": [
+          {
+            "name": "quest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Quest Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookEntry"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`quest.already_accepted`, `quest.not_available`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instances/{instance_id}/accept": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Accept Instance",
+        "operationId": "accept_instance_api_instances__instance_id__accept_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookEntry"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`instance.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`instance.not_offered`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instances/{instance_id}/complete": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Complete Instance",
+        "operationId": "complete_instance_api_instances__instance_id__complete_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookEntry"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`instance.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`instance.not_accepted`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instances/{instance_id}/return": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Return Instance",
+        "operationId": "return_instance_api_instances__instance_id__return_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`instance.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`instance.not_accepted`, `quest.cannot_return_main`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instances/{instance_id}/reopen": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Reopen Instance",
+        "operationId": "reopen_instance_api_instances__instance_id__reopen_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookEntry"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`instance.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`instance.not_done`, `instance.done_on_another_day`, `quest.already_open`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/log-afterwards": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Log Afterwards",
+        "description": "Something that is already done: an existing quest or a new one.",
+        "operationId": "log_afterwards_api_log_afterwards_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LogExistingQuest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LogNewQuest"
+                  }
+                ],
+                "title": "Request",
+                "discriminator": {
+                  "propertyName": "type",
+                  "mapping": {
+                    "existing": "#/components/schemas/LogExistingQuest",
+                    "new": "#/components/schemas/LogNewQuest"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogbookEntry"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`quest.already_done`",
             "content": {
               "application/json": {
                 "schema": {
@@ -415,6 +892,170 @@
         ],
         "title": "HealthResponse"
       },
+      "LogExistingQuest": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "existing",
+            "title": "Type"
+          },
+          "quest_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Quest Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "quest_id"
+        ],
+        "title": "LogExistingQuest"
+      },
+      "LogNewQuest": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "new",
+            "title": "Type"
+          },
+          "quest": {
+            "$ref": "#/components/schemas/CreateQuestRequest"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "quest"
+        ],
+        "title": "LogNewQuest"
+      },
+      "LogbookEntry": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Instance Id"
+          },
+          "quest_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Quest Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "is_main": {
+            "type": "boolean",
+            "title": "Is Main"
+          },
+          "can_return": {
+            "type": "boolean",
+            "title": "Can Return"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue"
+          },
+          "available_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Until"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id",
+          "quest_id",
+          "name",
+          "side",
+          "size",
+          "is_main",
+          "can_return",
+          "due_date",
+          "is_overdue",
+          "available_until",
+          "completed_at"
+        ],
+        "title": "LogbookEntry"
+      },
+      "LogbookResponse": {
+        "properties": {
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/LogbookEntry"
+            },
+            "type": "array",
+            "title": "Open"
+          },
+          "done_today": {
+            "items": {
+              "$ref": "#/components/schemas/LogbookEntry"
+            },
+            "type": "array",
+            "title": "Done Today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "done_today"
+        ],
+        "title": "LogbookResponse"
+      },
       "NotBinding": {
         "properties": {
           "type": {
@@ -455,6 +1096,10 @@
           "is_main": {
             "type": "boolean",
             "title": "Is Main"
+          },
+          "can_accept": {
+            "type": "boolean",
+            "title": "Can Accept"
           },
           "side": {
             "oneOf": [
@@ -551,6 +1196,7 @@
           "id",
           "name",
           "is_main",
+          "can_accept",
           "side",
           "recurrence",
           "binding",

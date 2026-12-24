@@ -1,17 +1,26 @@
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple
 from uuid import uuid4
 
 import pytest
 from alembic.config import Config
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
+from sqlalchemy import NullPool, create_engine
+from sqlalchemy.orm import Session
 from testcontainers.community.postgres import PostgresContainer
 
+from quest_board.api.dependencies import get_current_user, get_now
 from quest_board.config import ApiDatabaseSettings, OwnerDatabaseSettings
+from quest_board.db.models import UserRow
 from quest_board.main import create_app
 from quest_board.migrate import migrate
+
+# A Tuesday, 10:00 in Berlin. The quest WEEKLY appeared the day before.
+NOW = datetime(2027, 1, 5, 9, 0, tzinfo=UTC)
 
 REPOSITORY = Path(__file__).parents[2]
 
@@ -110,3 +119,39 @@ def alembic_config(database: Database) -> Config:
 def client(database: Database) -> Iterator[TestClient]:
     with TestClient(create_app(database.api)) as c:
         yield c
+
+
+@pytest.fixture
+def session(database: Database) -> Iterator[Session]:
+    engine = create_engine(database.api.url, poolclass=NullPool)
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
+
+
+@pytest.fixture
+def new_user(session: Session) -> Callable[[], UserRow]:
+    def create() -> UserRow:
+        user = UserRow(username=uuid4().hex, time_zone="Europe/Berlin")
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+        session.commit()
+        return user
+
+    return create
+
+
+@pytest.fixture
+def app(database: Database, new_user: Callable[[], UserRow]) -> FastAPI:
+    """The API as a new user sees it, on January 5."""
+    user = new_user()
+    app = create_app(database.api)
+    app.dependency_overrides[get_current_user] = lambda: user
+    app.dependency_overrides[get_now] = lambda: NOW
+    return app
+
+
+@pytest.fixture
+def api(app: FastAPI) -> Iterator[TestClient]:
+    with TestClient(app) as client:
+        yield client

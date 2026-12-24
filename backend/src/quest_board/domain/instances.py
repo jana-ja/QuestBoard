@@ -17,3 +17,7 @@ class Origin(StrEnum):
     BOARD = "board"
     AUTO_LOGBOOK = "auto_logbook"
     LOGGED_AFTERWARDS = "logged_afterwards"
+
+
+# A quest has at most one open instance.
+OPEN = (Status.OFFERED, Status.ACCEPTED)
