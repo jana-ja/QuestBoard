@@ -182,7 +182,7 @@ Fehlt etwas oder geht etwas schief, bleibt die Tür zu statt offen (Gegenteil: F
 Eine Einstellung in `authorized_keys`, die einen SSH-Schlüssel auf einen einzigen Befehl festlegt, egal was der Client ausführen möchte. Im Projekt: Der Schlüssel von GitHub Actions kann auf dem Server nur `deploy.sh` starten.
 
 **Idempotent**
-Mehrmals ausführen ergibt dasselbe wie einmal. Im Projekt: `infra/db/roles.sql` läuft vor jedem Start, egal ob es die Nutzer schon gibt; später auch der Tageswechsel.
+Mehrmals ausführen ergibt dasselbe wie einmal. Im Projekt: `infra/db/roles.sql` läuft vor jedem Start, egal ob es die Nutzer schon gibt; auch der Tageswechsel (`services/rollover.py`) darf beliebig oft laufen.
 
 **Härtung (Hardening)**
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
@@ -238,6 +238,9 @@ Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen
 
 **Discriminated Union**
 Ein Typ, der genau eine von mehreren Varianten ist; ein Feld (hier `type`) sagt, welche. Jede Variante hat nur ihre eigenen Felder, darum lassen sich viele unsinnige Kombinationen gar nicht erst ausdrücken. Im Projekt: Seite, Wiederholung und Verbindlichkeit einer Quest in `backend/src/quest_board/domain/quests.py`.
+
+**Double-Checked Locking (prüfen – sperren – erneut prüfen)**
+Erst ohne Sperre prüfen, ob etwas zu tun ist, dann sperren und noch einmal prüfen. Die erste Prüfung macht den Normalfall schnell, die zweite verhindert, dass zwei Anfragen dieselbe Arbeit tun. Im Projekt: `ensure_rollover` in `services/rollover.py`.
 
 **Endpunkt**
 Eine Adresse der API mit einer HTTP-Methode, z. B. `GET /api/health`. Im Projekt nach Aktionen benannt (`POST /api/instances/{id}/complete`).

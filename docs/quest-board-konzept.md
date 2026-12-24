@@ -387,6 +387,8 @@ Schritte je Nutzer, für jeden verpassten logischen Tag in Reihenfolge:
 
 Danach einmalig, **nur für heute**: Ziehung der Pool-Slots. Zuletzt wird `last_rollover_day` des Nutzers auf heute gesetzt.
 
+Beim Nachholen bekommt jede Instanz den Tag, an dem sie eigentlich erschienen wäre. Fristen laufen also ab diesem Tag, auch wenn man die App erst später öffnet. Beim allerersten Tageswechsel eines Nutzers gibt es nichts nachzuholen.
+
 ### Auslöser
 
 - **v1:** "faul" – jede API-Anfrage prüft, ob `last_rollover_day < logischer_tag`, und ruft den Tageswechsel vorher auf.

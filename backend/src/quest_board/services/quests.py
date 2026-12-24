@@ -57,13 +57,14 @@ async def add_quest(
     first = appearance(details, now, calendar_of(user))
     if first is None:
         return row, None
-    instance = add_instance(session, row, first, now)
+    instance = build_instance(row, first, now)
+    session.add(instance)
     await session.flush()
     return row, instance
 
 
-def add_instance(
-    session: AsyncSession, row: QuestRow, appearance: Appearance, now: datetime
+def build_instance(
+    row: QuestRow, appearance: Appearance, now: datetime
 ) -> QuestInstanceRow:
     instance = QuestInstanceRow(
         user_id=row.user_id,
@@ -76,7 +77,6 @@ def add_instance(
     )
     if appearance.in_logbook:
         accept(instance, now, Origin.AUTO_LOGBOOK)
-    session.add(instance)
     return instance
 
 
