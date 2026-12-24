@@ -13,7 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, UserRow
 from quest_board.domain.appearance import appearance, can_accept, due_at, is_main
-from quest_board.domain.editing import apply_changes, move_anchor, new_end
+from quest_board.domain.editing import (
+    apply_changes,
+    is_postponed,
+    move_anchor,
+    new_end,
+)
 from quest_board.domain.instances import OPEN, Origin, Status
 from quest_board.domain.quests import QuestChanges
 from quest_board.services.quests import (
@@ -68,6 +73,11 @@ async def update_quest(
     done_at = await last_completion(session, quest_id)
     last_done = calendar.day_of(done_at) if done_at else None
     instance = await open_instance(session, quest_id)
+    if instance and is_postponed(old, new, today):
+        # Deleted, not returned or expired: postponing is not skipping.
+        await session.delete(instance)
+        await session.flush()
+        instance = None
     if instance is None:
         # The change may be the reason why the quest is due now.
         appears = appearance(

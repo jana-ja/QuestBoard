@@ -55,3 +55,12 @@ def new_end(
             return max(end, today + timedelta(days=1))
         case _:
             return None
+
+
+def is_postponed(old: QuestDetails, new: QuestDetails, today: date) -> bool:
+    """Whether the quest was moved to a later day and has to disappear until then."""
+    return (
+        new.visible_from is not None
+        and new.visible_from != old.visible_from
+        and new.visible_from > today
+    )

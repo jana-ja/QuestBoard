@@ -313,6 +313,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Lebensspanne | Die offene Instanz wird angepasst: `expires_at = shown_from + neue Lebensspanne`. Verkürzen und Verlängern funktionieren gleich. |
 | Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. Wer im selben Schritt selbst einen neuen Anker wählt, behält diesen. Ohne eigene Lebensspanne endet die offene Instanz mit dem neuen Turnus. |
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
+| Erscheint ab | Liegt der neue Tag in der Zukunft, verschwindet die offene Instanz (auch aus dem Logbuch) und die Quest kommt an diesem Tag wieder. Das zählt nicht als übersprungen. |
 | Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
 | Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. |
 

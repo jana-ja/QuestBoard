@@ -328,6 +328,66 @@ def test_main_quest_that_is_not_visible_yet_waits(api: TestClient) -> None:
     assert logbook(api)["open"] == ["Quest"]
 
 
+# --- Visible from ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {},
+        {"binding": MAIN},
+        {"binding": MAIN, "recurrence": COOLDOWN},
+        {"recurrence": WEEKLY},
+        {"binding": MAIN, "recurrence": WEEKLY},
+    ],
+    ids=["side", "main", "main_cooldown", "fixed", "main_fixed"],
+)
+def test_postponed_quest_disappears_until_its_new_day(
+    api: TestClient,
+    session: Session,
+    travel: Callable[[datetime], None],
+    details: dict[str, Any],
+) -> None:
+    quest = create(api, **details)
+    if "binding" not in details:
+        accept(api, quest)
+    assert logbook(api)["open"] == ["Quest"]
+
+    changed = edit(api, quest, visible_from="2027-01-07")
+
+    assert changed["can_accept"] is False
+    assert logbook(api)["open"] == []
+    assert all_of(session, quest) == []  # does not count as skipped
+
+    travel(NOW + timedelta(days=2))
+    # Until the rollover exists, any change lets the due quest appear.
+    changed = edit(api, quest)
+    is_main = "binding" in details
+    assert logbook(api)["open"] == (["Quest"] if is_main else [])
+    assert changed["can_accept"] is not is_main
+
+
+@pytest.mark.parametrize("day", ["2027-01-01", "2027-01-05", None])
+def test_quest_that_is_visible_today_stays(api: TestClient, day: str | None) -> None:
+    quest = create(api)
+    instance = accept(api, quest)
+
+    edit(api, quest, visible_from=day)
+
+    assert open_id(api) == instance
+
+
+def test_only_a_new_day_postpones(api: TestClient) -> None:
+    # Done early and reopened: open, although it was planned for later.
+    quest = create(api, visible_from="2027-01-07")
+    entry = act(api, "log-afterwards", type="existing", quest_id=quest["id"])
+    act(api, f"instances/{entry['instance_id']}/reopen")
+
+    edit(api, quest, name="Other", visible_from="2027-01-07")
+
+    assert logbook(api)["open"] == ["Other"]
+
+
 # --- Deadline -------------------------------------------------------------------------
 
 
