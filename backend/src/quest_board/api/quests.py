@@ -24,14 +24,16 @@ async def create_quest(
 ) -> QuestResponse:
     """Forbidden combinations are answered with 422, `type` holds the code, for example
     `quest.from_requires_work`."""
-    quest = await quests.create_quest(session, user, request, now)
-    return QuestResponse.of(quest, quests.calendar_of(user).day_of(now))
+    state = await quests.create_quest(session, user, request, now)
+    return QuestResponse.of(state, quests.calendar_of(user).day_of(now))
 
 
 @router.get("")
 async def list_quests(
     session: SessionDep, user: CurrentUserDep, now: NowDep
 ) -> list[QuestResponse]:
-    """All active quests of the user, newest first."""
+    """All quests that can still come up, newest first. Completed one-time quests are
+    gone."""
     today = quests.calendar_of(user).day_of(now)
-    return [QuestResponse.of(q, today) for q in await quests.list_quests(session, user)]
+    states = await quests.list_quests(session, user, now)
+    return [QuestResponse.of(state, today) for state in states]

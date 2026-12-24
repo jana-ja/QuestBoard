@@ -1,0 +1,90 @@
+from datetime import date, datetime, timedelta
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from quest_board.db.mapping import read_quest, read_side
+from quest_board.domain.appearance import is_main
+from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.quests import Side, Size
+from quest_board.schemas.quest import CreateQuestRequest
+from quest_board.services.logbook import Entry, Logbook
+
+
+class LogbookEntry(BaseModel):
+    instance_id: UUID
+    quest_id: UUID
+    name: str
+    side: Side
+    size: Size
+    is_main: bool
+    can_return: bool
+    due_date: date | None  # last day in time
+    is_overdue: bool
+    available_until: date | None  # last day, only with a fixed schedule
+    completed_at: datetime | None
+
+    @classmethod
+    def of(cls, entry: Entry, now: datetime, calendar: UserCalendar) -> Self:
+        instance, row = entry
+        quest = read_quest(row)
+        name, side, size = quest.name, quest.side, quest.size
+        main = is_main(quest, calendar.day_of(now))
+        done = instance.completed_at is not None
+        if (
+            instance.snapshot_name is not None
+            and instance.snapshot_side is not None
+            and instance.snapshot_size is not None
+            and instance.snapshot_was_main is not None
+        ):
+            name = instance.snapshot_name
+            side = read_side(instance.snapshot_side, instance.snapshot_fun_kind)
+            size = instance.snapshot_size
+            main = instance.snapshot_was_main
+
+        def last_day(end: datetime | None) -> date | None:
+            return calendar.day_of(end) - timedelta(days=1) if end else None
+
+        return cls(
+            instance_id=instance.id,
+            quest_id=row.id,
+            name=name,
+            side=side,
+            size=size,
+            is_main=main,
+            can_return=not done and not main,
+            due_date=last_day(instance.due_at),
+            is_overdue=not done
+            and instance.due_at is not None
+            and instance.due_at <= now,
+            available_until=last_day(instance.expires_at),
+            completed_at=instance.completed_at,
+        )
+
+
+class LogbookResponse(BaseModel):
+    open: list[LogbookEntry]
+    done_today: list[LogbookEntry]
+
+    @classmethod
+    def of(cls, logbook: Logbook, now: datetime, calendar: UserCalendar) -> Self:
+        return cls(
+            open=[LogbookEntry.of(e, now, calendar) for e in logbook.open],
+            done_today=[LogbookEntry.of(e, now, calendar) for e in logbook.done_today],
+        )
+
+
+class LogExistingQuest(BaseModel):
+    type: Literal["existing"]
+    quest_id: UUID
+
+
+class LogNewQuest(BaseModel):
+    type: Literal["new"]
+    quest: CreateQuestRequest
+
+
+LogAfterwardsRequest = Annotated[
+    LogExistingQuest | LogNewQuest, Field(discriminator="type")
+]

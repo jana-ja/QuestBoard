@@ -1,11 +1,23 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from quest_board.api.router import api_router
-from quest_board.config import ApiDatabaseSettings
+from quest_board.config import ApiDatabaseSettings, BalanceSettings
+from quest_board.domain.errors import NotFoundError, RuleError
+
+
+async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
+    """Translates errors from the domain into HTTP, in the shape of ErrorResponse."""
+    code = (
+        status.HTTP_404_NOT_FOUND
+        if isinstance(error, NotFoundError)
+        else status.HTTP_409_CONFLICT
+    )
+    return JSONResponse({"detail": str(error)}, code)
 
 
 def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
@@ -16,6 +28,7 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
         settings = database or ApiDatabaseSettings()  # pyright: ignore[reportCallIssue]
         # pool_pre_ping replaces connections that died, e.g. after a database restart.
         engine = create_async_engine(settings.url, pool_pre_ping=True)
+        app.state.balance = BalanceSettings()
         app.state.session_factory = async_sessionmaker(engine, expire_on_commit=False)
         yield
         await engine.dispose()
@@ -25,6 +38,8 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    app.add_exception_handler(NotFoundError, answer_with_code)
+    app.add_exception_handler(RuleError, answer_with_code)
     app.include_router(api_router, prefix="/api")
 
     return app

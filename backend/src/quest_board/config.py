@@ -1,7 +1,7 @@
 from abc import abstractmethod
 from typing import ClassVar
 
-from pydantic import SecretStr
+from pydantic import PositiveFloat, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -68,3 +68,17 @@ class OwnerDatabaseSettings(DatabaseSettings):
     @property
     def password(self) -> SecretStr:
         return self.owner_password
+
+
+class BalanceSettings(BaseSettings):
+    """Numbers to adjust while testing, see section 9 of the concept. Each can be
+    overridden, for example with BALANCE_HALF_LIFE_DAYS."""
+
+    model_config = SettingsConfigDict(env_prefix="BALANCE_")
+
+    points_s: PositiveInt = 1
+    points_m: PositiveInt = 2
+    points_l: PositiveInt = 3
+    half_life_days: PositiveFloat = 3
+    # Neutral points on both sides, so a single quest does not tip the scale.
+    prior: PositiveFloat = 2

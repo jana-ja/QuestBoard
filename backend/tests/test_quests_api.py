@@ -1,7 +1,6 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from typing import Any
-from uuid import uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -15,47 +14,8 @@ from quest_board.domain.instances import Origin, Status
 from quest_board.main import create_app
 from quest_board.migrate import migrate
 
-from .conftest import Database
+from .conftest import NOW, Database
 from .test_quest_rules import COOLDOWN, FUN, KINDS, LATER, MAIN, WEEKLY
-
-# A Tuesday, 10:00 in Berlin. The quest WEEKLY appeared the day before.
-NOW = datetime(2027, 1, 5, 9, 0, tzinfo=UTC)
-
-
-@pytest.fixture
-def session(database: Database) -> Iterator[Session]:
-    engine = create_engine(database.api.url, poolclass=NullPool)
-    with Session(engine, expire_on_commit=False) as session:
-        yield session
-
-
-@pytest.fixture
-def new_user(session: Session) -> Callable[[], UserRow]:
-    def create() -> UserRow:
-        user = UserRow(username=uuid4().hex, time_zone="Europe/Berlin")
-        session.add(user)
-        session.commit()
-        session.refresh(user)
-        session.commit()
-        return user
-
-    return create
-
-
-@pytest.fixture
-def app(database: Database, new_user: Callable[[], UserRow]) -> FastAPI:
-    """The API as a new user sees it, on January 5."""
-    user = new_user()
-    app = create_app(database.api)
-    app.dependency_overrides[get_current_user] = lambda: user
-    app.dependency_overrides[get_now] = lambda: NOW
-    return app
-
-
-@pytest.fixture
-def api(app: FastAPI) -> Iterator[TestClient]:
-    with TestClient(app) as client:
-        yield client
 
 
 def create(api: TestClient, **details: Any) -> dict[str, Any]:
@@ -80,6 +40,7 @@ def test_only_a_name_is_enough(api: TestClient) -> None:
     assert quest == {
         "name": "Call grandma",
         "is_main": False,
+        "can_accept": True,
         "side": {"type": "work"},
         "recurrence": {"type": "once"},
         "binding": {"type": "none"},

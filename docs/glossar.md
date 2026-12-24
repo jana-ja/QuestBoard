@@ -266,8 +266,14 @@ Eine Funktion, deren Ergebnis nur von ihren Parametern abhängt und die nichts a
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
 
+**Row Lock (Zeilensperre)**
+Eine Transaktion sperrt eine Zeile, andere warten, bis sie fertig ist. So kommen sich zwei gleichzeitige Anfragen nicht in die Quere (**Race Condition**). Im Projekt: Jede Aktion im Logbuch sperrt zuerst ihre Quest (`SELECT … FOR UPDATE` in `services/logbook.py`), ein Doppelklick auf "Abhaken" zählt darum nur einmal.
+
 **Schichtenarchitektur**
 Der Code ist nach Aufgaben getrennt, und jede Schicht ruft nur die darunter auf. Im Projekt: Router (HTTP) → Service (Ablauf und Speichern) → Domain (Fachregeln), z. B. `api/quests.py`, `services/quests.py`, `domain/quests.py`.
+
+**Statuscode (HTTP)**
+Die Zahl, mit der ein Server sagt, wie eine Anfrage ausging: 2xx geklappt, 4xx Fehler beim Aufrufer, 5xx Fehler beim Server. Im Projekt z. B. 404 (gibt es nicht oder gehört jemand anderem), 409 (passt nicht zum aktuellen Zustand) und 422 (ungültige Eingabe).
 
 **Transaktion**
 Mehrere Datenbankbefehle, die nur zusammen gelten: Entweder klappen alle, oder die Datenbank bleibt, wie sie war. Im Projekt: Alle ausstehenden Migrationen laufen in einer Transaktion, das kann PostgreSQL auch bei Schemaänderungen.
