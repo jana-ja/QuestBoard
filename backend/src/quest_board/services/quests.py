@@ -1,4 +1,5 @@
-"""Creating and listing quests. Knows the database, but not HTTP."""
+"""Creating and listing quests, and what the other services need for it. Knows the
+database, but not HTTP."""
 
 from collections.abc import Sequence
 from datetime import datetime
@@ -11,8 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
-from quest_board.domain.appearance import can_accept, first_appearance
+from quest_board.domain.appearance import Appearance, appearance, can_accept
 from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.errors import NotFoundError
 from quest_board.domain.instances import OPEN, Origin, Status
 from quest_board.domain.quests import Once, Quest, QuestDetails
 
@@ -52,11 +54,19 @@ async def add_quest(
     await session.flush()
     await session.refresh(row)
 
-    appearance = first_appearance(details, now, calendar_of(user))
-    if appearance is None:
+    first = appearance(details, now, calendar_of(user))
+    if first is None:
         return row, None
+    instance = add_instance(session, row, first, now)
+    await session.flush()
+    return row, instance
+
+
+def add_instance(
+    session: AsyncSession, row: QuestRow, appearance: Appearance, now: datetime
+) -> QuestInstanceRow:
     instance = QuestInstanceRow(
-        user_id=user.id,
+        user_id=row.user_id,
         quest_id=row.id,
         status=Status.OFFERED,
         logical_day=appearance.logical_day,
@@ -65,12 +75,15 @@ async def add_quest(
         due_at=appearance.due_at,
     )
     if appearance.in_logbook:
-        instance.status = Status.ACCEPTED
-        instance.accepted_at = now
-        instance.origin = Origin.AUTO_LOGBOOK
+        accept(instance, now, Origin.AUTO_LOGBOOK)
     session.add(instance)
-    await session.flush()
-    return row, instance
+    return instance
+
+
+def accept(instance: QuestInstanceRow, now: datetime, origin: Origin) -> None:
+    instance.status = Status.ACCEPTED
+    instance.accepted_at = now
+    instance.origin = origin
 
 
 async def list_quests(
@@ -118,3 +131,39 @@ async def last_completions(
         .group_by(QuestInstanceRow.quest_id)
     )
     return {quest_id: done_at for quest_id, done_at in rows if done_at}
+
+
+async def lock_row(
+    session: AsyncSession, user: UserRow, quest_id: UUID
+) -> QuestRow | None:
+    """Whoever changes a quest or its instances waits here for the one before."""
+    return await session.scalar(
+        select(QuestRow)
+        .where(QuestRow.id == quest_id, QuestRow.user_id == user.id)
+        .with_for_update()
+    )
+
+
+async def lock_quest(session: AsyncSession, user: UserRow, quest_id: UUID) -> QuestRow:
+    row = await lock_row(session, user, quest_id)
+    if row is None or not row.is_active:
+        raise NotFoundError("quest.not_found")
+    return row
+
+
+async def open_instance(
+    session: AsyncSession, quest_id: UUID
+) -> QuestInstanceRow | None:
+    return await session.scalar(
+        select(QuestInstanceRow).where(
+            QuestInstanceRow.quest_id == quest_id, QuestInstanceRow.status.in_(OPEN)
+        )
+    )
+
+
+async def last_completion(session: AsyncSession, quest_id: UUID) -> datetime | None:
+    return await session.scalar(
+        select(func.max(QuestInstanceRow.completed_at)).where(
+            QuestInstanceRow.quest_id == quest_id
+        )
+    )

@@ -37,13 +37,19 @@ class Appearance(NamedTuple):
     due_at: datetime | None = None
 
 
-def first_appearance(
-    quest: QuestDetails, now: datetime, calendar: UserCalendar
+def appearance(
+    quest: QuestDetails,
+    now: datetime,
+    calendar: UserCalendar,
+    *,
+    last_shown: date | None = None,
+    last_done: date | None = None,
 ) -> Appearance | None:
-    """How a new quest appears right away, None if it has to wait.
+    """How a quest without an open instance appears now, None if it has to wait.
 
     Main quests go to the logbook. Side quests with a fixed schedule go to the board,
-    all others wait in the pool until they are drawn.
+    all others wait in the pool until they are drawn. "last_shown" is the day of the
+    last occurrence and only matters for a fixed schedule.
     """
     today = calendar.day_of(now)
     if quest.visible_from and today < quest.visible_from:
@@ -55,6 +61,8 @@ def first_appearance(
             occurrence = current_occurrence(fixed, today)
             if occurrence is None:
                 return None
+            if any(d and d >= occurrence.first_day for d in (last_shown, last_done)):
+                return None  # this occurrence was already there
             # As if the quest had been there when the occurrence started.
             return Appearance(
                 in_logbook=main,
@@ -63,7 +71,7 @@ def first_appearance(
                 expires_at=calendar.start_of(occurrence.end),
             )
         case Once() | Cooldown():
-            if not main:
+            if not main or not can_accept(quest, None, last_done, today):
                 return None
             return Appearance(
                 in_logbook=True,

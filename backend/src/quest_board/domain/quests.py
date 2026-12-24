@@ -2,10 +2,17 @@
 
 from datetime import date
 from enum import StrEnum
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, TypedDict
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+    with_config,
+)
 from pydantic_core import PydanticCustomError
 
 
@@ -144,18 +151,21 @@ class Size(StrEnum):
     L = "l"
 
 
+Name = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=200,
+        pattern=r"^[^\x00]*$",  # PostgreSQL cannot store NUL
+    ),
+]
+
+
 class QuestDetails(Model):
     """Everything about a quest that its owner decides."""
 
-    name: Annotated[
-        str,
-        StringConstraints(
-            strip_whitespace=True,
-            min_length=1,
-            max_length=200,
-            pattern=r"^[^\x00]*$",  # PostgreSQL cannot store NUL
-        ),
-    ]
+    name: Name
     side: Side
     recurrence: Recurrence
     binding: Binding
@@ -200,6 +210,20 @@ class QuestDetails(Model):
                 )
             case _:
                 return self
+
+
+@with_config(ConfigDict(extra="forbid"))
+class QuestChanges(TypedDict, total=False):
+    """Only what changes. A dictionary, because a missing field ("leave it as it is")
+    is something else than null ("remove it")."""
+
+    name: Name
+    side: Side
+    recurrence: Recurrence
+    binding: Binding
+    size: Size
+    visible_from: Day | None
+    due_date: Day | None
 
 
 class Quest(QuestDetails):

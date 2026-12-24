@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import NamedTuple
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.config import BalanceSettings
@@ -17,10 +17,18 @@ from quest_board.db.mapping import read_quest
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
 from quest_board.domain.appearance import can_accept, due_at, is_main
 from quest_board.domain.errors import NotFoundError, RuleError
-from quest_board.domain.instances import OPEN, Origin, Status
+from quest_board.domain.instances import Origin, Status
 from quest_board.domain.quests import From, Once, QuestDetails
 from quest_board.services.balance import fun_share, points_for
-from quest_board.services.quests import add_quest, calendar_of
+from quest_board.services.quests import (
+    accept,
+    add_quest,
+    calendar_of,
+    last_completion,
+    lock_quest,
+    lock_row,
+    open_instance,
+)
 
 
 class Entry(NamedTuple):
@@ -66,7 +74,7 @@ async def accept_instance(
     entry = await _lock_entry(session, user, instance_id)
     if entry.instance.status is not Status.OFFERED:
         raise RuleError("instance.not_offered")
-    _accept(entry.instance, now, Origin.BOARD)
+    accept(entry.instance, now, Origin.BOARD)
     await session.commit()
     return entry
 
@@ -75,13 +83,13 @@ async def accept_quest(
     session: AsyncSession, user: UserRow, quest_id: UUID, now: datetime
 ) -> Entry:
     """Takes a quest straight from the overview, whether it is on the board or not."""
-    row = await _lock_quest(session, user, quest_id)
-    instance = await _open_instance(session, quest_id)
+    row = await lock_quest(session, user, quest_id)
+    instance = await open_instance(session, quest_id)
     if instance and instance.status is Status.ACCEPTED:
         raise RuleError("quest.already_accepted")
 
     calendar = calendar_of(user)
-    done_at = await _last_completion(session, quest_id)
+    done_at = await last_completion(session, quest_id)
     if not can_accept(
         read_quest(row),
         instance.status if instance else None,
@@ -93,7 +101,7 @@ async def accept_quest(
     if instance is None:
         instance = _new_instance(user, row, now)
         session.add(instance)
-    _accept(instance, now, Origin.BOARD)
+    accept(instance, now, Origin.BOARD)
     await session.commit()
     return Entry(instance, row)
 
@@ -144,7 +152,9 @@ async def reopen_instance(
     calendar = calendar_of(user)
     if calendar.day_of(instance.completed_at) != calendar.day_of(now):
         raise RuleError("instance.done_on_another_day")
-    if await _open_instance(session, instance.quest_id):
+    if not entry.quest.is_active:
+        raise RuleError("quest.deleted")
+    if await open_instance(session, instance.quest_id):
         raise RuleError("quest.already_open")
 
     instance.status = Status.ACCEPTED
@@ -172,12 +182,12 @@ async def log_quest_afterwards(
 
     A running cooldown does not matter: what was done was done.
     """
-    row = await _lock_quest(session, user, quest_id)
-    instance = await _open_instance(session, quest_id)
+    row = await lock_quest(session, user, quest_id)
+    instance = await open_instance(session, quest_id)
     if (
         instance is None
         and isinstance(read_quest(row).recurrence, Once)
-        and await _last_completion(session, quest_id)
+        and await last_completion(session, quest_id)
     ):
         raise RuleError("quest.already_done")
     return await _log(session, user, row, instance, now, settings)
@@ -207,7 +217,7 @@ async def _log(
         session.add(instance)
     # Already in the logbook? Then this is the same as completing it there.
     if instance.status is Status.OFFERED:
-        _accept(instance, now, Origin.LOGGED_AFTERWARDS)
+        accept(instance, now, Origin.LOGGED_AFTERWARDS)
     entry = Entry(instance, row)
     await _complete(session, user, entry, now, settings)
     await session.commit()
@@ -217,46 +227,19 @@ async def _log(
 # --- Building blocks, the caller commits --------------------------------------------
 
 
-async def _lock_quest(session: AsyncSession, user: UserRow, quest_id: UUID) -> QuestRow:
-    row = await session.scalar(
-        select(QuestRow)
-        .where(QuestRow.id == quest_id, QuestRow.user_id == user.id, QuestRow.is_active)
-        .with_for_update()
-    )
-    if row is None:
-        raise NotFoundError("quest.not_found")
-    return row
-
-
 async def _lock_entry(session: AsyncSession, user: UserRow, instance_id: UUID) -> Entry:
     mine = (QuestInstanceRow.id == instance_id, QuestInstanceRow.user_id == user.id)
     quest_id = await session.scalar(select(QuestInstanceRow.quest_id).where(*mine))
     if quest_id is None:
         raise NotFoundError("instance.not_found")
-    row = await _lock_quest(session, user, quest_id)
+    row = await lock_row(session, user, quest_id)
+    if row is None:  # deleted while waiting for the lock
+        raise NotFoundError("instance.not_found")
     # Read only now: while waiting for the lock, the status may have changed.
     instance = await session.scalar(select(QuestInstanceRow).where(*mine))
     if instance is None:
         raise NotFoundError("instance.not_found")
     return Entry(instance, row)
-
-
-async def _open_instance(
-    session: AsyncSession, quest_id: UUID
-) -> QuestInstanceRow | None:
-    return await session.scalar(
-        select(QuestInstanceRow).where(
-            QuestInstanceRow.quest_id == quest_id, QuestInstanceRow.status.in_(OPEN)
-        )
-    )
-
-
-async def _last_completion(session: AsyncSession, quest_id: UUID) -> datetime | None:
-    return await session.scalar(
-        select(func.max(QuestInstanceRow.completed_at)).where(
-            QuestInstanceRow.quest_id == quest_id
-        )
-    )
 
 
 def _new_instance(user: UserRow, row: QuestRow, now: datetime) -> QuestInstanceRow:
@@ -270,12 +253,6 @@ def _new_instance(user: UserRow, row: QuestRow, now: datetime) -> QuestInstanceR
         shown_from=now,
         due_at=due_at(read_quest(row), today, calendar),
     )
-
-
-def _accept(instance: QuestInstanceRow, now: datetime, origin: Origin) -> None:
-    instance.status = Status.ACCEPTED
-    instance.accepted_at = now
-    instance.origin = origin
 
 
 async def _complete(

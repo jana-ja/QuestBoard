@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 24.12.2026
+Stand: 25.12.2026
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -311,18 +311,21 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Name, Größe, Seite, Fun-Art | Offene Instanzen zeigen sofort den neuen Stand. Punkte und Seite werden erst beim Abhaken im Snapshot festgehalten. |
 | Cooldown | Wirkt sofort, weil der nächste mögliche Zeitpunkt aus letzter Erledigung + Cooldown berechnet wird. |
 | Lebensspanne | Die offene Instanz wird angepasst: `expires_at = shown_from + neue Lebensspanne`. Verkürzen und Verlängern funktionieren gleich. |
-| Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. |
+| Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. Wer im selben Schritt selbst einen neuen Anker wählt, behält diesen. Ohne eigene Lebensspanne endet die offene Instanz mit dem neuen Turnus. |
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
+| Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
 | Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. |
 
 **Randfälle:**
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
 - Es gibt nie zwei offene Instanzen derselben Quest. Eine neue Instanz entsteht erst, wenn die vorherige beendet ist.
+- Gibt es keine offene Instanz und ist die Quest durch die Änderung jetzt fällig, erscheint sie sofort, nicht erst beim nächsten Tageswechsel. Ein schon erledigtes oder verfallenes Auftreten kommt dadurch nicht zurück.
+- Passt eine Änderung nicht zum Rest der Quest (z. B. Frist bei einer Quest, die freiwillig wird), wird sie abgelehnt. Es fällt nie stillschweigend etwas weg.
 
 **Löschen:**
 - Wurde die Quest nie erledigt, wird sie mitsamt offenen Instanzen gelöscht.
 - Andernfalls wird sie archiviert (`is_active = false`), damit Snapshots und Verweise erhalten bleiben. Offene Instanzen werden entfernt.
-- Für den Nutzer sieht beides gleich aus.
+- Für den Nutzer sieht beides gleich aus. Was heute erledigt wurde, bleibt unter "Heute erledigt" sichtbar, lässt sich nach dem Löschen aber nicht wieder öffnen.
 
 ---
 

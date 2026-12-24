@@ -122,6 +122,135 @@
         }
       }
     },
+    "/api/quests/{quest_id}": {
+      "patch": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Update Quest",
+        "description": "Missing fields stay as they are. `side`, `recurrence` and `binding` are replaced\nas a whole. The rules apply to the result, with the same codes as for a new\nquest.",
+        "operationId": "update_quest_api_quests__quest_id__patch",
+        "parameters": [
+          {
+            "name": "quest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Quest Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Delete Quest",
+        "description": "Open instances disappear as well. What was completed stays in the history.",
+        "operationId": "delete_quest_api_quests__quest_id__delete",
+        "parameters": [
+          {
+            "name": "quest_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Quest Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`quest.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/logbook": {
       "get": {
         "tags": [
@@ -490,7 +619,7 @@
             }
           },
           "409": {
-            "description": "`instance.not_done`, `instance.done_on_another_day`, `quest.already_open`",
+            "description": "`instance.not_done`, `instance.done_on_another_day`, `quest.already_open`, `quest.deleted`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1081,6 +1210,110 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Once"
+      },
+      "QuestChanges": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Once"
+              },
+              {
+                "$ref": "#/components/schemas/Cooldown"
+              },
+              {
+                "$ref": "#/components/schemas/Fixed"
+              }
+            ],
+            "title": "Recurrence",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "cooldown": "#/components/schemas/Cooldown",
+                "fixed": "#/components/schemas/Fixed",
+                "once": "#/components/schemas/Once"
+              }
+            }
+          },
+          "binding": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotBinding"
+              },
+              {
+                "$ref": "#/components/schemas/Always"
+              },
+              {
+                "$ref": "#/components/schemas/From"
+              }
+            ],
+            "title": "Binding",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "always": "#/components/schemas/Always",
+                "from": "#/components/schemas/From",
+                "none": "#/components/schemas/NotBinding"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "visible_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible From"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "QuestChanges",
+        "description": "Only what changes. A dictionary, because a missing field (\"leave it as it is\")\nis something else than null (\"remove it\")."
       },
       "QuestResponse": {
         "properties": {

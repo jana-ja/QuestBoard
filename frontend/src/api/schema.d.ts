@@ -47,6 +47,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quests/{quest_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Quest
+         * @description Open instances disappear as well. What was completed stays in the history.
+         */
+        delete: operations["delete_quest_api_quests__quest_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Quest
+         * @description Missing fields stay as they are. `side`, `recurrence` and `binding` are replaced
+         *     as a whole. The rules apply to the result, with the same codes as for a new
+         *     quest.
+         */
+        patch: operations["update_quest_api_quests__quest_id__patch"];
+        trace?: never;
+    };
     "/api/logbook": {
         parameters: {
             query?: never;
@@ -376,6 +402,26 @@ export interface components {
              */
             type: "once";
         };
+        /**
+         * QuestChanges
+         * @description Only what changes. A dictionary, because a missing field ("leave it as it is")
+         *     is something else than null ("remove it").
+         */
+        QuestChanges: {
+            /** Name */
+            name?: string;
+            /** Side */
+            side?: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            /** Recurrence */
+            recurrence?: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /** Binding */
+            binding?: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
+            size?: components["schemas"]["Size"];
+            /** Visible From */
+            visible_from?: string | null;
+            /** Due Date */
+            due_date?: string | null;
+        };
         /** QuestResponse */
         QuestResponse: {
             /**
@@ -525,6 +571,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `user.not_set_up` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_quest_api_quests__quest_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `quest.not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `user.not_set_up` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_quest_api_quests__quest_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quest_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestChanges"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestResponse"];
+                };
+            };
+            /** @description `quest.not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Validation Error */
@@ -835,7 +981,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `instance.not_done`, `instance.done_on_another_day`, `quest.already_open` */
+            /** @description `instance.not_done`, `instance.done_on_another_day`, `quest.already_open`, `quest.deleted` */
             409: {
                 headers: {
                     [name: string]: unknown;
