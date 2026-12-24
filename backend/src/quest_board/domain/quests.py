@@ -15,6 +15,10 @@ class Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+# Far enough for every plan, and calculating with it never leaves the calendar.
+Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2999, 12, 31))]
+
+
 # --- Timespans ------------------------------------------------------------------------
 
 
@@ -95,7 +99,7 @@ class Fixed(Model):
 
     type: Literal["fixed"] = "fixed"
     every: Timespan
-    anchor: date
+    anchor: Day
     lifespan: Timespan | None = None  # None = until the next one appears
 
     @model_validator(mode="after")
@@ -125,7 +129,7 @@ class From(Model):
     """A side quest that turns into a main quest on this date."""
 
     type: Literal["from"] = "from"
-    date: date
+    date: Day
 
 
 Binding = Annotated[NotBinding | Always | From, Field(discriminator="type")]
@@ -144,14 +148,20 @@ class QuestDetails(Model):
     """Everything about a quest that its owner decides."""
 
     name: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
+        str,
+        StringConstraints(
+            strip_whitespace=True,
+            min_length=1,
+            max_length=200,
+            pattern=r"^[^\x00]*$",  # PostgreSQL cannot store NUL
+        ),
     ]
     side: Side
     recurrence: Recurrence
     binding: Binding
     size: Size
-    visible_from: date | None = None
-    due_date: date | None = None
+    visible_from: Day | None = None
+    due_date: Day | None = None
 
     @model_validator(mode="after")
     def _check_rules(self) -> Self:
@@ -162,6 +172,11 @@ class QuestDetails(Model):
                 raise PydanticCustomError(
                     "quest.from_requires_work", "only work can become binding later"
                 )
+            case QuestDetails(recurrence=Cooldown() | Fixed(), binding=From()):
+                raise PydanticCustomError(
+                    "quest.from_requires_once",
+                    "only a one-time quest can become binding later",
+                )
             case QuestDetails(side=Fun(), recurrence=Cooldown(), binding=Always()):
                 raise PydanticCustomError(
                     "quest.fun_cooldown_not_binding",
@@ -171,9 +186,13 @@ class QuestDetails(Model):
                 raise PydanticCustomError(
                     "quest.due_date_requires_binding", "a side quest has no due date"
                 )
+            case QuestDetails(due_date=date(), recurrence=Cooldown() | Fixed()):
+                raise PydanticCustomError(
+                    "quest.due_date_requires_once",
+                    "only a one-time quest has a due date",
+                )
             case QuestDetails(
-                recurrence=Cooldown(due_within=Timespan()),
-                binding=NotBinding() | From(),
+                recurrence=Cooldown(due_within=Timespan()), binding=NotBinding()
             ):
                 raise PydanticCustomError(
                     "quest.due_within_requires_always",

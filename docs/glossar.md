@@ -169,6 +169,9 @@ Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und s
 **Blast Radius (Schadensradius)**
 Wie weit der Schaden reicht, wenn ein Teil des Systems übernommen wird oder ausfällt. Ihn zu begrenzen verhindert den Einbruch nicht, hält aber die Folgen klein. Im Projekt: Wer die API übernimmt, kommt an die Zeilen, aber nicht an das Schema oder andere Passwörter, weil `migrate` und `db-roles` eigene Container mit eigenen Zugangsdaten sind.
 
+**CSRF (Cross-Site Request Forgery)**
+Eine fremde Website lässt den Browser heimlich eine Anfrage an unsere Seite schicken, und der hängt die gespeicherte Anmeldung von selbst an. Im Projekt: Die API nimmt nur JSON an, das löst bei fremden Seiten einen Preflight aus, den sie nie erlaubt; mit der Anmeldung in M3 kommen `SameSite`-Cookies und eine Prüfung des Origins dazu.
+
 **Deploy Key**
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
 
@@ -257,8 +260,14 @@ Ein maschinenlesbares Format, das eine API beschreibt: Endpunkte, Parameter, Ant
 **Partieller Index**
 Ein Index, der nur für Zeilen gilt, die eine Bedingung erfüllen. Im Projekt: `uq_quest_instances_open` erlaubt pro Quest nur eine offene Instanz, aber beliebig viele erledigte.
 
+**Reine Funktion (Pure Function)**
+Eine Funktion, deren Ergebnis nur von ihren Parametern abhängt und die nichts anderes verändert. Im Projekt: Die Kalenderlogik in `backend/src/quest_board/domain/calendar.py` bekommt "jetzt" als Parameter, darum lässt sich jeder Tag im Test simulieren.
+
 **Router**
 Bündelt zusammengehörige Endpunkte mit gemeinsamem Präfix. Im Projekt ein Router pro Ressource, z. B. `backend/src/quest_board/api/health.py`.
+
+**Schichtenarchitektur**
+Der Code ist nach Aufgaben getrennt, und jede Schicht ruft nur die darunter auf. Im Projekt: Router (HTTP) → Service (Ablauf und Speichern) → Domain (Fachregeln), z. B. `api/quests.py`, `services/quests.py`, `domain/quests.py`.
 
 **Transaktion**
 Mehrere Datenbankbefehle, die nur zusammen gelten: Entweder klappen alle, oder die Datenbank bleibt, wie sie war. Im Projekt: Alle ausstehenden Migrationen laufen in einer Transaktion, das kann PostgreSQL auch bei Schemaänderungen.

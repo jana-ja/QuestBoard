@@ -35,10 +35,256 @@
           }
         }
       }
+    },
+    "/api/quests": {
+      "get": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "List Quests",
+        "description": "All active quests of the user, newest first.",
+        "operationId": "list_quests_api_quests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuestResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Quests Api Quests Get"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "quests"
+        ],
+        "summary": "Create Quest",
+        "description": "Forbidden combinations are answered with 422, `type` holds the code, for example\n`quest.from_requires_work`.",
+        "operationId": "create_quest_api_quests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Always": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "always",
+            "title": "Type",
+            "default": "always"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Always"
+      },
+      "Cooldown": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "cooldown",
+            "title": "Type",
+            "default": "cooldown"
+          },
+          "after": {
+            "$ref": "#/components/schemas/Timespan"
+          },
+          "due_within": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timespan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "after"
+        ],
+        "title": "Cooldown",
+        "description": "Comes back some time after it was completed."
+      },
+      "CreateQuestRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "default": {
+              "type": "work"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Once"
+              },
+              {
+                "$ref": "#/components/schemas/Cooldown"
+              },
+              {
+                "$ref": "#/components/schemas/Fixed"
+              }
+            ],
+            "title": "Recurrence",
+            "default": {
+              "type": "once"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "cooldown": "#/components/schemas/Cooldown",
+                "fixed": "#/components/schemas/Fixed",
+                "once": "#/components/schemas/Once"
+              }
+            }
+          },
+          "binding": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotBinding"
+              },
+              {
+                "$ref": "#/components/schemas/Always"
+              },
+              {
+                "$ref": "#/components/schemas/From"
+              }
+            ],
+            "title": "Binding",
+            "default": {
+              "type": "none"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "always": "#/components/schemas/Always",
+                "from": "#/components/schemas/From",
+                "none": "#/components/schemas/NotBinding"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size",
+            "default": "m"
+          },
+          "visible_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible From"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CreateQuestRequest",
+        "description": "With only a name it is a one-time, medium-sized side quest for work."
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -53,6 +299,108 @@
         "title": "ErrorResponse",
         "description": "Same shape as FastAPI's HTTPException: detail holds a code, not a sentence."
       },
+      "Fixed": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "fixed",
+            "title": "Type",
+            "default": "fixed"
+          },
+          "every": {
+            "$ref": "#/components/schemas/Timespan"
+          },
+          "anchor": {
+            "type": "string",
+            "format": "date",
+            "title": "Anchor"
+          },
+          "lifespan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timespan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "every",
+          "anchor"
+        ],
+        "title": "Fixed",
+        "description": "Appears by the calendar, starting at the anchor."
+      },
+      "From": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "from",
+            "title": "Type",
+            "default": "from"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date"
+        ],
+        "title": "From",
+        "description": "A side quest that turns into a main quest on this date."
+      },
+      "Fun": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "fun",
+            "title": "Type",
+            "default": "fun"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FunKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Fun"
+      },
+      "FunKind": {
+        "type": "string",
+        "enum": [
+          "rest",
+          "exploration"
+        ],
+        "title": "FunKind"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -66,6 +414,243 @@
           "status"
         ],
         "title": "HealthResponse"
+      },
+      "NotBinding": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "none",
+            "title": "Type",
+            "default": "none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NotBinding"
+      },
+      "Once": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "once",
+            "title": "Type",
+            "default": "once"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Once"
+      },
+      "QuestResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_main": {
+            "type": "boolean",
+            "title": "Is Main"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Once"
+              },
+              {
+                "$ref": "#/components/schemas/Cooldown"
+              },
+              {
+                "$ref": "#/components/schemas/Fixed"
+              }
+            ],
+            "title": "Recurrence",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "cooldown": "#/components/schemas/Cooldown",
+                "fixed": "#/components/schemas/Fixed",
+                "once": "#/components/schemas/Once"
+              }
+            }
+          },
+          "binding": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotBinding"
+              },
+              {
+                "$ref": "#/components/schemas/Always"
+              },
+              {
+                "$ref": "#/components/schemas/From"
+              }
+            ],
+            "title": "Binding",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "always": "#/components/schemas/Always",
+                "from": "#/components/schemas/From",
+                "none": "#/components/schemas/NotBinding"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "visible_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible From"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "is_main",
+          "side",
+          "recurrence",
+          "binding",
+          "size",
+          "visible_from",
+          "due_date"
+        ],
+        "title": "QuestResponse"
+      },
+      "Size": {
+        "type": "string",
+        "enum": [
+          "s",
+          "m",
+          "l"
+        ],
+        "title": "Size"
+      },
+      "TimeUnit": {
+        "type": "string",
+        "enum": [
+          "days",
+          "weeks",
+          "months",
+          "years"
+        ],
+        "title": "TimeUnit"
+      },
+      "Timespan": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/TimeUnit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "title": "Timespan"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Work": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "work",
+            "title": "Type",
+            "default": "work"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "Work"
       }
     }
   }
