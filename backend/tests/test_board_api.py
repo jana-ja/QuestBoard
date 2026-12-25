@@ -1,6 +1,8 @@
 """The board from the outside: what is on it, and that it stays the same all day."""
 
+import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from random import Random
 from typing import Any
@@ -8,6 +10,7 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from quest_board.api.dependencies import get_current_user, get_random
@@ -37,6 +40,11 @@ def board(api: TestClient) -> dict[str, list[dict[str, Any]]]:
     return response.json()
 
 
+def create_for_tomorrow(api: TestClient, **details: Any) -> dict[str, Any]:
+    """Not on the board today, so that the first draw is the one of tomorrow."""
+    return create(api, visible_from="2027-01-06", **details)
+
+
 def on_board(api: TestClient) -> dict[str, list[str]]:
     return {
         part: sorted(entry["name"] for entry in entries)
@@ -51,7 +59,9 @@ def test_fixed_quests_are_on_one_side_and_the_pool_on_the_other(
     api: TestClient, travel: Travel
 ) -> None:
     fixed = create(api, name="Bathroom", recurrence=WEEKLY)
-    tax = create(api, name="Tax", binding={"type": "from", "date": "2027-02-01"})
+    tax = create_for_tomorrow(
+        api, name="Tax", binding={"type": "from", "date": "2027-02-01"}
+    )
     create(api, name="Rent", recurrence=WEEKLY, binding=MAIN)
 
     travel(NOW + DAY)
@@ -136,7 +146,7 @@ def test_board_stays_the_same_all_day(api: TestClient, travel: Travel) -> None:
 def test_offers_go_back_to_the_pool(
     api: TestClient, session: Session, travel: Travel
 ) -> None:
-    quest = create(api)
+    quest = create_for_tomorrow(api)
     travel(NOW + DAY)
     board(api)
     travel(NOW + 2 * DAY)
@@ -151,7 +161,7 @@ def test_offers_go_back_to_the_pool(
 def test_nothing_is_drawn_for_missed_days(
     api: TestClient, session: Session, travel: Travel
 ) -> None:
-    quest = create(api)
+    quest = create_for_tomorrow(api)
 
     travel(NOW + 10 * DAY)
     board(api)
@@ -162,7 +172,7 @@ def test_nothing_is_drawn_for_missed_days(
 def test_offer_becomes_a_main_quest_on_its_date(
     api: TestClient, session: Session, travel: Travel
 ) -> None:
-    quest = create(api, binding={"type": "from", "date": "2027-01-07"})
+    quest = create_for_tomorrow(api, binding={"type": "from", "date": "2027-01-07"})
     travel(NOW + DAY)
     assert on_board(api)["pool"] == ["Quest"]
 
@@ -185,6 +195,109 @@ def test_offer_follows_changes(api: TestClient, travel: Travel) -> None:
     assert board(api)["pool"] == []
 
 
+# --- New quests -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        {},
+        {"recurrence": THREE_DAYS},
+        {"side": FUN},
+        {"binding": {"type": "from", "date": "2027-02-01"}},
+    ],
+    ids=["once", "cooldown", "fun", "escalating"],
+)
+def test_new_quest_is_on_the_board_at_once(
+    api: TestClient, details: dict[str, Any]
+) -> None:
+    quest = create(api, **details)
+
+    assert quest["can_accept"] is True
+    [entry] = board(api)["pool"]
+    assert (entry["name"], entry["times_passed"]) == ("Quest", None)
+    act(api, f"instances/{entry['instance_id']}/accept")
+    assert logbook(api)["open"] == ["Quest"]
+
+
+def test_new_quests_only_fill_free_slots(api: TestClient, travel: Travel) -> None:
+    for number in range(9):
+        create(api, name=str(number))
+    assert on_board(api)["pool"] == [str(number) for number in range(7)]
+
+    # Slots of accepted quests are not filled again, also not after returning them.
+    travel(NOW + timedelta(minutes=1))
+    first, second, *_ = board(api)["pool"]
+    act(api, f"instances/{first['instance_id']}/accept")
+    act(api, f"instances/{second['instance_id']}/accept")
+    act(api, f"instances/{second['instance_id']}/return")
+    create(api, name="new")
+    assert len(board(api)["pool"]) == 5
+
+
+def test_only_the_pool_uses_slots(api: TestClient) -> None:
+    create(api, name="fixed", recurrence=WEEKLY)
+    create(api, name="main", binding=MAIN)
+    act(api, "log-afterwards", type="new", quest={"name": "done"})
+    act(api, "log-afterwards", type="new", quest={"name": "reopened"})
+    act(api, f"instances/{done_id(api)}/reopen")
+
+    for number in range(8):
+        create(api, name=str(number))
+
+    assert len(board(api)["pool"]) == 7
+
+
+def done_id(api: TestClient) -> str:
+    return api.get("/api/logbook").json()["done_today"][0]["instance_id"]
+
+
+def test_postponed_quest_frees_its_slot(api: TestClient) -> None:
+    quests = [create(api, name=str(number)) for number in range(7)]
+
+    edit(api, quests[0], visible_from="2027-02-01")
+    create(api, name="new")
+
+    assert on_board(api)["pool"] == ["1", "2", "3", "4", "5", "6", "new"]
+
+
+def test_offer_moves_to_the_fixed_side(api: TestClient) -> None:
+    # Created quickly with only a name, the details follow.
+    quest = create(api)
+    assert on_board(api) == {"fixed": [], "pool": ["Quest"]}
+
+    edit(api, quest, recurrence=WEEKLY)
+
+    assert on_board(api) == {"fixed": ["Quest"], "pool": []}
+
+
+def test_two_new_quests_never_share_the_last_slot(
+    api: TestClient, app: FastAPI, session: Session
+) -> None:
+    for number in range(6):
+        create(api, name=str(number))
+    user = app.dependency_overrides[get_current_user]()
+    waiting = text("SELECT count(*) FROM pg_locks WHERE NOT granted")
+    with ThreadPoolExecutor() as threads:
+        # Hold the user until both requests are really waiting.
+        session.execute(
+            select(UserRow.id).where(UserRow.id == user.id).with_for_update()
+        )
+        clicks = [
+            threads.submit(api.post, "/api/quests", json={"name": "new"})
+            for _ in range(2)
+        ]
+        deadline = time.monotonic() + 10
+        while (session.scalar(waiting) or 0) < 2 and time.monotonic() < deadline:
+            time.sleep(0.02)
+        both_waited = session.scalar(waiting) == 2
+        session.rollback()
+
+    assert both_waited
+    assert [click.result().status_code for click in clicks] == [201, 201]
+    assert len(board(api)["pool"]) == 7
+
+
 # --- Badges ---------------------------------------------------------------------------
 
 
@@ -195,7 +308,7 @@ def badge(api: TestClient) -> int | None:
 
 
 def test_badge_counts_earlier_offers(api: TestClient, travel: Travel) -> None:
-    create(api)
+    create_for_tomorrow(api)
     badges: list[int | None] = []
     for day in range(1, 4):
         travel(NOW + day * DAY)

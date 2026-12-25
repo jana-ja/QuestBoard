@@ -159,9 +159,7 @@ def test_quest_with_fixed_schedule_appears_with_its_current_occurrence(
 @pytest.mark.parametrize(
     "details",
     [
-        {},
-        {"recurrence": COOLDOWN},
-        {"binding": {"type": "from", "date": "2027-01-06"}},
+        {"visible_from": "2027-01-06"},
         {"binding": MAIN, "visible_from": "2027-01-06"},
         {"binding": MAIN, "recurrence": WEEKLY | {"anchor": "2027-01-06"}},
         {"binding": MAIN, "recurrence": WEEKLY, "visible_from": "2027-01-06"},
@@ -171,10 +169,8 @@ def test_quest_with_fixed_schedule_appears_with_its_current_occurrence(
         },
     ],
     ids=[
-        "pool",
-        "pool_cooldown",
-        "main_tomorrow",
-        "visible_tomorrow",
+        "side_visible_tomorrow",
+        "main_visible_tomorrow",
         "starts_tomorrow",
         "fixed_visible_tomorrow",
         "over_since_today",

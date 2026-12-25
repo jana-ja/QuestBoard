@@ -56,6 +56,7 @@ def get_balance_settings(request: Request) -> BalanceSettings:
     return request.app.state.balance
 
 
+PoolSettingsDep = Annotated[PoolSettings, Depends(get_pool_settings)]
 BalanceSettingsDep = Annotated[BalanceSettings, Depends(get_balance_settings)]
 NowDep = Annotated[datetime, Depends(get_now)]
 CurrentUserDep = Annotated[UserRow, Depends(get_user_of_today)]

@@ -170,7 +170,7 @@ def test_side_quest_becomes_a_main_quest_on_its_date(
     [entry] = api.get("/api/logbook").json()["open"]
     assert (entry["is_main"], entry["can_return"]) == (True, False)
     # Accepted before: it stays the same instance, taken by the user.
-    [instance] = all_of(session, quest)
+    *_, instance = all_of(session, quest)
     assert instance.origin is (Origin.BOARD if accepted else Origin.AUTO_LOGBOOK)
 
 
@@ -178,15 +178,8 @@ def test_offer_on_the_board_becomes_a_main_quest(
     api: TestClient, session: Session, app: FastAPI, travel: Travel
 ) -> None:
     quest = create(api, binding={"type": "from", "date": "2027-01-06"})
-    offer = QuestInstanceRow(
-        user_id=user_of(app).id,
-        quest_id=quest["id"],
-        status=Status.OFFERED,
-        logical_day=date(2027, 1, 5),
-        shown_from=NOW,
-    )
-    session.add(offer)
-    session.commit()
+    [offer] = all_of(session, quest)
+    assert offer.status is Status.OFFERED
 
     travel(NOW + timedelta(days=1))
 

@@ -16,16 +16,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from quest_board.config import PoolSettings
 from quest_board.db.mapping import read_quest
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
-from quest_board.domain.appearance import (
-    Appearance,
-    appearance,
-    can_accept,
-    due_at,
-    is_main,
-)
+from quest_board.domain.appearance import appearance, is_main
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.instances import OPEN, Origin, Status
-from quest_board.domain.quests import Fixed
 from quest_board.services.pool import (
     Candidate,
     draw,
@@ -35,7 +28,9 @@ from quest_board.services.pool import (
 from quest_board.services.quests import (
     accept,
     build_instance,
+    build_offer,
     calendar_of,
+    is_in_pool,
     last_completions,
     open_statuses,
 )
@@ -169,23 +164,13 @@ async def _draw_pool(
         quest = read_quest(row)
         done_at = last_done.get(row.id)
         done_day = calendar.day_of(done_at) if done_at else None
-        if (
-            row.id not in is_open
-            and not isinstance(quest.recurrence, Fixed)
-            and can_accept(quest, None, done_day, today)
-        ):
+        if row.id not in is_open and is_in_pool(quest, done_day, today):
             by_id[row.id] = row
             candidates.append(Candidate(quest, offered.get(row.id, 0)))
 
     fun_done = await fun_done_lately(session, user, start, settings)
     for quest in draw(candidates, fun_done, today, settings, random):
-        offer = Appearance(
-            in_logbook=False,
-            logical_day=today,
-            shown_from=start,
-            due_at=due_at(quest, today, calendar),
-        )
-        session.add(build_instance(by_id[quest.id], offer, start))
+        session.add(build_offer(by_id[quest.id], start, calendar))
     await session.flush()
 
 

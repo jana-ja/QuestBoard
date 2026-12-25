@@ -104,6 +104,23 @@ def _pick(
 # --- What the past says ---------------------------------------------------------------
 
 
+async def slots_used(session: AsyncSession, user: UserRow, today: date) -> int:
+    """How many offers from the pool there were today, wherever they are now."""
+    instance = QuestInstanceRow
+    count = await session.scalar(
+        select(func.count()).where(
+            instance.user_id == user.id,
+            instance.logical_day == today,
+            instance.expires_at.is_(None),
+            # Taken in the same moment: it went straight to the logbook, not over the
+            # board.
+            instance.accepted_at.is_(None)
+            | (instance.accepted_at > instance.shown_from),
+        )
+    )
+    return count or 0
+
+
 async def times_offered(session: AsyncSession, user: UserRow) -> dict[UUID, int]:
     """How often a quest was drawn since it was last accepted, without today."""
     instance = QuestInstanceRow

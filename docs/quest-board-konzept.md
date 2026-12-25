@@ -315,7 +315,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
 | Erscheint ab | Liegt der neue Tag in der Zukunft, verschwindet die offene Instanz (auch aus dem Logbuch) und die Quest kommt an diesem Tag wieder. Das zählt nicht als übersprungen. |
 | Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
-| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. |
+| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme: Ein noch nicht angenommenes Pool-Angebot weicht sofort, wenn die Quest einen festen Turnus bekommt. |
 
 **Randfälle:**
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
@@ -348,6 +348,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - Innerhalb einer Seite wird gewichtet zufällig aus allen passenden Quests gezogen; Once und Cooldown landen im selben Topf.
 - Hat eine Seite zu wenige Quests, wird mit der anderen aufgefüllt.
 - Angenommene Slots werden nicht neu gefüllt.
+- Neu angelegte Quests füllen sofort freie Slots, solange für den Tag noch nicht alle vergeben sind. So ist das Board auch am ersten Tag nicht leer. Hier zählt die Reihenfolge des Anlegens, nicht die Aufteilung auf Work und Fun.
 - Nicht angenommene Angebote gehen am Tagesende still zurück in den Pool.
 
 **Gewichtung Work:**
