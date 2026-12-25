@@ -24,7 +24,7 @@ from quest_board.domain.quests import QuestChanges
 from quest_board.services.quests import (
     QuestState,
     accept,
-    add_instance,
+    build_instance,
     calendar_of,
     last_completion,
     lock_quest,
@@ -84,7 +84,8 @@ async def update_quest(
             new, now, calendar, last_shown=last_shown, last_done=last_done
         )
         if appears:
-            instance = add_instance(session, row, appears, now)
+            instance = build_instance(row, appears, now)
+            session.add(instance)
     elif instance.status is Status.OFFERED and is_main(new, today):
         accept(instance, now, Origin.AUTO_LOGBOOK)
 

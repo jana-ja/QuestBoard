@@ -360,8 +360,7 @@ def test_postponed_quest_disappears_until_its_new_day(
     assert all_of(session, quest) == []  # does not count as skipped
 
     travel(NOW + timedelta(days=2))
-    # Until the rollover exists, any change lets the due quest appear.
-    changed = edit(api, quest)
+    [changed] = api.get("/api/quests").json()
     is_main = "binding" in details
     assert logbook(api)["open"] == (["Quest"] if is_main else [])
     assert changed["can_accept"] is not is_main
