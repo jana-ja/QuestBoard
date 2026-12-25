@@ -221,6 +221,9 @@ Der Browser nennt den gewünschten Hostnamen unverschlüsselt in der ersten Nach
 
 ## Backend
 
+**API-Versionierung**
+Mehrere Stände einer API laufen nebeneinander, z. B. `/api/v1` und `/api/v2`, damit fremde Clients nach einer unverträglichen Änderung (**Breaking Change**) weiter funktionieren. Im Projekt bewusst nicht, siehe ADR-0002.
+
 **App Factory**
 Eine Funktion, die die Anwendung erzeugt, statt sie beim Import als globale Variable anzulegen – praktisch für Tests und Konfiguration. Im Projekt: `create_app()` in `backend/src/quest_board/main.py`.
 
