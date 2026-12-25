@@ -2,7 +2,7 @@
 database, but not HTTP."""
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import NamedTuple
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -10,13 +10,15 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from quest_board.config import PoolSettings
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
-from quest_board.domain.appearance import Appearance, appearance, can_accept
+from quest_board.domain.appearance import Appearance, appearance, can_accept, due_at
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.errors import NotFoundError
 from quest_board.domain.instances import OPEN, Origin, Status
-from quest_board.domain.quests import Once, Quest, QuestDetails
+from quest_board.domain.quests import Fixed, Once, Quest, QuestDetails
+from quest_board.services.pool import slots_used
 
 
 class QuestState(NamedTuple):
@@ -29,15 +31,32 @@ def calendar_of(user: UserRow) -> UserCalendar:
 
 
 async def create_quest(
-    session: AsyncSession, user: UserRow, details: QuestDetails, now: datetime
+    session: AsyncSession,
+    user: UserRow,
+    details: QuestDetails,
+    now: datetime,
+    settings: PoolSettings,
 ) -> QuestState:
-    """Saves the quest and, if it is due right away, its first instance."""
+    """Saves the quest and, if it is due right away, its first instance.
+
+    A quest for the pool goes on the board at once as long as there is room today.
+    """
+    # One after the other, so two new quests never take the same last slot.
+    await session.execute(
+        select(UserRow.id).where(UserRow.id == user.id).with_for_update()
+    )
     row, instance = await add_quest(session, user, details, now)
     quest = read_quest(row)
+    today = calendar_of(user).day_of(now)
+    if (
+        instance is None
+        and is_in_pool(quest, None, today)
+        and await slots_used(session, user, today) < settings.slots
+    ):
+        instance = build_offer(row, now, calendar_of(user))
+        session.add(instance)
     open_status = instance.status if instance else None
-    state = QuestState(
-        quest, can_accept(quest, open_status, None, calendar_of(user).day_of(now))
-    )
+    state = QuestState(quest, can_accept(quest, open_status, None, today))
     # Both or none: quest and instance are one transaction.
     await session.commit()
     return state
@@ -78,6 +97,27 @@ def build_instance(
     if appearance.in_logbook:
         accept(instance, now, Origin.AUTO_LOGBOOK)
     return instance
+
+
+def is_in_pool(quest: Quest, last_done: date | None, today: date) -> bool:
+    """Whether a quest without an open instance can be offered from the pool."""
+    return not isinstance(quest.recurrence, Fixed) and can_accept(
+        quest, None, last_done, today
+    )
+
+
+def build_offer(
+    row: QuestRow, shown_from: datetime, calendar: UserCalendar
+) -> QuestInstanceRow:
+    """An offer from the pool, for one day."""
+    today = calendar.day_of(shown_from)
+    offer = Appearance(
+        in_logbook=False,
+        logical_day=today,
+        shown_from=shown_from,
+        due_at=due_at(read_quest(row), today, calendar),
+    )
+    return build_instance(row, offer, shown_from)
 
 
 def accept(instance: QuestInstanceRow, now: datetime, origin: Origin) -> None:

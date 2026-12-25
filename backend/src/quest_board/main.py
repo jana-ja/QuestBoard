@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from quest_board.api.router import api_router
-from quest_board.config import ApiDatabaseSettings, BalanceSettings
+from quest_board.config import ApiDatabaseSettings, BalanceSettings, PoolSettings
 from quest_board.domain.errors import InvalidQuestError, NotFoundError, RuleError
 
 
@@ -39,6 +39,7 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
         # pool_pre_ping replaces connections that died, e.g. after a database restart.
         engine = create_async_engine(settings.url, pool_pre_ping=True)
         app.state.balance = BalanceSettings()
+        app.state.pool = PoolSettings()
         app.state.session_factory = async_sessionmaker(engine, expire_on_commit=False)
         yield
         await engine.dispose()

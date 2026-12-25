@@ -3,7 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from quest_board.api.dependencies import CurrentUserDep, NowDep
+from quest_board.api.dependencies import CurrentUserDep, NowDep, PoolSettingsDep
 from quest_board.db.session import SessionDep
 from quest_board.domain.quests import QuestChanges
 from quest_board.schemas.error import ErrorResponse
@@ -31,11 +31,15 @@ router = APIRouter(
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_quest(
-    request: CreateQuestRequest, session: SessionDep, user: CurrentUserDep, now: NowDep
+    request: CreateQuestRequest,
+    session: SessionDep,
+    user: CurrentUserDep,
+    now: NowDep,
+    settings: PoolSettingsDep,
 ) -> QuestResponse:
     """Forbidden combinations are answered with 422, `type` holds the code, for example
     `quest.from_requires_work`."""
-    state = await quests.create_quest(session, user, request, now)
+    state = await quests.create_quest(session, user, request, now, settings)
     return QuestResponse.of(state, quests.calendar_of(user).day_of(now))
 
 

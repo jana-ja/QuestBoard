@@ -36,6 +36,38 @@
         }
       }
     },
+    "/api/board": {
+      "get": {
+        "tags": [
+          "board"
+        ],
+        "summary": "Get Board",
+        "description": "What can be accepted today: all side quests with a fixed schedule that are due,\nand a selection from the pool, drawn once a day.",
+        "operationId": "get_board_api_board_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/quests": {
       "get": {
         "tags": [
@@ -743,6 +775,139 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Always"
+      },
+      "BoardEntry": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Instance Id"
+          },
+          "quest_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Quest Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Once"
+              },
+              {
+                "$ref": "#/components/schemas/Cooldown"
+              },
+              {
+                "$ref": "#/components/schemas/Fixed"
+              }
+            ],
+            "title": "Recurrence",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "cooldown": "#/components/schemas/Cooldown",
+                "fixed": "#/components/schemas/Fixed",
+                "once": "#/components/schemas/Once"
+              }
+            }
+          },
+          "main_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main From"
+          },
+          "available_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Until"
+          },
+          "times_passed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Times Passed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id",
+          "quest_id",
+          "name",
+          "side",
+          "size",
+          "recurrence",
+          "main_from",
+          "available_until",
+          "times_passed"
+        ],
+        "title": "BoardEntry"
+      },
+      "BoardResponse": {
+        "properties": {
+          "fixed": {
+            "items": {
+              "$ref": "#/components/schemas/BoardEntry"
+            },
+            "type": "array",
+            "title": "Fixed"
+          },
+          "pool": {
+            "items": {
+              "$ref": "#/components/schemas/BoardEntry"
+            },
+            "type": "array",
+            "title": "Pool"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fixed",
+          "pool"
+        ],
+        "title": "BoardResponse"
       },
       "Cooldown": {
         "properties": {

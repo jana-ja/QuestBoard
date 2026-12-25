@@ -20,7 +20,7 @@ from quest_board.domain.editing import (
     new_end,
 )
 from quest_board.domain.instances import OPEN, Origin, Status
-from quest_board.domain.quests import QuestChanges
+from quest_board.domain.quests import Fixed, QuestChanges, QuestDetails
 from quest_board.services.quests import (
     QuestState,
     accept,
@@ -73,8 +73,10 @@ async def update_quest(
     done_at = await last_completion(session, quest_id)
     last_done = calendar.day_of(done_at) if done_at else None
     instance = await open_instance(session, quest_id)
-    if instance and is_postponed(old, new, today):
-        # Deleted, not returned or expired: postponing is not skipping.
+    if instance and (
+        is_postponed(old, new, today) or _is_outdated_offer(instance, new)
+    ):
+        # Deleted, not returned or expired: this counts neither as skipped nor offered.
         await session.delete(instance)
         await session.flush()
         instance = None
@@ -93,6 +95,16 @@ async def update_quest(
     state = QuestState(read_quest(row), can_accept(new, open_status, last_done, today))
     await session.commit()
     return state
+
+
+def _is_outdated_offer(instance: QuestInstanceRow, quest: QuestDetails) -> bool:
+    """Offered from the pool, but now the quest has a fixed schedule: its place is on
+    the other side of the board."""
+    return (
+        instance.status is Status.OFFERED
+        and instance.expires_at is None
+        and isinstance(quest.recurrence, Fixed)
+    )
 
 
 async def delete_quest(session: AsyncSession, user: UserRow, quest_id: UUID) -> None:

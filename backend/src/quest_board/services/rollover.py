@@ -1,31 +1,48 @@
 """The change of day (concept, section 8): old instances expire, new ones appear.
 
-It runs with the first request of a day and catches up on missed days one by one. Two
-steps of the concept need no code here: completed quests become final because reopening
-checks the day, and drawing from the pool comes on top.
+It runs with the first request of a day and catches up on missed days one by one. The
+pool is drawn at the end, only for today. That completed quests become final needs no
+code here, reopening checks the day.
 """
 
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
+from random import Random
 from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from quest_board.config import PoolSettings
 from quest_board.db.mapping import read_quest
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
 from quest_board.domain.appearance import appearance, is_main
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.instances import OPEN, Origin, Status
+from quest_board.services.pool import (
+    Candidate,
+    draw,
+    fun_done_lately,
+    times_offered,
+)
 from quest_board.services.quests import (
     accept,
     build_instance,
+    build_offer,
     calendar_of,
+    is_in_pool,
     last_completions,
+    open_statuses,
 )
 
 
-async def ensure_rollover(session: AsyncSession, user: UserRow, now: datetime) -> None:
+async def ensure_rollover(
+    session: AsyncSession,
+    user: UserRow,
+    now: datetime,
+    settings: PoolSettings,
+    random: Random,
+) -> None:
     """Check, lock, check again: cheap for most requests, and only one does the work."""
     today = calendar_of(user).day_of(now)
     if user.last_rollover_day and user.last_rollover_day >= today:
@@ -40,6 +57,7 @@ async def ensure_rollover(session: AsyncSession, user: UserRow, now: datetime) -
         first = last_day + timedelta(days=1) if last_day else today
         days = [first + timedelta(days=n) for n in range((today - first).days + 1)]
         await _rollover(session, user, days)
+        await _draw_pool(session, user, today, settings, random)
         await session.execute(
             update(UserRow).where(UserRow.id == user.id).values(last_rollover_day=today)
         )
@@ -102,6 +120,13 @@ def _catch_up(
         if instance and instance.expires_at and instance.expires_at <= start:
             instance.status = Status.EXPIRED
             instance = None
+        elif instance and instance.status is Status.OFFERED:
+            if is_main(quest, day):
+                accept(instance, start, Origin.AUTO_LOGBOOK)
+            elif instance.expires_at is None and instance.logical_day < day:
+                # Drawn from the pool, but nobody wanted it.
+                instance.status = Status.RETURNED
+                instance = None
 
         if instance is None:
             appears = appearance(
@@ -112,9 +137,41 @@ def _catch_up(
                 new.append(instance)
                 if appears.expires_at:
                     last_shown = appears.logical_day
-        elif instance.status is Status.OFFERED and is_main(quest, day):
-            accept(instance, start, Origin.AUTO_LOGBOOK)
     return new
+
+
+async def _draw_pool(
+    session: AsyncSession,
+    user: UserRow,
+    today: date,
+    settings: PoolSettings,
+    random: Random,
+) -> None:
+    calendar = calendar_of(user)
+    start = calendar.start_of(today)
+    rows = await session.scalars(
+        select(QuestRow)
+        .where(QuestRow.user_id == user.id, QuestRow.is_active)
+        .order_by(QuestRow.id)
+    )
+    is_open = await open_statuses(session, user)
+    last_done = await last_completions(session, user)
+    offered = await times_offered(session, user)
+
+    by_id: dict[UUID, QuestRow] = {}
+    candidates: list[Candidate] = []
+    for row in rows:
+        quest = read_quest(row)
+        done_at = last_done.get(row.id)
+        done_day = calendar.day_of(done_at) if done_at else None
+        if row.id not in is_open and is_in_pool(quest, done_day, today):
+            by_id[row.id] = row
+            candidates.append(Candidate(quest, offered.get(row.id, 0)))
+
+    fun_done = await fun_done_lately(session, user, start, settings)
+    for quest in draw(candidates, fun_done, today, settings, random):
+        session.add(build_offer(by_id[quest.id], start, calendar))
+    await session.flush()
 
 
 async def _last_occurrences(session: AsyncSession, user: UserRow) -> dict[UUID, date]:

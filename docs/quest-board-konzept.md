@@ -220,7 +220,7 @@ is_main          = is_binding_at(quest, heute)
 can_return       = not is_binding_at(quest, heute)
 is_fixed_on_board = isinstance(quest.recurrence, Fixed)
 times_skipped    = Anzahl EXPIRED-Instanzen seit der letzten DONE-Instanz
-times_offered    = Anzahl angebotener Instanzen seit der letzten Annahme
+times_offered    = Anzahl nicht angenommener Angebote seit der letzten Annahme (ohne das heutige)
 ```
 
 ### Validierungsregeln
@@ -315,7 +315,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
 | Erscheint ab | Liegt der neue Tag in der Zukunft, verschwindet die offene Instanz (auch aus dem Logbuch) und die Quest kommt an diesem Tag wieder. Das zählt nicht als übersprungen. |
 | Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
-| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. |
+| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme: Ein noch nicht angenommenes Pool-Angebot weicht sofort, wenn die Quest einen festen Turnus bekommt. |
 
 **Randfälle:**
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
@@ -346,17 +346,19 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - Die Aufteilung auf Work und Fun richtet sich nach der Balance der letzten Tage und berücksichtigt, was auf der festen Seite schon an Work liegt.
 - Mindestens 2 Slots pro Seite sind garantiert; die übrigen werden nach Balance verteilt (z. B. bei 7 Slots: ausgeglichen 3 Work / 4 Fun, Work-lastig 2 / 5, Fun-lastig 4 / 3).
 - Innerhalb einer Seite wird gewichtet zufällig aus allen passenden Quests gezogen; Once und Cooldown landen im selben Topf.
-- Ist eine Seite leer, wird mit der anderen aufgefüllt.
+- Hat eine Seite zu wenige Quests, wird mit der anderen aufgefüllt.
 - Angenommene Slots werden nicht neu gefüllt.
+- Neu angelegte Quests füllen sofort freie Slots, solange für den Tag noch nicht alle vergeben sind. So ist das Board auch am ersten Tag nicht leer. Hier zählt die Reihenfolge des Anlegens, nicht die Aufteilung auf Work und Fun.
 - Nicht angenommene Angebote gehen am Tagesende still zurück in den Pool.
 
 **Gewichtung Work:**
 - Alter bzw. `times_offered` erhöht das Gewicht.
-- Eskalierende Quests werden umso häufiger gezogen, je näher das Datum rückt, und in den letzten Tagen davor garantiert angezeigt.
+- Eskalierende Quests werden umso häufiger gezogen, je näher das Datum rückt, und in den letzten 3 Tagen davor garantiert angezeigt. Sind das mehr, als Work Slots hat, wächst das Board, statt Fun zu verdrängen.
+- Das Gewicht durch `times_offered` ist begrenzt (höchstens dreifach), damit eine lange ignorierte Quest nicht jeden Tag erscheint.
 
 **Gewichtung Fun:**
 - Die Fun-Arten werden gemischt (nach viel Rast eher Erkundung).
-- `times_offered` wird gezählt, aber nicht angezeigt. Ob es das Gewicht beeinflusst, ist offen.
+- `times_offered` wird gezählt, aber nicht angezeigt. In v1 beeinflusst es das Gewicht nicht: Fun soll nicht drängeln.
 
 ---
 

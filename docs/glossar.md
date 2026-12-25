@@ -239,6 +239,9 @@ Eine Funktion bekommt von außen, was sie braucht, statt es selbst zu beschaffen
 **Discriminated Union**
 Ein Typ, der genau eine von mehreren Varianten ist; ein Feld (hier `type`) sagt, welche. Jede Variante hat nur ihre eigenen Felder, darum lassen sich viele unsinnige Kombinationen gar nicht erst ausdrücken. Im Projekt: Seite, Wiederholung und Verbindlichkeit einer Quest in `backend/src/quest_board/domain/quests.py`.
 
+**Dependency Override**
+Im Test wird eine Dependency durch eine eigene ersetzt. Im Projekt: Zeit (`get_now`) und Zufall (`get_random`) kommen als Dependency herein, darum können Tests jeden Tag simulieren und dieselbe Ziehung wiederholen (**Seed**: gleicher Startwert, gleiche Zufallszahlen).
+
 **Double-Checked Locking (prüfen – sperren – erneut prüfen)**
 Erst ohne Sperre prüfen, ob etwas zu tun ist, dann sperren und noch einmal prüfen. Die erste Prüfung macht den Normalfall schnell, die zweite verhindert, dass zwei Anfragen dieselbe Arbeit tun. Im Projekt: `ensure_rollover` in `services/rollover.py`.
 
