@@ -36,6 +36,7 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              - 'backend/openapi.json' # the API types are generated from it
               - '.github/workflows/frontend.yml'
 
   check-frontend:
@@ -51,10 +52,20 @@ jobs:
         with:
           node-version-file: frontend/.nvmrc
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            frontend/tools/api-types/package-lock.json
       - name: Install dependencies
         run: npm ci # ci -> installs exactly from package-lock.json, fails if it does not match package.json
 
+      # The other half is in the backend workflow: is openapi.json itself up to date?
+      - name: Check that the API types are up to date
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/api/schema.d.ts || {
+            echo "::error file=frontend/src/api/schema.d.ts::The types do not match backend/openapi.json. Run 'cd frontend && npm run api:generate' and commit both generated files."
+            exit 1
+          }
       - name: Lint with oxlint
         run: npm run lint
       - name: Type check with TypeScript
