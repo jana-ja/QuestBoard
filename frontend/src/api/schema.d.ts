@@ -21,6 +21,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Board
+         * @description What can be accepted today: all side quests with a fixed schedule that are due,
+         *     and a selection from the pool, drawn once a day.
+         */
+        get: operations["get_board_api_board_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quests": {
         parameters: {
             query?: never;
@@ -209,6 +230,39 @@ export interface components {
              * @enum {string}
              */
             type: "always";
+        };
+        /** BoardEntry */
+        BoardEntry: {
+            /**
+             * Instance Id
+             * Format: uuid
+             */
+            instance_id: string;
+            /**
+             * Quest Id
+             * Format: uuid
+             */
+            quest_id: string;
+            /** Name */
+            name: string;
+            /** Side */
+            side: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            size: components["schemas"]["Size"];
+            /** Recurrence */
+            recurrence: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /** Main From */
+            main_from: string | null;
+            /** Available Until */
+            available_until: string | null;
+            /** Times Passed */
+            times_passed: number | null;
+        };
+        /** BoardResponse */
+        BoardResponse: {
+            /** Fixed */
+            fixed: components["schemas"]["BoardEntry"][];
+            /** Pool */
+            pool: components["schemas"]["BoardEntry"][];
         };
         /**
          * Cooldown
@@ -512,6 +566,35 @@ export interface operations {
                 };
             };
             /** @description `health.database_unavailable` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_board_api_board_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoardResponse"];
+                };
+            };
+            /** @description `user.not_set_up` */
             503: {
                 headers: {
                     [name: string]: unknown;

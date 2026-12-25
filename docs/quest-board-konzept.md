@@ -220,7 +220,7 @@ is_main          = is_binding_at(quest, heute)
 can_return       = not is_binding_at(quest, heute)
 is_fixed_on_board = isinstance(quest.recurrence, Fixed)
 times_skipped    = Anzahl EXPIRED-Instanzen seit der letzten DONE-Instanz
-times_offered    = Anzahl angebotener Instanzen seit der letzten Annahme
+times_offered    = Anzahl nicht angenommener Angebote seit der letzten Annahme (ohne das heutige)
 ```
 
 ### Validierungsregeln
@@ -346,17 +346,18 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - Die Aufteilung auf Work und Fun richtet sich nach der Balance der letzten Tage und berücksichtigt, was auf der festen Seite schon an Work liegt.
 - Mindestens 2 Slots pro Seite sind garantiert; die übrigen werden nach Balance verteilt (z. B. bei 7 Slots: ausgeglichen 3 Work / 4 Fun, Work-lastig 2 / 5, Fun-lastig 4 / 3).
 - Innerhalb einer Seite wird gewichtet zufällig aus allen passenden Quests gezogen; Once und Cooldown landen im selben Topf.
-- Ist eine Seite leer, wird mit der anderen aufgefüllt.
+- Hat eine Seite zu wenige Quests, wird mit der anderen aufgefüllt.
 - Angenommene Slots werden nicht neu gefüllt.
 - Nicht angenommene Angebote gehen am Tagesende still zurück in den Pool.
 
 **Gewichtung Work:**
 - Alter bzw. `times_offered` erhöht das Gewicht.
-- Eskalierende Quests werden umso häufiger gezogen, je näher das Datum rückt, und in den letzten Tagen davor garantiert angezeigt.
+- Eskalierende Quests werden umso häufiger gezogen, je näher das Datum rückt, und in den letzten 3 Tagen davor garantiert angezeigt. Sind das mehr, als Work Slots hat, wächst das Board, statt Fun zu verdrängen.
+- Das Gewicht durch `times_offered` ist begrenzt (höchstens dreifach), damit eine lange ignorierte Quest nicht jeden Tag erscheint.
 
 **Gewichtung Fun:**
 - Die Fun-Arten werden gemischt (nach viel Rast eher Erkundung).
-- `times_offered` wird gezählt, aber nicht angezeigt. Ob es das Gewicht beeinflusst, ist offen.
+- `times_offered` wird gezählt, aber nicht angezeigt. In v1 beeinflusst es das Gewicht nicht: Fun soll nicht drängeln.
 
 ---
 

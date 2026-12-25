@@ -268,11 +268,11 @@ def test_catching_up_is_the_same_as_looking_every_day(
         user = new_user()
         app.dependency_overrides[get_current_user] = lambda: user
         travel(NOW)
+        # Without quests from the pool: that is only drawn on days with a visit.
         quests = [
             create(api, recurrence=DAILY),
             create(api, recurrence=WEEKLY | {"lifespan": days(2)}, binding=MAIN),
             create(api, recurrence=THREE_DAYS, binding=MAIN),
-            create(api, binding={"type": "from", "date": "2027-01-13"}),
             create(api, recurrence=DAILY, visible_from="2027-01-16"),
         ]
         cooldown = all_of(session, quests[2])[0]

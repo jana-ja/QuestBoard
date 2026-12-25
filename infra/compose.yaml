@@ -29,6 +29,20 @@ services:
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-quest_board}
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
+      # Numbers to adjust while testing. Without a value here: taken from infra/.env if
+      # they are there, otherwise the default in backend/src/quest_board/config.py.
+      BALANCE_POINTS_S:
+      BALANCE_POINTS_M:
+      BALANCE_POINTS_L:
+      BALANCE_HALF_LIFE_DAYS:
+      BALANCE_PRIOR:
+      POOL_SLOTS:
+      POOL_WEIGHT_PER_OFFER:
+      POOL_MAX_WEIGHT:
+      POOL_ESCALATION_DAYS:
+      POOL_ESCALATION_WEIGHT:
+      POOL_GUARANTEED_DAYS:
+      POOL_VARIETY_DAYS:
     depends_on:
       db-roles:
         condition: service_completed_successfully

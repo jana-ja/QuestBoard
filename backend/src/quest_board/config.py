@@ -1,7 +1,14 @@
 from abc import abstractmethod
 from typing import ClassVar
 
-from pydantic import PositiveFloat, PositiveInt, SecretStr
+from pydantic import (
+    Field,
+    NonNegativeFloat,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
+    SecretStr,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -74,7 +81,7 @@ class BalanceSettings(BaseSettings):
     """Numbers to adjust while testing, see section 9 of the concept. Each can be
     overridden, for example with BALANCE_HALF_LIFE_DAYS."""
 
-    model_config = SettingsConfigDict(env_prefix="BALANCE_")
+    model_config = SettingsConfigDict(env_prefix="BALANCE_", env_ignore_empty=True)
 
     points_s: PositiveInt = 1
     points_m: PositiveInt = 2
@@ -82,3 +89,24 @@ class BalanceSettings(BaseSettings):
     half_life_days: PositiveFloat = 3
     # Neutral points on both sides, so a single quest does not tip the scale.
     prior: PositiveFloat = 2
+
+
+class PoolSettings(BaseSettings):
+    """How quests are drawn from the pool, see section 7 of the concept. Each can be
+    overridden, for example with POOL_SLOTS. New ones also belong in
+    infra/compose.yaml."""
+
+    model_config = SettingsConfigDict(env_prefix="POOL_", env_ignore_empty=True)
+
+    # Half of it for each side, so with 4 both have at least 2.
+    slots: int = Field(default=7, ge=4)
+    # Each time a work quest was passed over adds this to its weight of 1.
+    weight_per_offer: NonNegativeFloat = 0.25
+    max_weight: float = Field(default=3, ge=1)
+    # A quest that turns into a main quest gets more weight during these days before,
+    # up to this much, and is certain to appear in the last ones.
+    escalation_days: PositiveInt = 30
+    escalation_weight: NonNegativeFloat = 5
+    guaranteed_days: NonNegativeInt = 3
+    # Rest and exploration take turns, looking back this far.
+    variety_days: PositiveInt = 14
