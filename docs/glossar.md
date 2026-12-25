@@ -308,7 +308,7 @@ Beim Build folgt Vite allen Imports ab `main.tsx` und packt den Code samt Biblio
 Der Dateiname enthält einen Hash des Inhalts (`index-DTTsnj6E.js`); ändert sich der Code, ändert sich der Name. So darf der Browser die Datei lange cachen und bekommt nach einem Deployment trotzdem sofort die neue Version.
 
 **Codegenerierung (API-Typen)**
-Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle.
+Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle. Die CI erzeugt beide Dateien neu und schlägt fehl, wenn das Ergebnis von den eingecheckten abweicht (**Drift**).
 
 **Dev-Server mit HMR**
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).

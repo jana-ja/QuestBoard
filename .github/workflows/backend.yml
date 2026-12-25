@@ -62,5 +62,14 @@ jobs:
         run: uv run ruff format --check
       - name: Type check code with Pyright
         run: uv run pyright
+      # Two halves: this job checks code -> openapi.json, the frontend workflow checks
+      # openapi.json -> schema.d.ts. So each job needs only its own tools.
+      - name: Check that openapi.json is up to date
+        run: |
+          uv run python -m quest_board.export_openapi openapi.json
+          git diff --exit-code -- openapi.json || {
+            echo "::error file=backend/openapi.json::The API has changed. Run 'cd frontend && npm run api:generate' and commit both generated files."
+            exit 1
+          }
       - name: Run tests
         run: uv run pytest
