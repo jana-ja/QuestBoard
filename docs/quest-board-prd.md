@@ -209,6 +209,7 @@ Frontend und API laufen unter **derselben Domain** (Frontend unter `/`, API unte
 
 ### 8.3 API-Design
 
+- Keine Version in der Adresse, Begründung in ADR-0002.
 - **Anzeigefertige Lese-Endpunkte**, z. B.:
   - `GET /api/board` – feste Seite, Pool-Seite, Balance-Zone
   - `GET /api/logbook` – offene und heute erledigte Quests
