@@ -1,0 +1,20 @@
+/* Sticky instead of fixed: at the end of the page it takes its own space and never
+   covers the last buttons. */
+.place {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 1;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.9rem;
+  color: var(--notice-text);
+  overflow-wrap: anywhere;
+  background: var(--notice-color) var(--notice-image) center / 100% 100% no-repeat;
+  box-shadow: var(--notice-shadow);
+}

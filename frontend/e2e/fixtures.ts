@@ -5,6 +5,9 @@ import type { ErrorCode, Schemas } from '../src/api/client'
 type BoardEntry = Schemas['BoardEntry']
 type LogbookEntry = Schemas['LogbookEntry']
 
+// A Sunday. The view must take it from the API, not from the clock of the device.
+export const TODAY = '2026-12-27'
+
 /** Answers in place of the API. The types make sure that it answers like the real one. */
 export class FakeApi {
   private readonly page: Page
@@ -18,7 +21,21 @@ export class FakeApi {
   }
 
   async logbook(logbook: Partial<Schemas['LogbookResponse']>) {
-    await this.answer('logbook', 200, { open: [], done_today: [], ...logbook })
+    await this.answer('logbook', 200, { today: TODAY, open: [], done_today: [], ...logbook })
+  }
+
+  /** Accepts an action on a quest in the logbook. Returns how often it was called. */
+  async action(instanceId: string, action: 'complete' | 'return' | 'reopen') {
+    let calls = 0
+    await this.page.route(`**/api/instances/${instanceId}/${action}`, async (route) => {
+      expect(route.request().method()).toBe('POST')
+      calls += 1
+      // The answer itself is not used, the view reads the logbook again.
+      await (action === 'return'
+        ? route.fulfill({ status: 204 })
+        : route.fulfill({ json: logbookEntry({ instance_id: instanceId }) }))
+    })
+    return () => calls
   }
 
   async error(path: string, status: number, detail: ErrorCode) {
@@ -71,6 +88,7 @@ export function logbookEntry(changes: Partial<LogbookEntry> = {}): LogbookEntry 
     size: 'm',
     is_main: false,
     can_return: true,
+    accepted_on: TODAY,
     due_date: null,
     is_overdue: false,
     available_until: null,

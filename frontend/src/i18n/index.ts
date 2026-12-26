@@ -26,3 +26,8 @@ const day = new Intl.DateTimeFormat(LANGUAGE, {
 export function formatDay(isoDay: string): string {
   return day.format(new Date(isoDay))
 }
+
+/** Whole days from one day of the API to another, negative if the second is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000
+}
