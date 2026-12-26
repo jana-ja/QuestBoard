@@ -10,6 +10,22 @@
   min-width: 0;
 }
 
+.name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.name h3 {
+  min-width: 0;
+}
+
+/* At the bottom, also if the note next to it is longer */
+.action {
+  margin-top: auto;
+}
+
 @media (min-width: 48rem) {
   .sides {
     grid-template-columns: 1fr 1fr;

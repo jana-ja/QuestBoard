@@ -23,8 +23,21 @@ const day = new Intl.DateTimeFormat(LANGUAGE, {
   timeZone: 'UTC',
 })
 
+const date = new Intl.DateTimeFormat(LANGUAGE, { day: 'numeric', month: 'long', timeZone: 'UTC' })
+
+// No line break between "30." and "Dezember".
+function keepTogether(text: string): string {
+  return text.replace('. ', '.\u00a0')
+}
+
+/** With the day of the week: "Mittwoch, 30. Dezember". */
 export function formatDay(isoDay: string): string {
-  return day.format(new Date(isoDay))
+  return keepTogether(day.format(new Date(isoDay)))
+}
+
+/** Shorter: "30. Dezember". */
+export function formatDate(isoDay: string): string {
+  return keepTogether(date.format(new Date(isoDay)))
 }
 
 /** Whole days from one day of the API to another, negative if the second is earlier. */

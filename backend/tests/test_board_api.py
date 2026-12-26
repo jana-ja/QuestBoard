@@ -3,7 +3,7 @@
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from random import Random
 from typing import Any
 
@@ -37,7 +37,8 @@ def _chance(app: FastAPI) -> None:  # pyright: ignore[reportUnusedFunction]
 def board(api: TestClient) -> dict[str, list[dict[str, Any]]]:
     response = api.get("/api/board")
     assert response.status_code == 200, response.text
-    return response.json()
+    content = response.json()
+    return {part: content[part] for part in ("fixed", "pool")}
 
 
 def create_for_tomorrow(api: TestClient, **details: Any) -> dict[str, Any]:
@@ -90,6 +91,12 @@ def test_fixed_quests_are_on_one_side_and_the_pool_on_the_other(
         "available_until": None,
         "times_passed": None,
     }
+
+
+def test_the_board_knows_the_logical_day(api: TestClient, travel: Travel) -> None:
+    # 3:30 in Berlin, the day starts at 4:00.
+    travel(datetime(2027, 1, 6, 2, 30, tzinfo=UTC))
+    assert api.get("/api/board").json()["today"] == "2027-01-05"
 
 
 def test_all_fixed_quests_are_shown(api: TestClient) -> None:

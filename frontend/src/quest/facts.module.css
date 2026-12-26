@@ -32,6 +32,15 @@
   color: var(--seal-text);
 }
 
+.badge {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 0 0.45rem;
+  font-size: 0.95rem;
+  color: var(--paper-text);
+  border: 1px dashed currentColor;
+}
+
 .size {
   flex: none;
   display: inline-grid;

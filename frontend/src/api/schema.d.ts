@@ -259,6 +259,11 @@ export interface components {
         };
         /** BoardResponse */
         BoardResponse: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
             /** Fixed */
             fixed: components["schemas"]["BoardEntry"][];
             /** Pool */

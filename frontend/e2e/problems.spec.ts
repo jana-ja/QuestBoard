@@ -5,7 +5,9 @@ const NO_CONNECTION = 'Der Server ist nicht erreichbar.'
 test('says that it is loading', async ({ page }) => {
   await page.route('**/api/board', () => {}) // never answers
   await page.goto('/board')
-  await expect(page.getByRole('status')).toHaveText('Neue Quests werden ans Brett gehängt …')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Neue Quests werden ans Brett gehängt …' }),
+  ).toBeVisible()
 })
 
 test('explains that no user is set up', async ({ page, api }) => {
@@ -26,10 +28,10 @@ test('without a connection it can be tried again', async ({ page, api }) => {
 test('a device that is offline is not left waiting', async ({ page, api, context }) => {
   await api.board({})
   await page.goto('/board')
-  await expect(page.getByRole('heading', { name: 'Heute im Angebot' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Das Brett ist leer.' })).toBeVisible()
 
   await context.setOffline(true)
-  await page.getByRole('link', { name: 'Logbuch' }).click()
+  await page.getByRole('link', { name: 'Logbuch', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText(NO_CONNECTION)
 })
 

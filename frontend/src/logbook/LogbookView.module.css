@@ -66,10 +66,6 @@
   padding: 0.9rem 0;
 }
 
-.nothing a {
-  color: inherit;
-}
-
 .soft {
   color: var(--paper-text-soft);
 }

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from quest_board.api.dependencies import CurrentUserDep
+from quest_board.api.dependencies import CurrentUserDep, NowDep
 from quest_board.api.errors import NOT_SET_UP
 from quest_board.db.session import SessionDep
 from quest_board.schemas.board import BoardResponse
@@ -15,7 +15,9 @@ router = APIRouter(
 
 
 @router.get("")
-async def get_board(session: SessionDep, user: CurrentUserDep) -> BoardResponse:
+async def get_board(
+    session: SessionDep, user: CurrentUserDep, now: NowDep
+) -> BoardResponse:
     """What can be accepted today: all side quests with a fixed schedule that are due,
     and a selection from the pool, drawn once a day."""
-    return BoardResponse.of(await read_board(session, user), calendar_of(user))
+    return BoardResponse.of(await read_board(session, user), now, calendar_of(user))

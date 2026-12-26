@@ -887,6 +887,11 @@
       },
       "BoardResponse": {
         "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
           "fixed": {
             "items": {
               "$ref": "#/components/schemas/BoardEntry"
@@ -904,6 +909,7 @@
         },
         "type": "object",
         "required": [
+          "today",
           "fixed",
           "pool"
         ],
