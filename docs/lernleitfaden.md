@@ -59,7 +59,7 @@ Was wurde verworfen und warum?
 Was wird dadurch einfacher, was schwieriger?
 ```
 
-Kandidaten: API-Versionierung, Sitzungen statt JWT, Tageswechsel "faul" statt als Job, VPS vor Cloud, Caddy als Reverse Proxy.
+Kandidaten: Sitzungen statt JWT, Tageswechsel "faul" statt als Job, VPS vor Cloud, Caddy als Reverse Proxy.
 
 ### Eigene Notizen zu Stolpersteinen
 Wenn etwas mehr als eine halbe Stunde gekostet hat: Ursache und Lösung in zwei, drei Sätzen in `docs/lessons-learned.md`. Das ist später Gold wert.
@@ -128,7 +128,7 @@ Reihenfolge:
 - Ein Secret absichtlich falsch setzen und die Fehlermeldung finden.
 **Steuern:** Beobachten, wie CI und Pflicht-Checks die PRs eines Agenten absichern – und wo noch eine Prüfung fehlt.
 
-### M1 – Kern-Backend
+### M1 – Kern-Backend (erledigt)
 **Verstehen:** Schichten (Router → Service → Datenzugriff), ORM, Migrationen, Transaktionen und Sperren (Abschnitt 5.2), Discriminated Unions, warum Fachlogik "jetzt" als Parameter bekommt, Testarten und Testcontainers.
 **Selbst machen:** Tests lokal laufen lassen und lesen; im Review prüfen, ob jede Regel aus dem Konzept einen Test hat.
 **Kaputt machen:**

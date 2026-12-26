@@ -86,7 +86,7 @@ Für Arbeit an echten Systemen schreibt der Senior eine Schritt-für-Schritt-Anl
 
 Ein Ticket ist fertig, wenn:
 
-- [ ] alle Akzeptanzkriterien erfüllt sind,
+- [ ] alle Akzeptanzkriterien erfüllt und im Ticket abgehakt sind (bei `senior`-Tickets vor dem Öffnen des PRs),
 - [ ] neue oder geänderte Fachlogik durch Tests abgedeckt ist,
 - [ ] die CI grün ist (Linting, strikte Typprüfung, Tests),
 - [ ] der PR reviewt und gemergt ist,
