@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -8,6 +7,7 @@ import { Button } from '../design/Button'
 import { TextField } from '../design/TextField'
 import { Facts, FunKindFact, SideFact } from '../quest/facts'
 import { NAME_LENGTH } from '../quest/nameLength'
+import { useQuests, type Quest } from '../quest/useQuests'
 import { Loaded } from '../state/Loaded'
 import { useShowNews } from '../state/newsContext'
 import { ProblemText } from '../state/ProblemText'
@@ -16,7 +16,6 @@ import { useSingleMutation } from '../state/useSingleMutation'
 import styles from './create.module.css'
 import { Logged } from './Logged'
 
-type Quest = Schemas['QuestResponse']
 type LogRequest = Schemas['LogExistingQuest'] | Schemas['LogNewQuest']
 
 /** Something is already done: pick one of the quests or enter something new. */
@@ -26,10 +25,7 @@ export function LogForm({ onClose }: { onClose: () => void }) {
   const showNews = useShowNews()
   const [text, setText] = useState('')
   const name = text.trim()
-  const quests = useQuery({
-    queryKey: ['quests'],
-    queryFn: () => request(api.GET('/api/quests')),
-  })
+  const quests = useQuests()
 
   const log = useSingleMutation({
     mutationKey: ['log'],

@@ -24,6 +24,8 @@ interface QuestFormProps {
   submitLabel: string
   busy: boolean
   error: Error | null
+  /** Fields for the answers, if they were not asked before. */
+  answers?: ReactNode
   /** More buttons next to the one that saves. */
   children?: ReactNode
 }
@@ -36,6 +38,7 @@ export function QuestForm({
   submitLabel,
   busy,
   error,
+  answers,
   children,
 }: QuestFormProps) {
   const { t } = useTranslation(['texts', 'errors'])
@@ -119,6 +122,7 @@ export function QuestForm({
           onChange={(fun_kind) => onChange({ fun_kind })}
         />
       )}
+      {answers}
       {timespan('every')}
       {date('anchor', t('form.anchor_hint'))}
       {timespan('lifespan', t('form.lifespan_hint'))}

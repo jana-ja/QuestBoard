@@ -63,6 +63,44 @@ export class FakeApi {
     return created
   }
 
+  /** Accepts a quest from the overview. Returns how often it was called. */
+  async acceptQuest(questId: string) {
+    let calls = 0
+    await this.page.route(`**/api/quests/${questId}/accept`, async (route) => {
+      expect(route.request().method()).toBe('POST')
+      calls += 1
+      await route.fulfill({ json: logbookEntry({ quest_id: questId }) })
+    })
+    return () => calls
+  }
+
+  /** Accepts changes to a quest and returns what was sent. */
+  async editQuest(before: Quest) {
+    const sent: unknown[] = []
+    await this.page.route(`**/api/quests/${before.id}`, async (route) => {
+      if (route.request().method() !== 'PATCH') {
+        return route.fallback()
+      }
+      const changes = route.request().postDataJSON() as Partial<Quest>
+      sent.push(changes)
+      await route.fulfill({ json: { ...before, ...changes } })
+    })
+    return sent
+  }
+
+  /** Accepts deleting a quest. Returns how often it was called. */
+  async deleteQuest(questId: string) {
+    let calls = 0
+    await this.page.route(`**/api/quests/${questId}`, async (route) => {
+      if (route.request().method() !== 'DELETE') {
+        return route.fallback()
+      }
+      calls += 1
+      await route.fulfill({ status: 204 })
+    })
+    return () => calls
+  }
+
   /** Accepts logging, answers with this entry and returns what was sent. */
   async logAfterwards(entry: LogbookEntry) {
     const logged: unknown[] = []

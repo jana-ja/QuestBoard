@@ -6,14 +6,15 @@ import { request } from '../api/request'
 import { Button } from '../design/Button'
 import { Note, NoteGrid } from '../design/Note'
 import { Sheet } from '../design/Sheet'
-import { formatDate, formatDay } from '../i18n'
+import { formatDay } from '../i18n'
 import { View } from '../layout/View'
+import { Accepted } from '../quest/Accepted'
 import {
   AvailableFact,
   Badge,
-  Fact,
   Facts,
   FunKindFact,
+  MainFromFact,
   RecurrenceFact,
   SideFact,
   SizeBadge,
@@ -116,9 +117,7 @@ function Offer({ entry, today, actions, children }: OfferProps) {
         <SideFact side={entry.side} />
         <FunKindFact side={entry.side} />
         <RecurrenceFact recurrence={entry.recurrence} />
-        {entry.main_from !== null && (
-          <Fact icon="crown">{t('quest.main_from', { day: formatDate(entry.main_from) })}</Fact>
-        )}
+        {entry.main_from !== null && <MainFromFact day={entry.main_from} />}
         <AvailableFact until={entry.available_until} today={today} />
       </Facts>
       {children && <Badge>{children}</Badge>}
@@ -128,15 +127,5 @@ function Offer({ entry, today, actions, children }: OfferProps) {
         </Button>
       </div>
     </Note>
-  )
-}
-
-function Accepted({ entry }: { entry: BoardEntry }) {
-  const { t } = useTranslation()
-  return (
-    <>
-      {t('board.accepted', { name: entry.name })}
-      <Link to="/logbook">{t('board.to_logbook')}</Link>
-    </>
   )
 }
