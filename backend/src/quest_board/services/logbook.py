@@ -132,9 +132,7 @@ async def return_instance(
 
     if instance.expires_at:
         # Fixed schedule: back on the board until this occurrence is over.
-        instance.status = Status.OFFERED
-        instance.accepted_at = None
-        instance.origin = None
+        _put_back_on_board(instance)
     else:
         # Back in the pool, the next draw or acceptance creates a new instance.
         instance.status = Status.RETURNED
@@ -146,29 +144,43 @@ async def reopen_instance(
 ) -> Entry:
     """Undo. Points, balance and cooldown follow, as they are derived from instances."""
     entry = await _lock_entry(session, user, instance_id)
-    instance = entry.instance
-    if instance.status is not Status.DONE or instance.completed_at is None:
-        raise RuleError("instance.not_done")
-    calendar = calendar_of(user)
-    if calendar.day_of(instance.completed_at) != calendar.day_of(now):
-        raise RuleError("instance.done_on_another_day")
-    if not entry.quest.is_active:
-        raise RuleError("quest.deleted")
-    if await open_instance(session, instance.quest_id):
-        raise RuleError("quest.already_open")
-
-    instance.status = Status.ACCEPTED
-    instance.completed_at = None
-    instance.snapshot_name = None
-    instance.snapshot_side = None
-    instance.snapshot_fun_kind = None
-    instance.snapshot_size = None
-    instance.snapshot_points = None
-    instance.snapshot_was_main = None
-    instance.snapshot_was_escalated = None
-    instance.snapshot_balance = None
+    _check_done_today(entry, user, now)
+    await _reopen(session, entry.instance)
     await session.commit()
     return entry
+
+
+async def undo_logging(
+    session: AsyncSession, user: UserRow, instance_id: UUID, now: datetime
+) -> None:
+    """As if it had never been logged: a new quest is gone, an existing one is back
+    where it was.
+
+    Nothing extra is stored for this. Logging does everything at one moment, so equal
+    timestamps tell what it has created or changed.
+    """
+    entry = await _lock_entry(session, user, instance_id)
+    _check_done_today(entry, user, now)
+    instance, row = entry
+    logged_at = instance.completed_at
+
+    if row.created_at == logged_at or (
+        instance.origin is Origin.LOGGED_AFTERWARDS and instance.shown_from == logged_at
+    ):
+        # Logging has created the instance, maybe even the quest.
+        await session.delete(instance)
+        await session.flush()
+        if row.created_at == logged_at and not await _has_instances(session, row.id):
+            await session.delete(row)
+    else:
+        was_offered = (
+            instance.origin is Origin.LOGGED_AFTERWARDS
+            and instance.accepted_at == logged_at
+        )
+        await _reopen(session, instance)
+        if was_offered:
+            _put_back_on_board(instance)
+    await session.commit()
 
 
 async def log_quest_afterwards(
@@ -201,6 +213,7 @@ async def log_new_quest_afterwards(
     settings: BalanceSettings,
 ) -> Entry:
     row, instance = await add_quest(session, user, details, now)
+    row.created_at = now  # the same moment as its completion, see undo_logging
     return await _log(session, user, row, instance, now, settings)
 
 
@@ -253,6 +266,48 @@ def _new_instance(user: UserRow, row: QuestRow, now: datetime) -> QuestInstanceR
         shown_from=now,
         due_at=due_at(read_quest(row), today, calendar),
     )
+
+
+def _put_back_on_board(instance: QuestInstanceRow) -> None:
+    instance.status = Status.OFFERED
+    instance.accepted_at = None
+    instance.origin = None
+
+
+def _check_done_today(entry: Entry, user: UserRow, now: datetime) -> None:
+    """After the logical day, what was completed is final."""
+    instance, row = entry
+    if instance.status is not Status.DONE or instance.completed_at is None:
+        raise RuleError("instance.not_done")
+    calendar = calendar_of(user)
+    if calendar.day_of(instance.completed_at) != calendar.day_of(now):
+        raise RuleError("instance.done_on_another_day")
+    if not row.is_active:
+        raise RuleError("quest.deleted")
+
+
+async def _has_instances(session: AsyncSession, quest_id: UUID) -> bool:
+    instance_id = await session.scalar(
+        select(QuestInstanceRow.id)
+        .where(QuestInstanceRow.quest_id == quest_id)
+        .limit(1)
+    )
+    return instance_id is not None
+
+
+async def _reopen(session: AsyncSession, instance: QuestInstanceRow) -> None:
+    if await open_instance(session, instance.quest_id):
+        raise RuleError("quest.already_open")
+    instance.status = Status.ACCEPTED
+    instance.completed_at = None
+    instance.snapshot_name = None
+    instance.snapshot_side = None
+    instance.snapshot_fun_kind = None
+    instance.snapshot_size = None
+    instance.snapshot_points = None
+    instance.snapshot_was_main = None
+    instance.snapshot_was_escalated = None
+    instance.snapshot_balance = None
 
 
 async def _complete(

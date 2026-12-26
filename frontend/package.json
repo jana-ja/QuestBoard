@@ -12,7 +12,7 @@
     "test": "npm run build && playwright test",
     "api:generate": "npm run api:export && npm run api:types",
     "api:export": "uv --directory ../backend run python -m quest_board.export_openapi openapi.json",
-    "api:types": "npm ci --prefix tools/api-types --silent && tools/api-types/node_modules/.bin/openapi-typescript ../backend/openapi.json --output src/api/schema.d.ts"
+    "api:types": "npm ci --prefix tools/api-types --silent && tools/api-types/node_modules/.bin/openapi-typescript ../backend/openapi.json --default-non-nullable=false --output src/api/schema.d.ts"
   },
   "dependencies": {
     "@fontsource/grenze": "^6.0.0",

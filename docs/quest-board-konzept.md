@@ -274,6 +274,7 @@ Beim Zurücklegen einer Turnus-Quest geht dieselbe Instanz zurück aufs Board, s
 ### Rückgängig machen
 
 - Direkt nach dem Abhaken erscheint kurz ein Hinweis mit **"Rückgängig"**.
+- Direkt nach dem **Nachtragen** macht "Rückgängig" alles ungeschehen: Eine dabei neu angelegte Quest ist wieder weg, eine vorhandene ist wieder dort, wo sie vorher war (Board, Pool, Pause oder offen im Logbuch).
 - Zusätzlich kann eine erledigte Quest **bis zum Tageswechsel** im Bereich "Heute erledigt" des Logbuchs wieder geöffnet werden. Danach ist sie festgeschrieben.
 - Da Punkte, Balance, Level und Erfolge aus den Instanzen abgeleitet werden, korrigiert sich beim Rückgängigmachen alles automatisch. Eine einmalige Quest, die verschwunden war, ist wieder da; ein begonnener Cooldown wird aufgehoben.
 - Kein Sicherheitsdialog beim Abhaken: Er würde den Abhak-Moment stören und wird erfahrungsgemäß reflexartig weggeklickt.

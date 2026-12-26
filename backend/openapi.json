@@ -673,6 +673,73 @@
         }
       }
     },
+    "/api/instances/{instance_id}/undo-logging": {
+      "post": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Undo Logging",
+        "description": "As if it had never been logged. Reopening instead leaves the quest in the\nlogbook.",
+        "operationId": "undo_logging_api_instances__instance_id__undo_logging_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`instance.not_found`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`instance.not_done`, `instance.done_on_another_day`, `quest.already_open`, `quest.deleted`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/log-afterwards": {
       "post": {
         "tags": [
