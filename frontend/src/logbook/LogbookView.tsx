@@ -118,11 +118,11 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
       </div>
       <div className={styles.actions}>
         {entry.can_return && (
-          <Button quiet icon="back" disabled={busy} onClick={() => actions.act('return', entry)}>
+          <Button quiet icon="back" disabled={busy} onClick={() => actions.act({ type: 'return', entry })}>
             {t('logbook.return')}
           </Button>
         )}
-        <Button icon="check" disabled={busy} onClick={() => actions.act('complete', entry)}>
+        <Button icon="check" disabled={busy} onClick={() => actions.act({ type: 'complete', entry })}>
           {t('logbook.complete')}
         </Button>
       </div>
@@ -140,7 +140,7 @@ function DoneEntry({ entry, actions }: { entry: LogbookEntry; actions: Actions }
           <SideFact side={entry.side} />
         </Facts>
       </div>
-      <Button quiet disabled={actions.isBusy(entry)} onClick={() => actions.act('reopen', entry)}>
+      <Button quiet disabled={actions.isBusy(entry)} onClick={() => actions.act({ type: 'reopen', entry })}>
         {t('logbook.reopen')}
       </Button>
     </li>
@@ -163,7 +163,7 @@ function News({ actions: { news, act } }: { actions: Actions }) {
       return (
         <Notice>
           {t('logbook.completed', { name: entry.name })}
-          <Button onClick={() => act('reopen', entry)}>{t('logbook.undo')}</Button>
+          <Button onClick={() => act({ type: 'reopen', entry })}>{t('logbook.undo')}</Button>
         </Notice>
       )
     case 'return':

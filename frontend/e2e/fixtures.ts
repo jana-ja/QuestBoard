@@ -17,15 +17,25 @@ export class FakeApi {
   }
 
   async board(board: Partial<Schemas['BoardResponse']>) {
-    await this.answer('board', 200, { fixed: [], pool: [], ...board })
+    await this.answer('board', 200, {
+      today: TODAY,
+      fixed: [],
+      pool: [],
+      ...board,
+    } satisfies Schemas['BoardResponse'])
   }
 
   async logbook(logbook: Partial<Schemas['LogbookResponse']>) {
-    await this.answer('logbook', 200, { today: TODAY, open: [], done_today: [], ...logbook })
+    await this.answer('logbook', 200, {
+      today: TODAY,
+      open: [],
+      done_today: [],
+      ...logbook,
+    } satisfies Schemas['LogbookResponse'])
   }
 
-  /** Accepts an action on a quest in the logbook. Returns how often it was called. */
-  async action(instanceId: string, action: 'complete' | 'return' | 'reopen') {
+  /** Accepts an action on a quest. Returns how often it was called. */
+  async action(instanceId: string, action: 'accept' | 'complete' | 'return' | 'reopen') {
     let calls = 0
     await this.page.route(`**/api/instances/${instanceId}/${action}`, async (route) => {
       expect(route.request().method()).toBe('POST')
@@ -73,7 +83,7 @@ export function boardEntry(changes: Partial<BoardEntry> = {}): BoardEntry {
     recurrence: { type: 'once' },
     main_from: null,
     available_until: null,
-    times_passed: 0,
+    times_passed: null,
     ...changes,
   }
 }

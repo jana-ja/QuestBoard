@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Schemas } from '../api/client'
 import { Icon, type IconName } from '../design/Icon'
+import { formatDay } from '../i18n'
 import styles from './facts.module.css'
 
 /** Small facts about a quest: a symbol, and always the word as well. */
@@ -48,6 +49,50 @@ export function FunKindFact({ side }: { side: Side }) {
   return (
     <Fact icon={side.kind === 'rest' ? 'campfire' : 'compass'}>{t(`fun.${side.kind}`)}</Fact>
   )
+}
+
+/** The last day of a quest that comes back by the calendar. */
+export function AvailableFact({ until, today }: { until: string | null; today: string }) {
+  const { t } = useTranslation()
+  if (until === null) {
+    return null
+  }
+  return (
+    <Fact tone="soft">
+      {until === today
+        ? t('quest.available_today')
+        : t('quest.available', { day: formatDay(until) })}
+    </Fact>
+  )
+}
+
+export function RecurrenceFact({ recurrence }: { recurrence: Schemas['BoardEntry']['recurrence'] }) {
+  const { t } = useTranslation()
+  switch (recurrence.type) {
+    case 'once':
+      return null
+    case 'fixed': {
+      const { amount, unit } = recurrence.every
+      return (
+        <Fact tone="soft" icon="repeat">
+          {t(`every.${unit}`, { count: amount })}
+        </Fact>
+      )
+    }
+    case 'cooldown': {
+      const { amount, unit } = recurrence.after
+      return (
+        <Fact tone="soft" icon="hourglass">
+          {t(`pause.${unit}`, { count: amount })}
+        </Fact>
+      )
+    }
+  }
+}
+
+/** A remark in a dashed frame. */
+export function Badge({ children }: { children: ReactNode }) {
+  return <span className={styles.badge}>{children}</span>
 }
 
 export function SizeBadge({ size }: { size: Schemas['Size'] }) {

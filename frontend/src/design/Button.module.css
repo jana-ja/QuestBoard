@@ -20,6 +20,10 @@
   background: transparent;
 }
 
+.wide {
+  width: 100%;
+}
+
 .button:disabled {
   opacity: 0.55;
   cursor: default;

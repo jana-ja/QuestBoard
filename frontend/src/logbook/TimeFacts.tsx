@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { daysBetween, formatDay } from '../i18n'
-import { Fact } from '../quest/facts'
+import { AvailableFact, Fact } from '../quest/facts'
 import type { LogbookEntry } from './useLogbookActions'
 
 /** Until when, and since when. All days come from the server, also what "today" is. */
@@ -11,13 +11,7 @@ export function TimeFacts({ entry, today }: { entry: LogbookEntry; today: string
   return (
     <>
       <Due entry={entry} today={today} />
-      {entry.available_until !== null && (
-        <Fact tone="soft">
-          {entry.available_until === today
-            ? t('logbook.available_today')
-            : t('logbook.available', { day: formatDay(entry.available_until) })}
-        </Fact>
-      )}
+      <AvailableFact until={entry.available_until} today={today} />
       {age > 0 && <Fact tone="soft">{t('logbook.age', { count: age })}</Fact>}
     </>
   )

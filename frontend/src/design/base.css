@@ -40,6 +40,10 @@ h3 {
   font: 600 1.25rem/1.2 var(--font-text);
 }
 
+a {
+  color: inherit;
+}
+
 :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
