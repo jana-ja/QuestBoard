@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
@@ -22,6 +21,7 @@ import {
 import { Loaded } from '../state/Loaded'
 import { useActions } from '../state/useActions'
 import styles from './BoardView.module.css'
+import { useBoard } from './useBoard'
 
 type BoardEntry = Schemas['BoardEntry']
 type Actions = ReturnType<typeof useBoardActions>
@@ -40,7 +40,7 @@ function useBoardActions() {
 
 export function BoardView() {
   const { t } = useTranslation()
-  const board = useQuery({ queryKey: ['board'], queryFn: () => request(api.GET('/api/board')) })
+  const board = useBoard()
   const actions = useBoardActions()
   return (
     <View title={t('nav.board')}>

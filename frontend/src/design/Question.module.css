@@ -1,0 +1,35 @@
+.question {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.question h3:focus {
+  outline: none;
+}
+
+.answer {
+  display: grid;
+  gap: 0.1rem;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  text-align: start;
+  color: var(--paper-text);
+  background: var(--field-color);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.answer strong {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.answer span {
+  color: var(--paper-text-soft);
+}
+
+.answer[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--field-border);
+}

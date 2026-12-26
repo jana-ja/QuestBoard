@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

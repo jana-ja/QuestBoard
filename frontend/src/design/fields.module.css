@@ -1,0 +1,78 @@
+.field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.field label,
+.options legend {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  font: inherit;
+  color: var(--paper-text);
+  background: var(--field-color);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+}
+
+.field input[aria-invalid='true'] {
+  border: 2px solid var(--field-error);
+}
+
+.hint {
+  color: var(--paper-text-soft);
+}
+
+.error {
+  font-weight: 600;
+  color: var(--field-error);
+}
+
+.amount {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 12rem);
+  gap: 0.5rem;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  background: var(--field-color);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.options label:has(:checked) {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px var(--field-border);
+}
+
+.options input {
+  margin: 0;
+  accent-color: var(--button-color);
+}
