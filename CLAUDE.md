@@ -52,7 +52,8 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 - Backend checken: `cd backend && uv run pytest` · `uv run ruff check --fix` · `uv run ruff format` · `uv run pyright`
   - Die Tests brauchen ein laufendes Docker (Testcontainers).
 - Migration erzeugen (Datenbank muss laufen und auf `head` sein): `cd backend && uv run alembic revision --autogenerate -m "<beschreibung>"` · anwenden: `uv run alembic upgrade head`
-- Frontend checken: `cd frontend && npm run lint` · `npm run typecheck` · `npm run build`
+- Frontend checken: `cd frontend && npm run lint` · `npm run typecheck` · `npm test` (baut die App und startet die Browser-Tests)
+  - Einmalig und nach einem Playwright-Update den Test-Browser laden: `npx playwright install --only-shell chromium`
 - Lokal entwickeln:
   - einmalig einrichten: `infra/.env.example` nach `infra/.env` kopieren und Werte eintragen.
   - container starten (caddy, api, db): `cd infra && docker compose up -d` → http://127.0.0.1:8080

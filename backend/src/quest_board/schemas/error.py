@@ -1,7 +1,22 @@
 from pydantic import BaseModel
 
+from quest_board.domain.errors import ErrorCode, QuestRuleCode
+
 
 class ErrorResponse(BaseModel):
     """Same shape as FastAPI's HTTPException: detail holds a code, not a sentence."""
 
-    detail: str
+    detail: ErrorCode
+
+
+class InvalidQuestDetail(BaseModel):
+    loc: list[str | int]
+    msg: str
+    type: QuestRuleCode | str  # str: what Pydantic itself complains about
+
+
+class InvalidQuestResponse(BaseModel):
+    """Only for the documentation: FastAPI's own answer to invalid input, but its
+    description does not mention the codes for forbidden combinations."""
+
+    detail: list[InvalidQuestDetail]

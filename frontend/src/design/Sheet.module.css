@@ -1,0 +1,9 @@
+.sheet {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  color: var(--paper-text);
+  overflow-wrap: anywhere;
+  background: var(--sheet-color) var(--sheet-image) center / 100% 100% no-repeat;
+  box-shadow: var(--sheet-shadow);
+}

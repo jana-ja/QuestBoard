@@ -1,12 +1,12 @@
 import asyncio
 import logging
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from quest_board.api.errors import documented, unavailable
 from quest_board.db.session import SessionDep
-from quest_board.schemas.error import ErrorResponse
 from quest_board.schemas.health import HealthResponse
 
 logger = logging.getLogger(__name__)
@@ -20,12 +20,9 @@ router = APIRouter(prefix="/health", tags=["health"])
 
 @router.get(
     "",
-    responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
-            "model": ErrorResponse,
-            "description": "`health.database_unavailable`",
-        }
-    },
+    responses=documented(
+        status.HTTP_503_SERVICE_UNAVAILABLE, "health.database_unavailable"
+    ),
 )  # response_model is redundant here because of return type annotation
 async def check_health(session: SessionDep) -> HealthResponse:
     try:
@@ -34,7 +31,5 @@ async def check_health(session: SessionDep) -> HealthResponse:
     except (SQLAlchemyError, TimeoutError) as error:
         # The reason belongs in the log, not in a public response.
         logger.warning("database unavailable: %r", error)
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, detail="health.database_unavailable"
-        ) from error
+        raise unavailable("health.database_unavailable") from error
     return HealthResponse(status="ok")

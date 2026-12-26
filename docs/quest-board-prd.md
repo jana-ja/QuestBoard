@@ -161,10 +161,12 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | Sprache | TypeScript |
 | Framework | React als Single-Page-App |
 | Build | Vite |
+| Adressen und Navigation | React Router |
 | PWA | vite-plugin-pwa (Manifest, Service Worker) |
 | Datenabruf | TanStack Query |
 | API-Typen | openapi-typescript (generiert aus der OpenAPI-Beschreibung), dazu openapi-fetch |
 | Übersetzung | react-i18next |
+| Browser-Tests | Playwright |
 | Styling, Animationen | nach Wahl von Claude Code, passend zur RPG-Atmosphäre |
 
 ### Datenbank

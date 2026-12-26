@@ -72,3 +72,19 @@ jobs:
         run: npm run typecheck
       - name: Build with Vite
         run: npm run build
+
+      # The browser belongs to the version of Playwright in package-lock.json.
+      - name: Install the browser for the tests
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Run browser tests
+        run: npx playwright test # against the build from above
+      # Download it from the summary of the run and open index.html: shows every step
+      # of a failed test, with the page as it looked at that moment.
+      - name: Keep the report of failed tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          if-no-files-found: ignore # an earlier step has failed
+          retention-days: 7

@@ -1,0 +1,12 @@
+.wood {
+  min-height: 100dvh;
+  padding: 1rem;
+  color: var(--wood-text);
+  background: var(--wood-color) var(--wood-image) top left / var(--wood-size);
+}
+
+@media (min-width: 48rem) {
+  .wood {
+    padding: 1.5rem 2rem;
+  }
+}

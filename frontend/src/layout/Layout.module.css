@@ -1,0 +1,33 @@
+.page {
+  display: grid;
+  gap: 1rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.nav {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  font-weight: 600;
+  color: var(--wood-text);
+  text-decoration: none;
+  border-bottom: 4px solid transparent;
+}
+
+/* Set by NavLink */
+.nav a[aria-current='page'] {
+  border-bottom-color: currentColor;
+}
+
+.main {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}

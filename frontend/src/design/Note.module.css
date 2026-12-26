@@ -1,0 +1,49 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr));
+  gap: 0.75rem;
+}
+
+.note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 1.4rem 0.75rem 0.9rem;
+  color: var(--paper-text);
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+  box-shadow: var(--note-shadow);
+  transform: rotate(-0.4deg);
+}
+
+.note:nth-child(3n + 1) {
+  transform: rotate(-0.8deg);
+}
+
+.note:nth-child(3n + 2) {
+  transform: rotate(0.6deg);
+}
+
+.cool {
+  background: var(--note-cool-color) var(--note-cool-image) center / 100% 100% no-repeat;
+}
+
+.warm {
+  background: var(--note-warm-color) var(--note-warm-image) center / 100% 100% no-repeat;
+}
+
+/* The pin */
+.note::before {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: calc(50% - 0.35rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--pin-color) var(--pin-image) center / cover;
+  box-shadow: var(--pin-shadow);
+}

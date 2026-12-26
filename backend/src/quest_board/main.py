@@ -13,12 +13,13 @@ from quest_board.domain.errors import InvalidQuestError, NotFoundError, RuleErro
 
 async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
     """Translates errors from the domain into HTTP, in the shape of ErrorResponse."""
-    code = (
+    assert isinstance(error, NotFoundError | RuleError)
+    status_code = (
         status.HTTP_404_NOT_FOUND
         if isinstance(error, NotFoundError)
         else status.HTTP_409_CONFLICT
     )
-    return JSONResponse({"detail": str(error)}, code)
+    return JSONResponse({"detail": error.code}, status_code)
 
 
 async def answer_like_invalid_input(request: Request, error: Exception) -> JSONResponse:

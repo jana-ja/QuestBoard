@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "src/api/schema.d.ts"
+  ],
   "plugins": [
     "react",
     "typescript",
