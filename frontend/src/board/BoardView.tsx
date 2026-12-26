@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
-import { Icon } from '../design/Icon'
 import { Note, NoteGrid } from '../design/Note'
 import { View } from '../layout/View'
+import { SideFact } from '../quest/facts'
 import { Loaded } from '../state/Loaded'
 import styles from './BoardView.module.css'
 
@@ -39,21 +39,11 @@ function Offers({ title, entries }: { title: string; entries: Schemas['BoardEntr
           {entries.map((entry) => (
             <Note key={entry.instance_id} tone={entry.side.type === 'work' ? 'cool' : 'warm'}>
               <h3>{entry.name}</h3>
-              <Side side={entry.side.type} />
+              <SideFact side={entry.side} />
             </Note>
           ))}
         </NoteGrid>
       )}
     </section>
-  )
-}
-
-function Side({ side }: { side: Schemas['BoardEntry']['side']['type'] }) {
-  const { t } = useTranslation()
-  return (
-    <span className={`${styles.side} ${styles[side]}`}>
-      <Icon name={side === 'work' ? 'sword' : 'lute'} />
-      {t(`side.${side}`)}
-    </span>
   )
 }

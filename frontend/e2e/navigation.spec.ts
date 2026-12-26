@@ -27,7 +27,7 @@ test('a view survives reloading', async ({ page }) => {
   await page.reload()
 
   await expect(page.getByRole('heading', { level: 1, name: 'Logbuch' })).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Main Quest' })).toBeVisible()
+  await expect(page.getByText('Main Quest', { exact: true })).toBeVisible()
   await expect(page.getByText('Frist: Mittwoch, 30. Dezember')).toBeVisible()
 })
 

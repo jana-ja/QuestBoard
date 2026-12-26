@@ -39,9 +39,16 @@
   --sheet-image: none;
   --sheet-shadow: 0 4px 8px rgb(0 0 0 / 50%);
 
+  /* The strip that tells what just happened */
+  --notice-color: #fffaf0;
+  --notice-image: none;
+  --notice-text: #2a1c12;
+  --notice-shadow: 0 0 0 2px #2a1c12, 0 6px 14px rgb(0 0 0 / 60%);
+
   /* Wax seal */
   --seal-color: #8f1d22;
   --seal-image: none;
+  --seal-text: #8f1d22; /* the same red, for text on paper */
   --seal-mark: #fff1e6;
   --seal-rim: inset 0 0 0 4px var(--seal-color), inset 0 0 0 5px var(--seal-mark);
 

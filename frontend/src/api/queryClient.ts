@@ -13,5 +13,7 @@ export const queryClient = new QueryClient({
       retry: (failures, error) =>
         error instanceof ApiError && error.problem === 'connection' && failures < 2,
     },
+    // Never save an action for later without saying so.
+    mutations: { networkMode: 'always' },
   },
 })

@@ -328,6 +328,9 @@ Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. 
 **i18n (Internationalisierung)**
 Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); mit react-i18next, alle Texte in `frontend/src/i18n/de.ts`.
 
+**Invalidieren (Cache)**
+Zwischengespeicherte Daten als veraltet markieren, damit sie neu vom Server geholt werden. Im Projekt: Nach jeder Aktion im Logbuch lädt das Frontend Logbuch und Board neu (`frontend/src/logbook/useLogbookActions.ts`). Die Alternative ist ein **Optimistic Update**: das Ergebnis sofort anzeigen und zurücknehmen, falls der Server ablehnt.
+
 **Routing (im Browser)**
 Welche Adresse welche Ansicht zeigt, entscheidet bei einer SPA das Frontend selbst, ohne neue Seite vom Server. Im Projekt: React Router, `/board` und `/logbook` in `frontend/src/App.tsx`.
 

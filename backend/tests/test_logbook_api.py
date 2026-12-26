@@ -42,7 +42,10 @@ def accept(api: TestClient, quest: dict[str, Any]) -> str:
 
 def logbook(api: TestClient) -> dict[str, list[str]]:
     content = api.get("/api/logbook").json()
-    return {part: [entry["name"] for entry in content[part]] for part in content}
+    return {
+        part: [entry["name"] for entry in content[part]]
+        for part in ("open", "done_today")
+    }
 
 
 def open_id(api: TestClient) -> str:
@@ -74,6 +77,23 @@ def test_side_once_is_gone_when_completed(api: TestClient) -> None:
 
     assert logbook(api) == {"open": [], "done_today": ["Quest"]}
     assert overview(api) == {}
+
+
+def test_age_is_counted_in_logical_days(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    accept(api, create(api))
+    today = date(2027, 1, 5)
+
+    # 3:30 in Berlin, the day starts at 4:00.
+    for now, expected in [
+        (datetime(2027, 1, 6, 2, 30, tzinfo=UTC), today),
+        (datetime(2027, 1, 6, 3, 30, tzinfo=UTC), today + timedelta(days=1)),
+    ]:
+        travel(now)
+        content = api.get("/api/logbook").json()
+        assert content["today"] == expected.isoformat()
+        assert content["open"][0]["accepted_on"] == today.isoformat()
 
 
 def test_side_cooldown_comes_back_after_the_cooldown(

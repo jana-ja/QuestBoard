@@ -1344,6 +1344,11 @@
             "type": "boolean",
             "title": "Can Return"
           },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Accepted On"
+          },
           "due_date": {
             "anyOf": [
               {
@@ -1394,6 +1399,7 @@
           "size",
           "is_main",
           "can_return",
+          "accepted_on",
           "due_date",
           "is_overdue",
           "available_until",
@@ -1403,6 +1409,11 @@
       },
       "LogbookResponse": {
         "properties": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
           "open": {
             "items": {
               "$ref": "#/components/schemas/LogbookEntry"
@@ -1420,6 +1431,7 @@
         },
         "type": "object",
         "required": [
+          "today",
           "open",
           "done_today"
         ],

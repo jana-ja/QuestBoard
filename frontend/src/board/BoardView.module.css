@@ -10,20 +10,6 @@
   min-width: 0;
 }
 
-.side {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.work {
-  color: var(--note-cool-accent);
-}
-
-.fun {
-  color: var(--note-warm-accent);
-}
-
 @media (min-width: 48rem) {
   .sides {
     grid-template-columns: 1fr 1fr;

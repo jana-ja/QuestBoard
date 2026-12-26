@@ -20,6 +20,7 @@ class LogbookEntry(BaseModel):
     size: Size
     is_main: bool
     can_return: bool
+    accepted_on: date  # since when it is in the logbook
     due_date: date | None  # last day in time
     is_overdue: bool
     available_until: date | None  # last day, only with a fixed schedule
@@ -54,6 +55,8 @@ class LogbookEntry(BaseModel):
             size=size,
             is_main=main,
             can_return=not done and not main,
+            # Always accepted when it is in the logbook, the database does not insist.
+            accepted_on=calendar.day_of(instance.accepted_at or instance.shown_from),
             due_date=last_day(instance.due_at),
             is_overdue=not done
             and instance.due_at is not None
@@ -64,12 +67,14 @@ class LogbookEntry(BaseModel):
 
 
 class LogbookResponse(BaseModel):
+    today: date  # the logical day, it does not change at midnight
     open: list[LogbookEntry]
     done_today: list[LogbookEntry]
 
     @classmethod
     def of(cls, logbook: Logbook, now: datetime, calendar: UserCalendar) -> Self:
         return cls(
+            today=calendar.day_of(now),
             open=[LogbookEntry.of(e, now, calendar) for e in logbook.open],
             done_today=[LogbookEntry.of(e, now, calendar) for e in logbook.done_today],
         )
