@@ -99,7 +99,7 @@ class PoolSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="POOL_", env_ignore_empty=True)
 
     # Half of it for each side, so with 4 both have at least 2.
-    slots: int = Field(default=7, ge=4)
+    slots: int = Field(default=6, ge=4)
     # Each time a work quest was passed over adds this to its weight of 1.
     weight_per_offer: NonNegativeFloat = 0.25
     max_weight: float = Field(default=3, ge=1)

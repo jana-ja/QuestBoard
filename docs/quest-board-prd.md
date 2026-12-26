@@ -67,7 +67,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 
 | ID | Anforderung | Prio |
 |---|---|---|
-| B-1 | Das Board zeigt links alle fälligen Side Quests mit festem Turnus, rechts 6–8 Pool-Quests. | Muss |
+| B-1 | Das Board zeigt links alle fälligen Side Quests mit festem Turnus, rechts 6 Pool-Quests. | Muss |
 | B-2 | Die Pool-Ziehung erfolgt einmal pro logischem Tag, gewichtet und nach Balance aufgeteilt (mind. 2 pro Seite, Auffüllen bei leerer Seite). | Muss (Balance-Aufteilung: Soll) |
 | B-3 | Side Quests können vom Board angenommen werden und wandern ins Logbuch. | Muss |
 | B-4 | Main Quests erscheinen automatisch im Logbuch und können nicht zurückgelegt werden. | Muss |
@@ -357,7 +357,7 @@ Die `CLAUDE.md` enthält mindestens:
 ## 14. Offene Punkte
 
 - Domain und Backup-Ziel (Entscheidung bei M3; bis dahin läuft die Seite unter `sslip.io`)
-- Anzahl der Pool-Slots und Konstanten (Testphase)
+- Konstanten der Pool-Ziehung (Testphase)
 - Levelkurve und Höhe des Harmonie-Bonus
 - Herkunft von Illustrationen, Icons und Geräuschen (Lizenzen beachten)
 - Inhalt des Startpakets

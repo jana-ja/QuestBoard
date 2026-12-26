@@ -342,10 +342,10 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 
 **Linke Seite: feste Quests.** Alle Side Quests mit festem Turnus, die gerade fällig sind, werden vollständig angezeigt (Work und Fun, also auch Rituale).
 
-**Rechte Seite: Pool-Quests.** 6–8 Slots (abhängig vom Design), einmal beim Tageswechsel gezogen und für den Tag stabil.
+**Rechte Seite: Pool-Quests.** 6 Slots, einmal beim Tageswechsel gezogen und für den Tag stabil.
 
 - Die Aufteilung auf Work und Fun richtet sich nach der Balance der letzten Tage und berücksichtigt, was auf der festen Seite schon an Work liegt.
-- Mindestens 2 Slots pro Seite sind garantiert; die übrigen werden nach Balance verteilt (z. B. bei 7 Slots: ausgeglichen 3 Work / 4 Fun, Work-lastig 2 / 5, Fun-lastig 4 / 3).
+- Mindestens 2 Slots pro Seite sind garantiert; die übrigen werden nach Balance verteilt (bei 6 Slots: ausgeglichen 3 Work / 3 Fun, Work-lastig 2 / 4, Fun-lastig 4 / 2).
 - Innerhalb einer Seite wird gewichtet zufällig aus allen passenden Quests gezogen; Once und Cooldown landen im selben Topf.
 - Hat eine Seite zu wenige Quests, wird mit der anderen aufgefüllt.
 - Angenommene Slots werden nicht neu gefüllt.
@@ -554,7 +554,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 ## 13. Offene Fachfragen
 
-- Genaue Anzahl der Pool-Slots (Vorschlag aus dem Entwurf: 6, eingestellt sind 7) und Konstanten der Pool-Formel (Testphase)
+- Konstanten der Pool-Formel (Testphase)
 - Höhe des Harmonie-Bonus und Levelkurve
 - Ab wann der Hinweis bei lange liegenden Quests erscheint
 - Inhalt des Startpakets

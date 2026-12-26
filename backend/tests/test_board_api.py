@@ -129,7 +129,7 @@ def test_board_stays_the_same_all_day(api: TestClient, travel: Travel) -> None:
 
     travel(NOW + DAY + timedelta(hours=15))
     assert board(api) == first
-    assert len(first["pool"]) == 7
+    assert len(first["pool"]) == 6
     # New quests and accepted ones change nothing about the others.
     create(api, name="new")
     taken, *others = first["pool"]
@@ -139,7 +139,7 @@ def test_board_stays_the_same_all_day(api: TestClient, travel: Travel) -> None:
 
     travel(NOW + 2 * DAY)
     second = board(api)["pool"]
-    assert len(second) == 7
+    assert len(second) == 6
     assert {q["name"] for q in second} != {q["name"] for q in first["pool"]}
 
 
@@ -223,7 +223,7 @@ def test_new_quest_is_on_the_board_at_once(
 def test_new_quests_only_fill_free_slots(api: TestClient, travel: Travel) -> None:
     for number in range(9):
         create(api, name=str(number))
-    assert on_board(api)["pool"] == [str(number) for number in range(7)]
+    assert on_board(api)["pool"] == [str(number) for number in range(6)]
 
     # Slots of accepted quests are not filled again, also not after returning them.
     travel(NOW + timedelta(minutes=1))
@@ -232,7 +232,7 @@ def test_new_quests_only_fill_free_slots(api: TestClient, travel: Travel) -> Non
     act(api, f"instances/{second['instance_id']}/accept")
     act(api, f"instances/{second['instance_id']}/return")
     create(api, name="new")
-    assert len(board(api)["pool"]) == 5
+    assert len(board(api)["pool"]) == 4
 
 
 def test_only_the_pool_uses_slots(api: TestClient) -> None:
@@ -245,7 +245,7 @@ def test_only_the_pool_uses_slots(api: TestClient) -> None:
     for number in range(8):
         create(api, name=str(number))
 
-    assert len(board(api)["pool"]) == 7
+    assert len(board(api)["pool"]) == 6
 
 
 def done_id(api: TestClient) -> str:
@@ -253,12 +253,12 @@ def done_id(api: TestClient) -> str:
 
 
 def test_postponed_quest_frees_its_slot(api: TestClient) -> None:
-    quests = [create(api, name=str(number)) for number in range(7)]
+    quests = [create(api, name=str(number)) for number in range(6)]
 
     edit(api, quests[0], visible_from="2027-02-01")
     create(api, name="new")
 
-    assert on_board(api)["pool"] == ["1", "2", "3", "4", "5", "6", "new"]
+    assert on_board(api)["pool"] == ["1", "2", "3", "4", "5", "new"]
 
 
 def test_offer_moves_to_the_fixed_side(api: TestClient) -> None:
@@ -274,7 +274,7 @@ def test_offer_moves_to_the_fixed_side(api: TestClient) -> None:
 def test_two_new_quests_never_share_the_last_slot(
     api: TestClient, app: FastAPI, session: Session
 ) -> None:
-    for number in range(6):
+    for number in range(5):
         create(api, name=str(number))
     user = app.dependency_overrides[get_current_user]()
     waiting = text("SELECT count(*) FROM pg_locks WHERE NOT granted")
@@ -295,7 +295,7 @@ def test_two_new_quests_never_share_the_last_slot(
 
     assert both_waited
     assert [click.result().status_code for click in clicks] == [201, 201]
-    assert len(board(api)["pool"]) == 7
+    assert len(board(api)["pool"]) == 6
 
 
 # --- Badges ---------------------------------------------------------------------------
