@@ -73,7 +73,7 @@ Typen werden vor dem Ausführen geprüft, sodass viele Fehler gar nicht erst lau
 In `pyproject.toml` und `package.json` steht, welche Versionen erlaubt sind: `>=0.142.2` (diese oder neuer), `^19.3.1` (jede 19.x ab 19.3.1), `~7.0.2` (nur 7.0.x), `5.9.3` (genau diese). Welche Version tatsächlich installiert wird, legt erst das Lockfile fest; im Projekt sind die Werkzeuge in `frontend/tools/api-types/` exakt angegeben.
 
 **Versions-Tag**
-Ein lesbarer Name für eine Image-Version, den der Herausgeber aber neu vergeben kann. Je genauer, desto fester: `latest` (gar nicht fest), `postgres:18` (wandert mit jedem 18.x-Update mit), `python:3.13.18-slim-trixie` (Patch-Version und Debian-Release fest, im Projekt für die API).
+Ein lesbarer Name für eine Image-Version, den der Herausgeber aber neu vergeben kann. Je genauer, desto fester: `latest` (gar nicht fest), `postgres:18` (wandert mit jedem 18.x-Update mit), `postgres:18.7` (Unterversion fest, im Projekt für die Datenbank), `python:3.13.18-slim-trixie` (Patch-Version und Debian-Release fest, im Projekt für die API).
 
 **Virtuelle Umgebung (venv)**
 Ein abgeschlossener Ordner mit dem Python-Interpreter und den Paketen eines Projekts, getrennt vom System. Im Projekt: `backend/.venv`, verwaltet von uv; nicht verschiebbar, weil absolute Pfade darin stehen.
@@ -126,7 +126,7 @@ Ein Docker-Netz, das keinem Compose-Projekt gehört und mehrere Projekte verbind
 Ein regelmäßiger Test, ob ein Dienst wirklich bereit ist, nicht nur gestartet. Im Projekt: `pg_isready` im Dienst `db`, ein Aufruf von `/api/health` im Dienst `api`.
 
 **Image**
-Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18` und das eigene API-Image `quest_board-api`.
+Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container entstehen. Wird aus einem Dockerfile gebaut. Im Projekt: `postgres:18.7` und das eigene API-Image `quest_board-api`.
 
 **Layer (Schicht)**
 Die Änderung am Dateisystem, die eine Anweisung im Dockerfile bewirkt; ein Image ist ein Stapel solcher Schichten. `RUN`, `COPY` und `ADD` erzeugen je einen Layer (`RUN a && b` ist einer), `ENV`, `USER`, `EXPOSE` und `CMD` ändern nur Metadaten; beim Multi-Stage-Build landen nur die Layer der letzten Stufe im Image – ansehen mit `docker history quest_board-api`.
