@@ -359,5 +359,5 @@ Die `CLAUDE.md` enthält mindestens:
 - Domain und Backup-Ziel (Entscheidung bei M3; bis dahin läuft die Seite unter `sslip.io`)
 - Anzahl der Pool-Slots und Konstanten (Testphase)
 - Levelkurve und Höhe des Harmonie-Bonus
-- Visuelle Sprache und Herkunft von Illustrationen, Icons und Geräuschen (Lizenzen beachten)
+- Herkunft von Illustrationen, Icons und Geräuschen (Lizenzen beachten)
 - Inhalt des Startpakets

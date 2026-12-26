@@ -313,6 +313,9 @@ Der Dateiname enthält einen Hash des Inhalts (`index-DTTsnj6E.js`); ändert sic
 **Codegenerierung (API-Typen)**
 Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle. Die CI erzeugt beide Dateien neu und schlägt fehl, wenn das Ergebnis von den eingecheckten abweicht (**Drift**).
 
+**Design Tokens**
+Benannte Gestaltungswerte (Farben, Schriften, Abstände, Hintergründe), die an einer Stelle stehen und überall nur über ihren Namen benutzt werden, im Web meist als CSS-Variablen. Im Projekt: Regel in `.claude/rules/frontend.md`, damit z. B. eine Holztextur später die einfarbige Fläche ersetzt, ohne dass sich Ansichten ändern; umgesetzt mit dem Grundgerüst in M2.
+
 **Dev-Server mit HMR**
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
 
