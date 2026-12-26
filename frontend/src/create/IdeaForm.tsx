@@ -1,4 +1,3 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -6,20 +5,20 @@ import { api } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
 import { TextField } from '../design/TextField'
+import { NAME_LENGTH } from '../quest/nameLength'
 import { ProblemText } from '../state/ProblemText'
 import { useRefresh } from '../state/useRefresh'
+import { useSingleMutation } from '../state/useSingleMutation'
 import styles from './create.module.css'
-import { NAME_LENGTH } from './nameLength'
 
 /** Only a name, everything else is up to the API. Stays open for the next idea. */
 export function IdeaForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const refresh = useRefresh()
   const [name, setName] = useState('')
   const field = useRef<HTMLInputElement>(null)
 
-  const save = useMutation({
+  const save = useSingleMutation({
     mutationKey: ['idea'],
     mutationFn: (name: string) => request(api.POST('/api/quests', { body: { name } })),
     onSuccess: () => {
@@ -34,8 +33,7 @@ export function IdeaForm({ onClose }: { onClose: () => void }) {
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault()
-        // Enter twice can be faster than the field becoming read-only.
-        if (name.trim() && !queryClient.isMutating({ mutationKey: ['idea'] })) {
+        if (name.trim()) {
           save.mutate(name)
         }
       }}

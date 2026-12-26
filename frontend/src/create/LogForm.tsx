@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -7,13 +7,14 @@ import { request } from '../api/request'
 import { Button } from '../design/Button'
 import { TextField } from '../design/TextField'
 import { Facts, FunKindFact, SideFact } from '../quest/facts'
+import { NAME_LENGTH } from '../quest/nameLength'
 import { Loaded } from '../state/Loaded'
 import { useShowNews } from '../state/newsContext'
 import { ProblemText } from '../state/ProblemText'
 import { useRefresh } from '../state/useRefresh'
+import { useSingleMutation } from '../state/useSingleMutation'
 import styles from './create.module.css'
 import { Logged } from './Logged'
-import { NAME_LENGTH } from './nameLength'
 
 type Quest = Schemas['QuestResponse']
 type LogRequest = Schemas['LogExistingQuest'] | Schemas['LogNewQuest']
@@ -21,7 +22,6 @@ type LogRequest = Schemas['LogExistingQuest'] | Schemas['LogNewQuest']
 /** Something is already done: pick one of the quests or enter something new. */
 export function LogForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const refresh = useRefresh()
   const showNews = useShowNews()
   const [text, setText] = useState('')
@@ -31,7 +31,7 @@ export function LogForm({ onClose }: { onClose: () => void }) {
     queryFn: () => request(api.GET('/api/quests')),
   })
 
-  const log = useMutation({
+  const log = useSingleMutation({
     mutationKey: ['log'],
     mutationFn: (body: LogRequest) => request(api.POST('/api/log-afterwards', { body })),
     onMutate: () => showNews(null),
@@ -42,15 +42,8 @@ export function LogForm({ onClose }: { onClose: () => void }) {
     onSettled: refresh,
   })
 
-  function logOnce(body: LogRequest) {
-    // A second click can come before the buttons are drawn as disabled.
-    if (!queryClient.isMutating({ mutationKey: ['log'] })) {
-      log.mutate(body)
-    }
-  }
-
   const logNew = (side: 'work' | 'fun') =>
-    logOnce({ type: 'new', quest: { name, side: { type: side } } })
+    log.mutate({ type: 'new', quest: { name, side: { type: side } } })
 
   return (
     <div className={styles.form}>
@@ -60,7 +53,7 @@ export function LogForm({ onClose }: { onClose: () => void }) {
           <Existing
             quests={all.filter((quest) => contains(quest.name, name))}
             disabled={log.isPending}
-            onLog={(quest) => logOnce({ type: 'existing', quest_id: quest.id })}
+            onLog={(quest) => log.mutate({ type: 'existing', quest_id: quest.id })}
           />
         )}
       </Loaded>

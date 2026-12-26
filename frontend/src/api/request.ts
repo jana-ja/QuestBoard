@@ -1,15 +1,18 @@
 import { errors } from '../i18n/de'
-import type { ErrorCode } from './client'
+import type { ErrorCode, InvalidInput } from './client'
 
 /** A code from the API, or one of the two cases in which there is none. */
 export type Problem = ErrorCode | 'connection' | 'unexpected'
 
 export class ApiError extends Error {
   readonly problem: Problem
+  /** What the API did not accept about the input, and where. */
+  readonly invalid: InvalidInput[]
 
-  constructor(problem: Problem, cause?: unknown) {
+  constructor(problem: Problem, cause?: unknown, invalid: InvalidInput[] = []) {
     super(problem, { cause })
     this.problem = problem
+    this.invalid = invalid
   }
 }
 
@@ -28,6 +31,13 @@ function problemOf(error: unknown, status: number): Problem {
   return GATEWAY_ERRORS.includes(status) ? 'connection' : 'unexpected'
 }
 
+function invalidInput(error: unknown): InvalidInput[] {
+  if (typeof error === 'object' && error !== null && 'detail' in error) {
+    return Array.isArray(error.detail) ? (error.detail as InvalidInput[]) : []
+  }
+  return []
+}
+
 /** Turns a call of the API client into its data, or throws an ApiError. */
 export async function request<T>(
   call: Promise<{ data?: T; error?: unknown; response: Response }>,
@@ -40,7 +50,8 @@ export async function request<T>(
     throw new ApiError(error instanceof TypeError ? 'connection' : 'unexpected', error)
   }
   if (!result.response.ok) {
-    throw new ApiError(problemOf(result.error, result.response.status), result.error)
+    const { error, response } = result
+    throw new ApiError(problemOf(error, response.status), error, invalidInput(error))
   }
   return result.data as T
 }

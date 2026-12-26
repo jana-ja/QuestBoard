@@ -4,6 +4,22 @@
   gap: 0.6rem;
 }
 
+/* All three side by side on a phone, that needs the space of the icons. */
+@media (max-width: 47.99rem) {
+  .buttons {
+    gap: 0.4rem;
+  }
+
+  .buttons > button {
+    flex: 1 1 auto;
+    padding: 0 0.5rem;
+  }
+
+  .buttons > button > svg {
+    display: none;
+  }
+}
+
 .form {
   display: grid;
   gap: 0.9rem;

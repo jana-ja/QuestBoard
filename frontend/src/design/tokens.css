@@ -63,6 +63,7 @@
   /* Text fields on paper */
   --field-color: #fffaf0;
   --field-border: #54422f;
+  --field-error: #8f1d22;
 
   /* What lies over the page while a dialog is open */
   --backdrop-color: rgb(20 12 6 / 70%);
