@@ -20,6 +20,12 @@ openapi-fetch, react-i18next.
   Backend werden im Frontend übersetzt. Datum und Zahlen über `Intl`.
 - Atmosphäre: Mittelalter-RPG, verspielt, aber lesbar. Abhak-Moment mit Animation und
   Geräusch. Gestaltungsrichtung und Texte sind Produktfragen → [PO] fragen.
+- Gestaltung nach Konzept Abschnitt 7: Holzbrett mit angepinnten Zetteln. Grafiken bleiben austauschbar:
+  - Farben, Schriften, Hintergründe und Schatten nur als Design Tokens (CSS-Variablen) an einer
+    Stelle, keine festen Werte in Komponenten.
+  - Holz, Zettel, Bogen, Siegel und Symbole sind je eine eigene Komponente ohne Fachbezug.
+  - Bilder sind reine Dekoration: kein Text im Bild, Flächen wachsen mit dem Inhalt, und unter jedem
+    Bild liegt eine Farbe, auf der der Text auch ohne das Bild lesbar ist.
 - Mobile first (ab 360 px), PWA installierbar.
 - Ändert ein PR die Oberfläche, zeigt er Screenshots in Handy- und Desktopbreite.
 - Fremde Grafiken, Icons, Schriften, Geräusche nur mit passender Lizenz; Quelle im PR nennen.

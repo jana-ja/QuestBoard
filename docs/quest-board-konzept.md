@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 25.12.2026
+Stand: 26.12.2026
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -37,6 +37,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Rückgängig | Abhaken ohne Sicherheitsdialog, dafür mit "Rückgängig" direkt danach und Wiederöffnen bis zum Tageswechsel. |
 | Löschen | Nie erledigte Quests werden gelöscht, sonst archiviert (`is_active = false`). Für den Nutzer sieht beides gleich aus. |
 | Überbuchung | Man darf mehr annehmen als geplant, mit Hinweis (relevant ab Einführung des Tages-Manas). |
+| Gestaltung | Das Board ist ein Holzbrett mit angepinnten Zetteln, ein Aushang für Abenteurer: mittelalterlich, ritterlich, magisch. Grafiken sind austauschbar. Details in Abschnitt 7. |
 | Tages- und Wochenbeginn | Default 4:00 Uhr und Montag, im Profil einstellbar. |
 | Tageswechsel | Eine idempotente, nachholfähige Funktion, in v1 "faul" bei der ersten Anfrage des Tages aufgerufen, abgesichert durch eine Sperre pro Nutzer. Details in Abschnitt 8. |
 | Vorlage und Instanz | Quests sind Vorlagen, das konkrete Auftreten ist eine Instanz mit Snapshot bei Erledigung. Zähler, Balance und Punkte werden aus den Instanzen abgeleitet. |
@@ -360,6 +361,24 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - Die Fun-Arten werden gemischt (nach viel Rast eher Erkundung).
 - `times_offered` wird gezählt, aber nicht angezeigt. In v1 beeinflusst es das Gewicht nicht: Fun soll nicht drängeln.
 
+### Gestaltung
+
+Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für Abenteurer. Die Stimmung ist mittelalterlich, ritterlich und magisch. Das Logbuch ist ein Papierbogen auf demselben Holz.
+
+| Element | Darstellung |
+|---|---|
+| Work / Fun | Schwert / Laute, dazu das Wort und eine eigene Papierfarbe. Zettel und Knöpfe sind gleich groß, keine Seite wirkt wichtiger. |
+| Fun-Art | Lagerfeuer für Rast, Kompass für Erkundung |
+| Fester Turnus | Kreispfeile mit Text, z. B. "wöchentlich" |
+| Cooldown | Sanduhr mit Text, z. B. "2 Wochen Pause" |
+| Main Quest | Rotes Wachssiegel mit Krone; vor der Eskalation nur eine kleine Krone mit "Main ab …" |
+| Badges | Gestrichelt umrandeter Text, z. B. "2× übersprungen", nur bei Work |
+| Überfällig | Fahne und Text in Siegelrot |
+
+Kein Symbol und keine Farbe steht allein: Die Bedeutung steht immer auch als Text da (sichtbar oder für Screenreader). Text erreicht den Kontrast nach WCAG AA.
+
+**Grafiken kommen später.** M2 startet mit einfarbigen Flächen und einfachen Symbolen. Holztextur, vergilbtes Papier oder ein gemaltes Siegel müssen sich später einsetzen lassen, ohne die Ansichten umzubauen.
+
 ---
 
 ## 8. Tageswechsel
@@ -535,8 +554,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 ## 13. Offene Fachfragen
 
-- Genaue Anzahl der Pool-Slots und Konstanten der Pool-Formel (Testphase)
+- Genaue Anzahl der Pool-Slots (Vorschlag aus dem Entwurf: 6, eingestellt sind 7) und Konstanten der Pool-Formel (Testphase)
 - Höhe des Harmonie-Bonus und Levelkurve
 - Ab wann der Hinweis bei lange liegenden Quests erscheint
-- Visuelle Sprache für Work/Fun, Turnus, Cooldown, Fun-Arten und das Siegel
 - Inhalt des Startpakets
