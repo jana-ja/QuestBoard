@@ -63,12 +63,12 @@ def frequency(candidates: list[Candidate], **options: Any) -> Counter[str]:
 @pytest.mark.parametrize(
     ("work", "fun", "expected"),
     [
-        (20, 20, {"work": 3, "fun": 4}),
+        (20, 20, {"work": 3, "fun": 3}),
         # What one side cannot fill goes to the other one.
-        (20, 0, {"work": 7}),
-        (0, 20, {"fun": 7}),
-        (20, 1, {"work": 6, "fun": 1}),
-        (1, 20, {"work": 1, "fun": 6}),
+        (20, 0, {"work": 6}),
+        (0, 20, {"fun": 6}),
+        (20, 1, {"work": 5, "fun": 1}),
+        (1, 20, {"work": 1, "fun": 5}),
         # Not enough for a full board.
         (2, 3, {"work": 2, "fun": 3}),
         (0, 0, {}),
@@ -78,7 +78,7 @@ def test_slots_are_shared(work: int, fun: int, expected: dict[str, int]) -> None
     assert names(many(work, fun)) == expected
 
 
-@pytest.mark.parametrize("slots", [4, 5, 6, 8])
+@pytest.mark.parametrize("slots", [4, 5, 7, 8])
 def test_each_side_has_at_least_two(slots: int) -> None:
     drawn = names(many(20, 20), slots=slots)
 
@@ -134,13 +134,13 @@ def test_quest_is_certain_to_appear_shortly_before_its_date(main_from: str) -> N
 
     assert frequency([*many(50, 20), soon])["soon"] == 1000
     # It takes one of the slots for work.
-    assert names([*many(50, 20), soon]) == {"soon": 1, "work": 2, "fun": 4}
+    assert names([*many(50, 20), soon]) == {"soon": 1, "work": 2, "fun": 3}
 
 
 def test_board_grows_for_guaranteed_quests() -> None:
     soon = [candidate("soon", WORK, main_from="2027-01-07") for _ in range(5)]
 
-    assert names([*many(20, 20), *soon]) == {"soon": 5, "fun": 4}
+    assert names([*many(20, 20), *soon]) == {"soon": 5, "fun": 3}
 
 
 def test_after_a_lot_of_rest_rather_exploration() -> None:
