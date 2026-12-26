@@ -98,21 +98,34 @@ async def return_instance(
     await logbook.return_instance(session, user, instance_id, now)
 
 
-@router.post(
-    "/instances/{instance_id}/reopen",
-    responses=errors(
-        "instance.not_found",
-        "instance.not_done",
-        "instance.done_on_another_day",
-        "quest.already_open",
-        "quest.deleted",
-    ),
+CANNOT_UNDO = errors(
+    "instance.not_found",
+    "instance.not_done",
+    "instance.done_on_another_day",
+    "quest.already_open",
+    "quest.deleted",
 )
+
+
+@router.post("/instances/{instance_id}/reopen", responses=CANNOT_UNDO)
 async def reopen_instance(
     instance_id: UUID, session: SessionDep, user: CurrentUserDep, now: NowDep
 ) -> LogbookEntry:
     entry = await logbook.reopen_instance(session, user, instance_id, now)
     return LogbookEntry.of(entry, now, calendar_of(user))
+
+
+@router.post(
+    "/instances/{instance_id}/undo-logging",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=CANNOT_UNDO,
+)
+async def undo_logging(
+    instance_id: UUID, session: SessionDep, user: CurrentUserDep, now: NowDep
+) -> None:
+    """As if it had never been logged. Reopening instead leaves the quest in the
+    logbook."""
+    await logbook.undo_logging(session, user, instance_id, now)
 
 
 @router.post(

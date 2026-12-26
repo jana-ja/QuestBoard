@@ -199,6 +199,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/instances/{instance_id}/undo-logging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Logging
+         * @description As if it had never been logged. Reopening instead leaves the quest in the
+         *     logbook.
+         */
+        post: operations["undo_logging_api_instances__instance_id__undo_logging_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/log-afterwards": {
         parameters: {
             query?: never;
@@ -295,23 +316,23 @@ export interface components {
              *       "type": "work"
              *     }
              */
-            side: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            side?: components["schemas"]["Work"] | components["schemas"]["Fun"];
             /**
              * Recurrence
              * @default {
              *       "type": "once"
              *     }
              */
-            recurrence: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            recurrence?: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
             /**
              * Binding
              * @default {
              *       "type": "none"
              *     }
              */
-            binding: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
+            binding?: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
             /** @default m */
-            size: components["schemas"]["Size"];
+            size?: components["schemas"]["Size"];
             /** Visible From */
             visible_from?: string | null;
             /** Due Date */
@@ -1090,6 +1111,62 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LogbookEntry"];
                 };
+            };
+            /** @description `instance.not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `instance.not_done`, `instance.done_on_another_day`, `quest.already_open`, `quest.deleted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `user.not_set_up` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    undo_logging_api_instances__instance_id__undo_logging_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description `instance.not_found` */
             404: {

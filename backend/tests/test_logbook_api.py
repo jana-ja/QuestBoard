@@ -405,6 +405,120 @@ def test_one_time_quest_is_logged_only_once(api: TestClient) -> None:
     assert refusal(api, "log-afterwards", **body) == (409, "quest.already_done")
 
 
+# A minute later than the quest was created, as in real life.
+LATER = NOW + timedelta(minutes=1)
+
+
+def instances(session: Session, quest_id: str) -> list[QuestInstanceRow]:
+    session.rollback()
+    session.expire_all()
+    mine = select(QuestInstanceRow).where(QuestInstanceRow.quest_id == quest_id)
+    return list(session.scalars(mine))
+
+
+@pytest.mark.parametrize(
+    "details", [{}, {"binding": MAIN}, {"recurrence": WEEKLY}, {"recurrence": COOLDOWN}]
+)
+def test_undoing_removes_what_was_new(
+    api: TestClient, session: Session, details: dict[str, Any]
+) -> None:
+    entry = act(api, "log-afterwards", type="new", quest={"name": "Typo", **details})
+
+    act(api, f"instances/{entry['instance_id']}/undo-logging")
+
+    assert logbook(api) == {"open": [], "done_today": []}
+    assert overview(api) == {}
+    assert instances(session, entry["quest_id"]) == []
+
+
+@pytest.mark.parametrize("recurrence", [{"type": "once"}, WEEKLY])
+def test_undoing_puts_an_offer_back_on_the_board(
+    api: TestClient, travel: Callable[[datetime], None], recurrence: dict[str, Any]
+) -> None:
+    quest = create(api, recurrence=recurrence)
+    before = api.get("/api/board").json()
+    travel(LATER)
+    entry = act(api, "log-afterwards", type="existing", quest_id=quest["id"])
+    assert api.get("/api/board").json() != before
+
+    act(api, f"instances/{entry['instance_id']}/undo-logging")
+
+    assert api.get("/api/board").json() == before
+    assert logbook(api) == {"open": [], "done_today": []}
+
+
+def test_undoing_goes_back_to_the_cooldown(
+    api: TestClient, session: Session, travel: Callable[[datetime], None]
+) -> None:
+    quest = create(api, recurrence=THREE_DAYS)
+    act(api, f"instances/{accept(api, quest)}/complete")
+    travel(NOW + timedelta(days=1))
+    entry = act(api, "log-afterwards", type="existing", quest_id=quest["id"])
+
+    act(api, f"instances/{entry['instance_id']}/undo-logging")
+
+    assert logbook(api) == {"open": [], "done_today": []}
+    assert overview(api) == {"Quest": False}
+    [first] = instances(session, quest["id"])
+    assert first.completed_at == NOW
+    travel(NOW + timedelta(days=3))
+    assert overview(api) == {"Quest": True}
+
+
+def test_undoing_leaves_in_the_logbook_what_was_there(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    quest = create(api)
+    accept(api, quest)
+    travel(LATER)
+    log = {"type": "existing", "quest_id": quest["id"]}
+    for minutes in (1, 2):  # the second time after it was logged and reopened
+        travel(NOW + timedelta(minutes=minutes))
+        entry = act(api, "log-afterwards", **log)
+        act(api, f"instances/{entry['instance_id']}/undo-logging")
+        assert logbook(api) == {"open": ["Quest"], "done_today": []}
+
+
+def test_undoing_after_reopening_leaves_it_in_the_logbook(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    quest = create(api)
+    travel(LATER)
+    log = {"type": "existing", "quest_id": quest["id"]}
+    entry = act(api, "log-afterwards", **log)
+    act(api, f"instances/{entry['instance_id']}/reopen")
+    travel(LATER + timedelta(minutes=1))
+    act(api, "log-afterwards", **log)
+
+    act(api, f"instances/{entry['instance_id']}/undo-logging")
+
+    assert logbook(api) == {"open": ["Quest"], "done_today": []}
+
+
+def test_undoing_keeps_a_new_quest_that_was_done_again(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    new = {"name": "Quest", "recurrence": THREE_DAYS}
+    first = act(api, "log-afterwards", type="new", quest=new)
+    travel(LATER)
+    act(api, "log-afterwards", type="existing", quest_id=first["quest_id"])
+
+    act(api, f"instances/{first['instance_id']}/undo-logging")
+
+    assert logbook(api) == {"open": [], "done_today": ["Quest"]}
+
+
+def test_undoing_ends_with_the_logical_day(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    entry = act(api, "log-afterwards", type="new", quest={"name": "Ice cream"})
+    travel(NOW + timedelta(days=1))
+    assert refusal(api, f"instances/{entry['instance_id']}/undo-logging") == (
+        409,
+        "instance.done_on_another_day",
+    )
+
+
 # --- Reading --------------------------------------------------------------------------
 
 

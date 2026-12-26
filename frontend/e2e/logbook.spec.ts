@@ -104,7 +104,11 @@ test('a double click completes only once', async ({ page, api }) => {
   const completed = await api.action(tea.instance_id, 'complete')
   await page.goto('/logbook')
 
-  await page.getByRole('button', { name: 'Abhaken' }).dblclick()
+  // Both clicks come before the page is drawn again.
+  await page.getByRole('button', { name: 'Abhaken' }).evaluate((button: HTMLElement) => {
+    button.click()
+    button.click()
+  })
 
   await expect(page.getByRole('button', { name: 'Rückgängig' })).toBeVisible()
   expect(completed()).toBe(1)

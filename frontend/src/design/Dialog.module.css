@@ -1,0 +1,22 @@
+/* At the top: the keyboard of a phone covers the lower half. */
+.dialog {
+  width: min(32rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: 1rem auto;
+  padding: 0;
+  overflow-y: auto;
+  background: none;
+  border: 0;
+}
+
+.dialog::backdrop {
+  background: var(--backdrop-color);
+}
+
+@media (min-width: 48rem) {
+  .dialog {
+    margin-top: 8dvh;
+    max-height: 84dvh;
+  }
+}

@@ -6,7 +6,6 @@ import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
 import { Note, NoteGrid } from '../design/Note'
-import { Notice } from '../design/Notice'
 import { Sheet } from '../design/Sheet'
 import { formatDate, formatDay } from '../i18n'
 import { View } from '../layout/View'
@@ -22,19 +21,20 @@ import {
 } from '../quest/facts'
 import { Loaded } from '../state/Loaded'
 import { useActions } from '../state/useActions'
-import { useProblemText } from '../state/useProblemText'
 import styles from './BoardView.module.css'
 
 type BoardEntry = Schemas['BoardEntry']
 type Actions = ReturnType<typeof useBoardActions>
 
 function useBoardActions() {
-  return useActions(({ entry }: { entry: BoardEntry }) =>
-    request(
-      api.POST('/api/instances/{instance_id}/accept', {
-        params: { path: { instance_id: entry.instance_id } },
-      }),
-    ),
+  return useActions(
+    ({ entry }: { entry: BoardEntry }) =>
+      request(
+        api.POST('/api/instances/{instance_id}/accept', {
+          params: { path: { instance_id: entry.instance_id } },
+        }),
+      ),
+    ({ entry }) => <Accepted entry={entry} />,
   )
 }
 
@@ -52,7 +52,6 @@ export function BoardView() {
           </>
         )}
       </Loaded>
-      <News actions={actions} />
     </View>
   )
 }
@@ -132,20 +131,12 @@ function Offer({ entry, today, actions, children }: OfferProps) {
   )
 }
 
-/** What the last action did, for a few seconds. */
-function News({ actions: { news } }: { actions: Actions }) {
+function Accepted({ entry }: { entry: BoardEntry }) {
   const { t } = useTranslation()
-  const problemText = useProblemText()
-  if (news === null) {
-    return <Notice />
-  }
-  if (news.type === 'refused') {
-    return <Notice>{problemText(news.error)}</Notice>
-  }
   return (
-    <Notice>
-      {t('board.accepted', { name: news.action.entry.name })}
+    <>
+      {t('board.accepted', { name: entry.name })}
       <Link to="/logbook">{t('board.to_logbook')}</Link>
-    </Notice>
+    </>
   )
 }

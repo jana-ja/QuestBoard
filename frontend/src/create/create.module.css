@@ -1,0 +1,47 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.soft {
+  color: var(--paper-text-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Scrolls on its own, so that everything else stays in reach. */
+.quests {
+  max-height: 36dvh;
+  overflow-y: auto;
+  border-block: 1px solid var(--paper-line);
+}
+
+.quest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.25rem;
+}
+
+.quest + .quest {
+  border-top: 1px solid var(--paper-line);
+}
+
+.quest > div {
+  min-width: 0;
+}
+
+.quest > button {
+  flex: none;
+}

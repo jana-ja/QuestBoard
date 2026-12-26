@@ -24,6 +24,12 @@
   width: 100%;
 }
 
+.onWood {
+  color: var(--button-on-wood-text);
+  background: var(--button-on-wood-color);
+  border-color: var(--button-on-wood-color);
+}
+
 .button:disabled {
   opacity: 0.55;
   cursor: default;
@@ -31,4 +37,8 @@
 
 .button:focus-visible {
   outline-color: var(--button-color);
+}
+
+.onWood:focus-visible {
+  outline-color: var(--button-on-wood-color);
 }
