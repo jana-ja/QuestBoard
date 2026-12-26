@@ -5,7 +5,7 @@ const NO_CONNECTION = 'Der Server ist nicht erreichbar.'
 test('says that it is loading', async ({ page }) => {
   await page.route('**/api/board', () => {}) // never answers
   await page.goto('/board')
-  await expect(page.getByRole('status')).toHaveText('Das Brett wird behängt …')
+  await expect(page.getByRole('status')).toHaveText('Neue Quests werden ans Brett gehängt …')
 })
 
 test('explains that no user is set up', async ({ page, api }) => {

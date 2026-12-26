@@ -12,7 +12,7 @@ export const texts = {
   'side.work': 'Work',
   'side.fun': 'Fun',
 
-  'board.loading': 'Das Brett wird behängt …',
+  'board.loading': 'Neue Quests werden ans Brett gehängt …',
   'board.fixed': 'Regelmäßig',
   'board.pool': 'Heute im Angebot',
   'board.empty': 'Hier hängt gerade nichts.',
