@@ -443,6 +443,11 @@ export interface components {
             is_main: boolean;
             /** Can Return */
             can_return: boolean;
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
             /** Due Date */
             due_date: string | null;
             /** Is Overdue */
@@ -454,6 +459,11 @@ export interface components {
         };
         /** LogbookResponse */
         LogbookResponse: {
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
             /** Open */
             open: components["schemas"]["LogbookEntry"][];
             /** Done Today */
