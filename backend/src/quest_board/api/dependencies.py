@@ -4,9 +4,10 @@ from datetime import UTC, datetime
 from random import Random
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Request
 from sqlalchemy import select
 
+from quest_board.api.errors import unavailable
 from quest_board.config import BalanceSettings, PoolSettings
 from quest_board.db.models import UserRow
 from quest_board.db.session import SessionDep
@@ -34,9 +35,7 @@ async def get_current_user(session: SessionDep) -> UserRow:
     """
     users = (await session.scalars(select(UserRow).limit(2))).all()
     if len(users) != 1:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, detail="user.not_set_up"
-        )
+        raise unavailable("user.not_set_up")
     return users[0]
 
 

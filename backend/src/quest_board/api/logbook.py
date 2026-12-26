@@ -1,13 +1,19 @@
 """The logbook and everything that can be done with the quests in it."""
 
-from typing import Any, assert_never
+from typing import assert_never
 from uuid import UUID
 
 from fastapi import APIRouter, status
 
 from quest_board.api.dependencies import BalanceSettingsDep, CurrentUserDep, NowDep
+from quest_board.api.errors import (
+    INVALID_QUEST,
+    NOT_SET_UP,
+    Responses,
+    documented,
+)
 from quest_board.db.session import SessionDep
-from quest_board.schemas.error import ErrorResponse
+from quest_board.domain.errors import ErrorCode
 from quest_board.schemas.logbook import (
     LogAfterwardsRequest,
     LogbookEntry,
@@ -18,31 +24,16 @@ from quest_board.schemas.logbook import (
 from quest_board.services import logbook
 from quest_board.services.quests import calendar_of
 
-type Responses = dict[int | str, dict[str, Any]]
 
-
-def errors(not_found: str, *conflicts: str) -> Responses:
-    """Documents the codes an action can answer with."""
-    return {
-        status.HTTP_404_NOT_FOUND: {
-            "model": ErrorResponse,
-            "description": f"`{not_found}`",
-        },
-        status.HTTP_409_CONFLICT: {
-            "model": ErrorResponse,
-            "description": ", ".join(f"`{code}`" for code in conflicts),
-        },
-    }
+def errors(not_found: ErrorCode, *conflicts: ErrorCode) -> Responses:
+    return documented(status.HTTP_404_NOT_FOUND, not_found) | documented(
+        status.HTTP_409_CONFLICT, *conflicts
+    )
 
 
 router = APIRouter(
     tags=["logbook"],
-    responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
-            "model": ErrorResponse,
-            "description": "`user.not_set_up`",
-        }
-    },
+    responses=NOT_SET_UP,
 )
 
 
@@ -127,7 +118,7 @@ async def reopen_instance(
 @router.post(
     "/log-afterwards",
     status_code=status.HTTP_201_CREATED,
-    responses=errors("quest.not_found", "quest.already_done"),
+    responses=errors("quest.not_found", "quest.already_done") | INVALID_QUEST,
 )
 async def log_afterwards(
     request: LogAfterwardsRequest,

@@ -312,13 +312,14 @@ export interface components {
             /** Due Date */
             due_date?: string | null;
         };
+        /** @enum {string} */
+        ErrorCode: "health.database_unavailable" | "instance.done_on_another_day" | "instance.not_accepted" | "instance.not_done" | "instance.not_found" | "instance.not_offered" | "quest.already_accepted" | "quest.already_done" | "quest.already_open" | "quest.cannot_return_main" | "quest.deleted" | "quest.not_available" | "quest.not_found" | "user.not_set_up";
         /**
          * ErrorResponse
          * @description Same shape as FastAPI's HTTPException: detail holds a code, not a sentence.
          */
         ErrorResponse: {
-            /** Detail */
-            detail: string;
+            detail: components["schemas"]["ErrorCode"];
         };
         /**
          * Fixed
@@ -380,6 +381,24 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** InvalidQuestDetail */
+        InvalidQuestDetail: {
+            /** Loc */
+            loc: (string | number)[];
+            /** Msg */
+            msg: string;
+            /** Type */
+            type: components["schemas"]["QuestRuleCode"] | string;
+        };
+        /**
+         * InvalidQuestResponse
+         * @description Only for the documentation: FastAPI's own answer to invalid input, but its
+         *     description does not mention the codes for forbidden combinations.
+         */
+        InvalidQuestResponse: {
+            /** Detail */
+            detail: components["schemas"]["InvalidQuestDetail"][];
         };
         /** LogExistingQuest */
         LogExistingQuest: {
@@ -501,6 +520,8 @@ export interface components {
             /** Due Date */
             due_date: string | null;
         };
+        /** @enum {string} */
+        QuestRuleCode: "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
         /**
          * Size
          * @enum {string}
@@ -656,13 +677,13 @@ export interface operations {
                     "application/json": components["schemas"]["QuestResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Invalid input or a forbidden combination */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["InvalidQuestResponse"];
                 };
             };
             /** @description `user.not_set_up` */
@@ -756,13 +777,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Invalid input or a forbidden combination */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["InvalidQuestResponse"];
                 };
             };
             /** @description `user.not_set_up` */
@@ -1133,13 +1154,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Invalid input or a forbidden combination */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["InvalidQuestResponse"];
                 };
             };
             /** @description `user.not_set_up` */

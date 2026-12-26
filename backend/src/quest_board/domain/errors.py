@@ -1,10 +1,54 @@
-"""Errors that a user can cause. The text is a code, the frontend translates it."""
+"""Errors that a user can cause. The text is a code, the frontend translates it.
+
+The codes are listed here so that they end up in openapi.json: the frontend does not
+compile while a code has no translation.
+"""
+
+from typing import Literal, LiteralString
 
 from pydantic import ValidationError
+from pydantic_core import PydanticCustomError
+
+type ErrorCode = Literal[
+    "health.database_unavailable",
+    "instance.done_on_another_day",
+    "instance.not_accepted",
+    "instance.not_done",
+    "instance.not_found",
+    "instance.not_offered",
+    "quest.already_accepted",
+    "quest.already_done",
+    "quest.already_open",
+    "quest.cannot_return_main",
+    "quest.deleted",
+    "quest.not_available",
+    "quest.not_found",
+    "user.not_set_up",
+]
+
+# Combinations that a quest must not have.
+type QuestRuleCode = Literal[
+    "quest.due_date_requires_binding",
+    "quest.due_date_requires_once",
+    "quest.due_within_requires_always",
+    "quest.from_requires_once",
+    "quest.from_requires_work",
+    "quest.fun_cooldown_not_binding",
+    "quest.lifespan_too_long",
+]
+
+
+def broken_rule(code: QuestRuleCode, message: LiteralString) -> PydanticCustomError:
+    """For validators: Pydantic reports it like any other invalid input."""
+    return PydanticCustomError(code, message)
 
 
 class RuleError(Exception):
     """The action is not allowed in the current state."""
+
+    def __init__(self, code: ErrorCode) -> None:
+        super().__init__(code)
+        self.code: ErrorCode = code
 
 
 class InvalidQuestError(Exception):
@@ -17,3 +61,7 @@ class InvalidQuestError(Exception):
 
 class NotFoundError(Exception):
     """It does not exist, or it belongs to somebody else: from outside no difference."""
+
+    def __init__(self, code: ErrorCode) -> None:
+        super().__init__(code)
+        self.code: ErrorCode = code

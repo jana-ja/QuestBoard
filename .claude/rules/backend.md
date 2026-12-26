@@ -22,7 +22,8 @@ uv, Ruff, Pyright (strict), structlog, pytest + pytest-asyncio + Testcontainers.
 - Schichten: Router (HTTP) → Services (Fachlogik) → Repositories/Queries (Datenbank).
   Router enthalten keine Fachlogik.
 - Auswertungen (Balance, Zähler) gern als SQL über SQLAlchemy Core.
-- Fehler an die API als Codes (`quest.cannot_return_main`), nicht als Sätze.
+- Fehler an die API als Codes (`quest.cannot_return_main`), nicht als Sätze. Alle Codes stehen in
+  `domain/errors.py` und kommen von dort in die OpenAPI-Beschreibung.
 - Konfiguration über pydantic-settings und Umgebungsvariablen; Balance- und Pool-Konstanten
   gesammelt in einer Settings-Gruppe.
 - Jede Schemaänderung als Alembic-Migration; Migrationen sind Teil des PRs.

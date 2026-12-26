@@ -13,7 +13,8 @@ from pydantic import (
     model_validator,
     with_config,
 )
-from pydantic_core import PydanticCustomError
+
+from quest_board.domain.errors import broken_rule
 
 
 class Model(BaseModel):
@@ -112,7 +113,7 @@ class Fixed(Model):
     @model_validator(mode="after")
     def _check_lifespan(self) -> Self:
         if self.lifespan and not self.lifespan.fits_into(self.every):
-            raise PydanticCustomError(
+            raise broken_rule(
                 "quest.lifespan_too_long", "lifespan is longer than the interval"
             )
         return self
@@ -179,32 +180,32 @@ class QuestDetails(Model):
         # The database checks the same rules: see QuestRow in db/models.py.
         match self:
             case QuestDetails(side=Fun(), binding=From()):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.from_requires_work", "only work can become binding later"
                 )
             case QuestDetails(recurrence=Cooldown() | Fixed(), binding=From()):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.from_requires_once",
                     "only a one-time quest can become binding later",
                 )
             case QuestDetails(side=Fun(), recurrence=Cooldown(), binding=Always()):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.fun_cooldown_not_binding",
                     "fun is only binding as an appointment or a ritual",
                 )
             case QuestDetails(due_date=date(), binding=NotBinding()):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.due_date_requires_binding", "a side quest has no due date"
                 )
             case QuestDetails(due_date=date(), recurrence=Cooldown() | Fixed()):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.due_date_requires_once",
                     "only a one-time quest has a due date",
                 )
             case QuestDetails(
                 recurrence=Cooldown(due_within=Timespan()), binding=NotBinding()
             ):
-                raise PydanticCustomError(
+                raise broken_rule(
                     "quest.due_within_requires_always",
                     "only a main quest can be due within a timespan",
                 )

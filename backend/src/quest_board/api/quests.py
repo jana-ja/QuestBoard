@@ -1,35 +1,24 @@
-from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, status
 
 from quest_board.api.dependencies import CurrentUserDep, NowDep, PoolSettingsDep
+from quest_board.api.errors import INVALID_QUEST, NOT_SET_UP, documented
 from quest_board.db.session import SessionDep
 from quest_board.domain.quests import QuestChanges
-from quest_board.schemas.error import ErrorResponse
 from quest_board.schemas.quest import CreateQuestRequest, QuestResponse
 from quest_board.services import editing, quests
 
-NOT_FOUND: dict[int | str, dict[str, Any]] = {
-    status.HTTP_404_NOT_FOUND: {
-        "model": ErrorResponse,
-        "description": "`quest.not_found`",
-    }
-}
+NOT_FOUND = documented(status.HTTP_404_NOT_FOUND, "quest.not_found")
 
 router = APIRouter(
     prefix="/quests",
     tags=["quests"],
-    responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
-            "model": ErrorResponse,
-            "description": "`user.not_set_up`",
-        }
-    },
+    responses=NOT_SET_UP,
 )
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED, responses=INVALID_QUEST)
 async def create_quest(
     request: CreateQuestRequest,
     session: SessionDep,
@@ -54,7 +43,7 @@ async def list_quests(
     return [QuestResponse.of(state, today) for state in states]
 
 
-@router.patch("/{quest_id}", responses=NOT_FOUND)
+@router.patch("/{quest_id}", responses=NOT_FOUND | INVALID_QUEST)
 async def update_quest(
     quest_id: UUID,
     changes: QuestChanges,

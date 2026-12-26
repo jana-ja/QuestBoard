@@ -142,11 +142,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Invalid input or a forbidden combination",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidQuestResponse"
                 }
               }
             }
@@ -216,11 +216,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Invalid input or a forbidden combination",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidQuestResponse"
                 }
               }
             }
@@ -748,11 +748,11 @@
             }
           },
           "422": {
-            "description": "Validation Error",
+            "description": "Invalid input or a forbidden combination",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/InvalidQuestResponse"
                 }
               }
             }
@@ -1056,11 +1056,29 @@
         "title": "CreateQuestRequest",
         "description": "With only a name it is a one-time, medium-sized side quest for work."
       },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "health.database_unavailable",
+          "instance.done_on_another_day",
+          "instance.not_accepted",
+          "instance.not_done",
+          "instance.not_found",
+          "instance.not_offered",
+          "quest.already_accepted",
+          "quest.already_done",
+          "quest.already_open",
+          "quest.cannot_return_main",
+          "quest.deleted",
+          "quest.not_available",
+          "quest.not_found",
+          "user.not_set_up"
+        ]
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
-            "type": "string",
-            "title": "Detail"
+            "$ref": "#/components/schemas/ErrorCode"
           }
         },
         "type": "object",
@@ -1185,6 +1203,63 @@
           "status"
         ],
         "title": "HealthResponse"
+      },
+      "InvalidQuestDetail": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Loc"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Msg"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuestRuleCode"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "InvalidQuestDetail"
+      },
+      "InvalidQuestResponse": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/InvalidQuestDetail"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "InvalidQuestResponse",
+        "description": "Only for the documentation: FastAPI's own answer to invalid input, but its\ndescription does not mention the codes for forbidden combinations."
       },
       "LogExistingQuest": {
         "properties": {
@@ -1603,6 +1678,18 @@
           "due_date"
         ],
         "title": "QuestResponse"
+      },
+      "QuestRuleCode": {
+        "type": "string",
+        "enum": [
+          "quest.due_date_requires_binding",
+          "quest.due_date_requires_once",
+          "quest.due_within_requires_always",
+          "quest.from_requires_once",
+          "quest.from_requires_work",
+          "quest.fun_cooldown_not_binding",
+          "quest.lifespan_too_long"
+        ]
       },
       "Size": {
         "type": "string",
