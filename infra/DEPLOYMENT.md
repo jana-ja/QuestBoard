@@ -424,7 +424,7 @@ sudo docker compose up -d --wait
 curl -i https://quest.217-154-117-3.sslip.io/api/health
 ```
 
-Erwartet: `200` und `{"status":"ok"}`. Im Browser zeigt die Startseite nach der Passwortabfrage "Verbindung zum Server: ok".
+Erwartet: `200` und `{"status":"ok"}`. Im Browser erscheint nach der Passwortabfrage das Quest Board, oder der Hinweis, dass noch kein Nutzer eingerichtet ist.
 
 ```bash
 curl -i https://217-154-117-3.sslip.io/healthz
@@ -443,7 +443,7 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | Symptom | Wo nachsehen |
 |---|---|
 | `502` im Browser | `sudo docker compose ps`: Läuft `caddy`? Hängt er am Netz? `sudo docker network inspect edge` |
-| Seite lädt, aber "nicht erreichbar" | `sudo docker compose logs api` |
+| Seite lädt, meldet aber "Der Server ist nicht erreichbar" | `sudo docker compose logs api` |
 | `the migration failed` | Der Grund steht darüber im Log. Bei `lock timeout` war eine Tabelle gerade in Benutzung: Lauf wiederholen |
 | `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
 | `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |

@@ -301,6 +301,9 @@ Eine Bibliothek, die für die Dauer eines Testlaufs echte Dienste als Wegwerf-Co
 **API-Client (typisiert)**
 Eine kleine Bibliothek, über die das Frontend die API aufruft und die dabei Pfade, Parameter und Antworten aus den generierten Typen kennt. Ein Tippfehler im Pfad oder ein falsches Feld fällt schon bei `npm run typecheck` auf. Im Projekt: `openapi-fetch` in `frontend/src/api/client.ts`.
 
+**Browser-Test (End-to-End-Test)**
+Ein Test, der die App in einem echten Browser bedient: Seite öffnen, klicken, prüfen, was zu sehen ist. Im Projekt: Playwright in `frontend/e2e/`; die API ist dabei durch feste Antworten ersetzt (**Mock**), damit die Tests schnell sind und auch Fehlerfälle zeigen können.
+
 **Build**
 Der Schritt, der Quellcode in auslieferbare Dateien übersetzt und bündelt. Im Projekt: `npm run build` erzeugt `frontend/dist/`.
 
@@ -314,7 +317,7 @@ Der Dateiname enthält einen Hash des Inhalts (`index-DTTsnj6E.js`); ändert sic
 Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle. Die CI erzeugt beide Dateien neu und schlägt fehl, wenn das Ergebnis von den eingecheckten abweicht (**Drift**).
 
 **Design Tokens**
-Benannte Gestaltungswerte (Farben, Schriften, Abstände, Hintergründe), die an einer Stelle stehen und überall nur über ihren Namen benutzt werden, im Web meist als CSS-Variablen. Im Projekt: Regel in `.claude/rules/frontend.md`, damit z. B. eine Holztextur später die einfarbige Fläche ersetzt, ohne dass sich Ansichten ändern; umgesetzt mit dem Grundgerüst in M2.
+Benannte Gestaltungswerte (Farben, Schriften, Abstände, Hintergründe), die an einer Stelle stehen und überall nur über ihren Namen benutzt werden, im Web meist als CSS-Variablen. Im Projekt: `frontend/src/design/tokens.css`, damit z. B. eine Holztextur später die einfarbige Fläche ersetzt, ohne dass sich Ansichten ändern.
 
 **Dev-Server mit HMR**
 Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite neu zu laden (Hot Module Replacement). Im Projekt: `npm run dev` (Vite, Port 5173).
@@ -323,10 +326,13 @@ Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite 
 Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das im Compose-Stack Caddy übernimmt (`infra/Caddyfile`). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
 
 **i18n (Internationalisierung)**
-Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); die Struktur mit react-i18next folgt in M2.
+Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); mit react-i18next, alle Texte in `frontend/src/i18n/de.ts`.
+
+**Routing (im Browser)**
+Welche Adresse welche Ansicht zeigt, entscheidet bei einer SPA das Frontend selbst, ohne neue Seite vom Server. Im Projekt: React Router, `/board` und `/logbook` in `frontend/src/App.tsx`.
 
 **Server State**
-Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. der Health-Status oder später das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/health/HealthStatus.tsx`.
+Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/board/BoardView.tsx`.
 
 **SPA (Single Page Application)**
 Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen **SPA-Fallback**: Unbekannte Pfade wie `/board` bekommen `index.html`, sonst gäbe es beim Neuladen einen 404. Im Projekt: `try_files {path} /index.html` in `infra/Caddyfile`.

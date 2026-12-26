@@ -25,7 +25,7 @@ npm run dev
 
 Startet den Vite-Dev-Server mit Hot Reload unter `http://localhost:5173`. Anfragen an `/api`
 leitet er an die API unter `http://127.0.0.1:8000` weiter – die muss dafür laufen (siehe
-`CLAUDE.md`, Abschnitt Befehle). Läuft sie nicht, zeigt die Startseite "nicht erreichbar".
+`CLAUDE.md`, Abschnitt Befehle). Läuft sie nicht, zeigt jede Ansicht eine Fehlermeldung.
 
 ## API-Typen erzeugen
 
@@ -45,13 +45,38 @@ weil er TypeScript 5 braucht, das Frontend selbst aber TypeScript 7 nutzt.
 | `npm run lint` | Linting mit oxlint, inklusive Regeln mit Typinformation; Warnungen zählen als Fehler |
 | `npm run typecheck` | Typprüfung mit TypeScript (strikter Modus) |
 | `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
+| `npm test` | Build, danach die Browser-Tests aus `e2e/` in Handy- und Desktopbreite |
 | `npm run preview` | Den Build aus `dist/` lokal ansehen |
+
+Die Browser-Tests brauchen einmalig (und nach einem Update von Playwright) ihren Browser:
+
+```bash
+npx playwright install --only-shell chromium
+```
+
+Schlägt ein Test fehl, liegt in `test-results/` eine Aufzeichnung. `npx playwright show-trace <datei.zip>`
+zeigt jeden Schritt mit der Seite, wie sie in dem Moment aussah. Aus der CI lässt sich der Bericht
+in der Übersicht des Laufs herunterladen.
+
+## Eine Grafik austauschen
+
+Die Datei neben `src/design/tokens.css` legen und dort das passende Token setzen, z. B.
+`--note-cool-image: url('./note-cool.webp');`. Die Farbe darunter bleibt stehen, sie muss auch ohne
+das Bild einen lesbaren Hintergrund ergeben.
 
 ## Struktur
 
 ```
 src/                 Anwendungscode
-src/api/             Typisierter API-Client und generierte Typen (schema.d.ts)
+src/App.tsx          Welche Adresse welche Ansicht zeigt
+src/api/             Typisierter API-Client, generierte Typen (schema.d.ts), Fehler
+src/board/           Ansicht Quest Board
+src/logbook/         Ansicht Logbuch
+src/layout/          Rahmen um alle Ansichten, Navigation
+src/state/           Anzeige für Laden und Fehler
+src/design/          Design Tokens und Bausteine (Holz, Zettel, Bogen, Siegel, Symbole)
+src/i18n/            Alle Texte (de.ts), Datumsformat
+e2e/                 Browser-Tests
 tools/api-types/     Generator für die API-Typen, eigene Abhängigkeiten
 index.html           Einstiegsseite
 vite.config.ts       Vite-Konfiguration

@@ -7,3 +7,5 @@ import type { components, paths } from './schema'
 export const api = createClient<paths>()
 
 export type Schemas = components['schemas']
+export type ErrorCode = Schemas['ErrorCode']
+export type QuestRuleCode = Schemas['QuestRuleCode']

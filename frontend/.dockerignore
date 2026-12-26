@@ -2,6 +2,8 @@
 node_modules/
 tools/api-types/node_modules/
 dist/
+test-results/
+playwright-report/
 *.local
 Dockerfile
 .dockerignore

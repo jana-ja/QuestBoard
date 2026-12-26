@@ -1,0 +1,11 @@
+.seal {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--seal-mark);
+  background: var(--seal-color) var(--seal-image) center / cover;
+  border-radius: 48% 52% 46% 54% / 53% 47% 54% 46%;
+  box-shadow: var(--seal-rim);
+}

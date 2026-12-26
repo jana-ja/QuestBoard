@@ -1,0 +1,51 @@
+/*
+ * Design tokens: every colour, font, background and shadow of the app.
+ * Components only use these variables, never fixed values.
+ *
+ * To put in a picture later, save it next to this file and set the *-image token:
+ *   --note-cool-image: url('./note-cool.webp');
+ * The *-color below stays: it shows while the picture loads or if it is missing,
+ * so the text has to be readable on it.
+ */
+:root {
+  /* Fonts */
+  --font-title: 'Grenze Gotisch', serif;
+  --font-text: 'Grenze', serif;
+
+  /* Wood: the background of everything */
+  --wood-color: #3b2619;
+  --wood-image: repeating-linear-gradient(90deg, transparent 0 157px, #2a1a10 157px 160px);
+  --wood-size: auto;
+  --wood-text: #fbeed6;
+
+  /* Paper: notes and sheets */
+  --paper-text: #2a1c12;
+  --paper-text-soft: #54422f;
+  --paper-line: #c9b48c;
+
+  --note-cool-color: #d9e4ea;
+  --note-cool-image: none;
+  --note-cool-accent: #1d4a66;
+  --note-warm-color: #f6e0a6;
+  --note-warm-image: none;
+  --note-warm-accent: #75410a;
+  --note-shadow: 0 3px 5px rgb(0 0 0 / 45%);
+
+  --pin-color: #6d6a66;
+  --pin-image: none;
+  --pin-shadow: 0 2px 2px rgb(0 0 0 / 40%);
+
+  --sheet-color: #f5ebd3;
+  --sheet-image: none;
+  --sheet-shadow: 0 4px 8px rgb(0 0 0 / 50%);
+
+  /* Wax seal */
+  --seal-color: #8f1d22;
+  --seal-image: none;
+  --seal-mark: #fff1e6;
+  --seal-rim: inset 0 0 0 4px var(--seal-color), inset 0 0 0 5px var(--seal-mark);
+
+  /* Buttons on paper */
+  --button-color: #2a1c12;
+  --button-text: #fff6e6;
+}
