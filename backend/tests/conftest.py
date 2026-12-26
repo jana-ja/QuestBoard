@@ -66,7 +66,7 @@ class Server:
 def server() -> Iterator[Server]:
     # Same image as in infra/compose.yaml, started once per test run.
     container = (
-        PostgresContainer("postgres:18")
+        PostgresContainer("postgres:18.7")
         .with_volume_mapping(str(REPOSITORY / "infra" / "db"), "/db", "ro")
         .with_env("POSTGRES_OWNER_PASSWORD", "owner")
         .with_env("POSTGRES_API_PASSWORD", "api")
