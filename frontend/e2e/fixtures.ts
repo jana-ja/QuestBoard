@@ -3,6 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import type { ErrorCode, Schemas } from '../src/api/client'
 
 type BoardEntry = Schemas['BoardEntry']
+type Quest = Schemas['QuestResponse']
 type LogbookEntry = Schemas['LogbookEntry']
 
 // A Sunday. The view must take it from the API, not from the clock of the device.
@@ -35,17 +36,41 @@ export class FakeApi {
   }
 
   /** Accepts an action on a quest. Returns how often it was called. */
-  async action(instanceId: string, action: 'accept' | 'complete' | 'return' | 'reopen') {
+  async action(instanceId: string, action: 'accept' | 'complete' | 'return' | 'reopen' | 'undo-logging') {
     let calls = 0
     await this.page.route(`**/api/instances/${instanceId}/${action}`, async (route) => {
       expect(route.request().method()).toBe('POST')
       calls += 1
       // The answer itself is not used, the view reads the logbook again.
-      await (action === 'return'
+      await (action === 'return' || action === 'undo-logging'
         ? route.fulfill({ status: 204 })
         : route.fulfill({ json: logbookEntry({ instance_id: instanceId }) }))
     })
     return () => calls
+  }
+
+  /** The overview. Saves new quests as well and returns what was sent. */
+  async quests(quests: Quest[]) {
+    const created: unknown[] = []
+    await this.page.route('**/api/quests', async (route) => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({ json: quests })
+      }
+      const body = route.request().postDataJSON() as { name: string }
+      created.push(body)
+      return route.fulfill({ status: 201, json: quest({ name: body.name }) })
+    })
+    return created
+  }
+
+  /** Accepts logging, answers with this entry and returns what was sent. */
+  async logAfterwards(entry: LogbookEntry) {
+    const logged: unknown[] = []
+    await this.page.route('**/api/log-afterwards', async (route) => {
+      logged.push(route.request().postDataJSON())
+      await route.fulfill({ status: 201, json: entry })
+    })
+    return logged
   }
 
   async error(path: string, status: number, detail: ErrorCode) {
@@ -84,6 +109,23 @@ export function boardEntry(changes: Partial<BoardEntry> = {}): BoardEntry {
     main_from: null,
     available_until: null,
     times_passed: null,
+    ...changes,
+  }
+}
+
+export function quest(changes: Partial<Quest> = {}): Quest {
+  lastId += 1
+  return {
+    id: `quest-${lastId}`,
+    name: 'Quest',
+    is_main: false,
+    can_accept: true,
+    side: { type: 'work' },
+    recurrence: { type: 'once' },
+    binding: { type: 'none' },
+    size: 'm',
+    visible_from: null,
+    due_date: null,
     ...changes,
   }
 }

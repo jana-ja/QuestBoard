@@ -6,14 +6,12 @@ import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
 import { Icon } from '../design/Icon'
-import { Notice } from '../design/Notice'
 import { Seal } from '../design/Seal'
 import { Sheet } from '../design/Sheet'
 import { formatDay } from '../i18n'
 import { View } from '../layout/View'
 import { Fact, Facts, FunKindFact, SideFact, SizeBadge } from '../quest/facts'
 import { Loaded } from '../state/Loaded'
-import { useProblemText } from '../state/useProblemText'
 import styles from './LogbookView.module.css'
 import { TimeFacts } from './TimeFacts'
 import { type LogbookEntry, useLogbookActions } from './useLogbookActions'
@@ -32,7 +30,6 @@ export function LogbookView() {
       <Loaded query={logbook} loading={t('logbook.loading')}>
         {(content) => <Content content={content} actions={actions} />}
       </Loaded>
-      <News actions={actions} />
     </View>
   )
 }
@@ -145,30 +142,4 @@ function DoneEntry({ entry, actions }: { entry: LogbookEntry; actions: Actions }
       </Button>
     </li>
   )
-}
-
-/** What the last action did, for a few seconds. */
-function News({ actions: { news, act } }: { actions: Actions }) {
-  const { t } = useTranslation()
-  const problemText = useProblemText()
-  if (news === null) {
-    return <Notice />
-  }
-  if (news.type === 'refused') {
-    return <Notice>{problemText(news.error)}</Notice>
-  }
-  const { type, entry } = news.action
-  switch (type) {
-    case 'complete':
-      return (
-        <Notice>
-          {t('logbook.completed', { name: entry.name })}
-          <Button onClick={() => act({ type: 'reopen', entry })}>{t('logbook.undo')}</Button>
-        </Notice>
-      )
-    case 'return':
-      return <Notice>{t('logbook.returned', { name: entry.name })}</Notice>
-    case 'reopen':
-      return <Notice /> // it is back in the list, that says enough
-  }
 }

@@ -55,4 +55,15 @@
   /* Buttons on paper */
   --button-color: #2a1c12;
   --button-text: #fff6e6;
+
+  /* Buttons directly on the wood */
+  --button-on-wood-color: #f5ebd3;
+  --button-on-wood-text: #2a1c12;
+
+  /* Text fields on paper */
+  --field-color: #fffaf0;
+  --field-border: #54422f;
+
+  /* What lies over the page while a dialog is open */
+  --backdrop-color: rgb(20 12 6 / 70%);
 }

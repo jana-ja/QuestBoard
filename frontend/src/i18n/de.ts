@@ -9,6 +9,8 @@ export const texts = {
   'nav.board': 'Quest Board',
   'nav.logbook': 'Logbuch',
 
+  'undo': 'Rückgängig',
+
   'side.work': 'Work',
   'side.fun': 'Fun',
   'fun.rest': 'Rast',
@@ -62,7 +64,6 @@ export const texts = {
   'logbook.complete': 'Abhaken',
   'logbook.return': 'Zurücklegen',
   'logbook.reopen': 'Wieder öffnen',
-  'logbook.undo': 'Rückgängig',
   'logbook.completed': '„{{name}}“ ist erledigt.',
   'logbook.returned': '„{{name}}“ ist zurückgelegt.',
   'logbook.overdue_one': 'Überfällig seit gestern',
@@ -72,6 +73,24 @@ export const texts = {
   'logbook.due': 'Frist: {{day}}',
   'logbook.age_one': 'Seit gestern im Logbuch',
   'logbook.age_other': 'Seit {{count, number}} Tagen im Logbuch',
+
+  'idea.title': 'Neue Idee',
+  'idea.name': 'Was hast du im Kopf?',
+  'idea.hint': 'Wird eine einmalige Side Quest für Work, Größe M.',
+  'idea.save': 'Festhalten',
+  'idea.saved': '„{{name}}“ ist festgehalten.',
+  'idea.close': 'Fertig',
+
+  'log.title': 'Nachtragen',
+  'log.name': 'Was hast du erledigt?',
+  'log.loading': 'Deine Quests werden zusammengesucht …',
+  'log.existing': 'Deine Quests',
+  'log.nothing_found': 'Keine deiner Quests passt dazu.',
+  'log.done': 'Erledigt',
+  'log.new': '„{{name}}“ neu eintragen als:',
+  'log.close': 'Schließen',
+  'log.logged': '„{{name}}“ ist nachgetragen.',
+  'log.undone': '„{{name}}“ ist doch nicht nachgetragen.',
 
   'not_found.title': 'Hier endet der Weg',
   'not_found.text': 'Diese Seite gibt es nicht.',
