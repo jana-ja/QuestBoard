@@ -20,7 +20,6 @@ export const texts = {
   'quest.main': 'Main Quest',
   'quest.side': 'Side Quest',
   'quest.main_from': 'Main ab {{day}}',
-  'quest.visible_from': 'Erscheint ab {{day}}',
   'quest.due': 'Frist: {{day}}',
   'quest.available_today': 'Nur noch heute',
   'quest.available': 'Noch bis {{day}}',
@@ -160,6 +159,13 @@ export const texts = {
   'log.close': 'Schließen',
   'log.logged': '„{{name}}“ ist nachgetragen.',
   'log.undone': '„{{name}}“ ist doch nicht nachgetragen.',
+
+  // Why a quest cannot be accepted now
+  'blocked.accepted': 'Liegt im Logbuch',
+  'blocked.done': 'Schon erledigt',
+  'blocked.postponed': 'Erscheint ab {{day}}',
+  'blocked.cooldown': 'Wieder da ab {{day}}',
+  'blocked.next_occurrence': 'Nächstes Mal am {{day}}',
 
   'overview.loading': 'Deine Quests werden zusammengesucht …',
   'overview.empty': 'Du hast noch keine Quests.',

@@ -8,6 +8,7 @@ from quest_board.domain.calendar import (
     UserCalendar,
     add,
     current_occurrence,
+    next_occurrence_day,
 )
 from quest_board.domain.quests import Fixed, Timespan, TimeUnit
 
@@ -98,3 +99,17 @@ def test_current_occurrence(
     assert current_occurrence(fixed, date.fromisoformat(today)) == (
         expected and Occurrence(*map(date.fromisoformat, expected))
     )
+
+
+@pytest.mark.parametrize(
+    ("today", "expected"),
+    [
+        (date(2027, 1, 30), date(2027, 1, 31)),  # before the first time
+        (date(2027, 1, 31), date(2027, 2, 28)),  # not the one of today
+        (date(2027, 2, 27), date(2027, 2, 28)),
+        (date(2027, 2, 28), date(2027, 3, 31)),
+    ],
+)
+def test_next_occurrence_is_after_today(today: date, expected: date) -> None:
+    fixed = Fixed(every=span(1, "months"), anchor=date(2027, 1, 31))
+    assert next_occurrence_day(fixed, today) == expected

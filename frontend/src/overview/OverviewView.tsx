@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import { api } from '../api/client'
 import { request } from '../api/request'
-import { useBoard } from '../board/useBoard'
 import { Button } from '../design/Button'
 import { Dialog } from '../design/Dialog'
 import { Sheet } from '../design/Sheet'
@@ -12,6 +11,7 @@ import { View } from '../layout/View'
 import { Accepted } from '../quest/Accepted'
 import styles from '../quest/entry.module.css'
 import {
+  Badge,
   Fact,
   Facts,
   FunKindFact,
@@ -110,9 +110,7 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
 
 function QuestFacts({ quest }: { quest: Quest }) {
   const { t } = useTranslation()
-  const today = useBoard().data?.today
-  const { side, binding, visible_from, due_date } = quest
-  const isWaiting = visible_from !== null && (today === undefined || visible_from > today)
+  const { side, binding, blocked, due_date } = quest
   return (
     <Facts>
       <Fact>{t(quest.is_main ? 'quest.main' : 'quest.side')}</Fact>
@@ -120,11 +118,13 @@ function QuestFacts({ quest }: { quest: Quest }) {
       <FunKindFact side={side} />
       <RecurrenceFact recurrence={quest.recurrence} />
       {binding.type === 'from' && !quest.is_main && <MainFromFact day={binding.date} />}
-      {isWaiting && (
-        <Fact tone="soft">{t('quest.visible_from', { day: formatDate(visible_from) })}</Fact>
-      )}
       {due_date !== null && (
         <Fact tone="soft">{t('quest.due', { day: formatDate(due_date) })}</Fact>
+      )}
+      {blocked && (
+        <Badge>
+          {t(`blocked.${blocked.reason}`, { day: blocked.until ? formatDate(blocked.until) : '' })}
+        </Badge>
       )}
     </Facts>
   )

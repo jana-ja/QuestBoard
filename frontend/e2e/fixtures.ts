@@ -3,7 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test'
 import type { ErrorCode, Schemas } from '../src/api/client'
 
 type BoardEntry = Schemas['BoardEntry']
-type Quest = Schemas['QuestResponse']
+export type Quest = Schemas['QuestResponse']
 type LogbookEntry = Schemas['LogbookEntry']
 
 // A Sunday. The view must take it from the API, not from the clock of the device.
@@ -158,6 +158,7 @@ export function quest(changes: Partial<Quest> = {}): Quest {
     name: 'Quest',
     is_main: false,
     can_accept: true,
+    blocked: null,
     side: { type: 'work' },
     recurrence: { type: 'once' },
     binding: { type: 'none' },

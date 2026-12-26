@@ -843,6 +843,43 @@
         "type": "object",
         "title": "Always"
       },
+      "BlockReason": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "done",
+          "postponed",
+          "cooldown",
+          "next_occurrence"
+        ],
+        "title": "BlockReason"
+      },
+      "BlockResponse": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/BlockReason"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "until"
+        ],
+        "title": "BlockResponse",
+        "description": "Why a quest cannot be accepted now, and the first day on which that is over."
+      },
       "BoardEntry": {
         "properties": {
           "instance_id": {
@@ -1659,6 +1696,16 @@
             "type": "boolean",
             "title": "Can Accept"
           },
+          "blocked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlockResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "side": {
             "oneOf": [
               {
@@ -1755,6 +1802,7 @@
           "name",
           "is_main",
           "can_accept",
+          "blocked",
           "side",
           "recurrence",
           "binding",

@@ -1,6 +1,8 @@
 import type { Page } from '@playwright/test'
 
-import { boardEntry, expect, logbookEntry, quest, test } from './fixtures'
+import { boardEntry, expect, logbookEntry, quest, test, type Quest } from './fixtures'
+
+type Reason = NonNullable<Quest['blocked']>['reason']
 
 const cellar = quest({ name: 'Keller aufräumen' })
 const tax = quest({
@@ -10,6 +12,7 @@ const tax = quest({
   visible_from: '2027-01-10',
   due_date: '2027-07-31',
   can_accept: false,
+  blocked: { reason: 'postponed', until: '2027-01-10' },
 })
 const walk = quest({
   name: 'Spaziergang',
@@ -21,6 +24,7 @@ const walk = quest({
     lifespan: { amount: 2, unit: 'days' },
   },
   can_accept: false,
+  blocked: { reason: 'next_occurrence', until: '2027-01-03' },
 })
 
 test.beforeEach(async ({ api }) => {
@@ -57,6 +61,30 @@ test('lists all quests with their details', async ({ page, api }) => {
   }
 })
 
+test('says why a quest cannot be accepted', async ({ page, api }) => {
+  const blocked = (name: string, reason: Reason, until: string | null) =>
+    quest({ name, can_accept: false, blocked: { reason, until } })
+  await api.quests([
+    cellar,
+    blocked('Bad', 'accepted', null),
+    blocked('Auto', 'cooldown', '2027-01-04'),
+    walk,
+    tax,
+  ])
+  await page.goto('/quests')
+
+  for (const [name, reason] of [
+    ['Bad', 'Liegt im Logbuch'],
+    ['Auto', 'Wieder da ab 4. Januar'],
+    ['Spaziergang', 'Nächstes Mal am 3. Januar'],
+    ['Steuer', 'Erscheint ab 10. Januar'],
+  ] as const) {
+    await expect(row(page, name).getByText(reason, { exact: true })).toBeVisible()
+    await expect(button(page, name, 'Annehmen')).toHaveCount(0)
+  }
+  await expect(row(page, 'Keller').getByText(/Logbuch|ab |am /)).toHaveCount(0)
+})
+
 test('accepts only what the API allows', async ({ page, api }) => {
   await api.quests([cellar, tax])
   const accepted = await api.acceptQuest(cellar.id)
@@ -64,10 +92,14 @@ test('accepts only what the API allows', async ({ page, api }) => {
   await expect(button(page, 'Keller', 'Annehmen')).toBeVisible()
   await expect(button(page, 'Steuer', 'Annehmen')).toHaveCount(0)
 
-  await api.quests([{ ...cellar, can_accept: false }, tax])
+  await api.quests([
+    { ...cellar, can_accept: false, blocked: { reason: 'accepted', until: null } },
+    tax,
+  ])
   await button(page, 'Keller', 'Annehmen').click()
   await expect(page.getByRole('status')).toContainText('„Keller aufräumen“ liegt jetzt im Logbuch.')
   await expect(button(page, 'Keller', 'Annehmen')).toHaveCount(0)
+  await expect(row(page, 'Keller')).toContainText('Liegt im Logbuch')
   expect(accepted()).toBe(1)
 })
 

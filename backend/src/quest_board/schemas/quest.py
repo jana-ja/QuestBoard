@@ -4,7 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel
 
-from quest_board.domain.appearance import is_main
+from quest_board.domain.appearance import BlockReason, is_main
 from quest_board.domain.quests import (
     Binding,
     NotBinding,
@@ -27,11 +27,19 @@ class CreateQuestRequest(QuestDetails):
     size: Size = Size.M
 
 
+class BlockResponse(BaseModel):
+    """Why a quest cannot be accepted now, and the first day on which that is over."""
+
+    reason: BlockReason
+    until: date | None
+
+
 class QuestResponse(BaseModel):
     id: UUID
     name: str
     is_main: bool
     can_accept: bool
+    blocked: BlockResponse | None
     side: Side
     recurrence: Recurrence
     binding: Binding
@@ -41,12 +49,15 @@ class QuestResponse(BaseModel):
 
     @classmethod
     def of(cls, state: QuestState, today: date) -> Self:
-        quest = state.quest
+        quest, blocked = state
         return cls(
             id=quest.id,
             name=quest.name,
             is_main=is_main(quest, today),
-            can_accept=state.can_accept,
+            can_accept=blocked is None,
+            blocked=BlockResponse(reason=blocked.reason, until=blocked.until)
+            if blocked
+            else None,
             side=quest.side,
             recurrence=quest.recurrence,
             binding=quest.binding,
