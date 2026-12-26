@@ -21,4 +21,5 @@ openapi-fetch, react-i18next.
 - Atmosphäre: Mittelalter-RPG, verspielt, aber lesbar. Abhak-Moment mit Animation und
   Geräusch. Gestaltungsrichtung und Texte sind Produktfragen → [PO] fragen.
 - Mobile first (ab 360 px), PWA installierbar.
+- Ändert ein PR die Oberfläche, zeigt er Screenshots in Handy- und Desktopbreite.
 - Fremde Grafiken, Icons, Schriften, Geräusche nur mit passender Lizenz; Quelle im PR nennen.
