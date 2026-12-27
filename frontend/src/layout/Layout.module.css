@@ -58,7 +58,7 @@
   }
 }
 
-/* Set by NavLink */
+/* Set by ViewLink */
 .nav a[aria-current='page'] {
   border-bottom-color: currentColor;
 }

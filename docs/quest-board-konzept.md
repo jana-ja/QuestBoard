@@ -373,6 +373,8 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 | Cooldown läuft noch | erster Tag danach (gilt auch "Erscheint ab", zählt der spätere Tag) |
 | Turnus-Quest ist gerade nicht auf dem Board | Beginn des nächsten Zeitraums |
 
+**Zurück** (Zurück-Geste am Handy oder Taste im Browser) führt aus jeder anderen Ansicht zum Quest Board und von dort aus der App, egal wie oft man vorher gewechselt hat. Bei offenem Dialog schließt es nur den Dialog; Eingaben darin gehen verloren, wie beim Abbrechen.
+
 ### Aufbau des Boards
 
 **Linke Seite: feste Quests.** Alle Side Quests mit festem Turnus, die gerade fällig sind, werden vollständig angezeigt (Work und Fun, also auch Rituale).

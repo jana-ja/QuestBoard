@@ -2,11 +2,12 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 import styles from './Dialog.module.css'
 import { Sheet } from './Sheet'
+import { useBackCloses } from './useBackCloses'
 
 interface DialogProps {
   title: string
   open: boolean
-  /** Also called for the Escape key and the back gesture. */
+  /** Also called for the Escape key and for going back. */
   onClose: () => void
   children: ReactNode
 }
@@ -18,6 +19,7 @@ interface DialogProps {
 export function Dialog({ title, open, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  useBackCloses(open, onClose)
 
   useEffect(() => {
     const dialog = ref.current

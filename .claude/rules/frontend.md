@@ -22,6 +22,8 @@ openapi-fetch, react-i18next, Playwright.
     `npm run api:generate`, dann den deutschen Text ergänzen – vorher ist die Typprüfung rot.
 - Neue Ansicht: Route in `src/App.tsx`, Rahmen `View`, Daten über `request(api.…)` und `Loaded`
   (zeigt Laden, Fehler und "Erneut versuchen").
+- Links zwischen Ansichten mit `ViewLink`, Wechsel im Code mit `useGoToView`, nie direkt mit `Link` oder `navigate`:
+  sonst stimmt der Weg der Zurück-Geste nicht mehr.
 - Browser-Tests in `e2e/` prüfen, was Nutzer sehen und tun, und suchen Elemente über Rolle und Text.
   Die API ist dort durch `FakeApi` ersetzt, getypt mit den generierten Typen.
 - Atmosphäre: Mittelalter-RPG, verspielt, aber lesbar. Abhak-Moment mit Animation und

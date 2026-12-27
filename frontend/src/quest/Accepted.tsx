@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+
+import { ViewLink } from '../layout/ViewLink'
 
 /** Tells where an accepted quest is now. */
 export function Accepted({ entry }: { entry: { name: string } }) {
@@ -7,7 +8,7 @@ export function Accepted({ entry }: { entry: { name: string } }) {
   return (
     <>
       {t('board.accepted', { name: entry.name })}
-      <Link to="/logbook">{t('board.to_logbook')}</Link>
+      <ViewLink to="/logbook">{t('board.to_logbook')}</ViewLink>
     </>
   )
 }
