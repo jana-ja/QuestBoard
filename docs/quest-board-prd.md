@@ -184,7 +184,7 @@ PostgreSQL (aktuelle stabile Hauptversion).
 | Reverse Proxy, HTTPS | Caddy (automatische Zertifikate); optional vorher einmal Nginx mit manuellem Zertifikat zum Lernen |
 | Code und CI/CD | GitHub, GitHub Actions |
 | Container-Registry | GitHub Container Registry |
-| Backups | Verschlüsselte `pg_dump`-Sicherungen auf S3-kompatiblen Speicher bei einem anderen Anbieter oder in einer anderen Region |
+| Backups | Verschlüsselte `pg_dump`-Sicherungen auf S3-kompatiblem Speicher bei Backblaze B2 in der EU (ADR-0005) |
 | Überwachung | Externer Uptime-Check; Logs über Docker |
 | Später | Terraform (oder OpenTofu), Monitoring mit Metriken und zentralem Logging, Staging, Cloud-Anbieter |
 
@@ -360,7 +360,6 @@ Die `CLAUDE.md` enthält mindestens:
 
 ## 14. Offene Punkte
 
-- Backup-Ziel (Entscheidung in M3)
 - Eigene Domain: zurückgestellt, solange die App nicht mit anderen geteilt wird (#52). Bis dahin läuft die Seite unter `sslip.io`
 - Konstanten der Pool-Ziehung (Testphase)
 - Levelkurve und Höhe des Harmonie-Bonus
