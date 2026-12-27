@@ -9,11 +9,11 @@ import { Question } from '../design/Question'
 import {
   bindingsFor,
   EMPTY_DRAFT,
+  RECURRENCES,
+  SIDES,
   toRequest,
   type BindingType,
   type Draft,
-  type RecurrenceType,
-  type SideType,
 } from '../quest/draft'
 import { QuestForm } from '../quest/QuestForm'
 import { useShowNews } from '../state/newsContext'
@@ -22,9 +22,6 @@ import { useSingleMutation } from '../state/useSingleMutation'
 import styles from './create.module.css'
 
 type Step = 'side' | 'recurrence' | 'binding' | 'details'
-
-const SIDES: SideType[] = ['work', 'fun']
-const RECURRENCES: RecurrenceType[] = ['once', 'fixed', 'cooldown']
 
 /** Three questions, each depends on the ones before. Then the details. */
 export function QuestWizard({ onClose }: { onClose: () => void }) {

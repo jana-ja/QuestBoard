@@ -41,6 +41,7 @@ def test_only_a_name_is_enough(api: TestClient) -> None:
         "name": "Call grandma",
         "is_main": False,
         "can_accept": True,
+        "blocked": None,
         "side": {"type": "work"},
         "recurrence": {"type": "once"},
         "binding": {"type": "none"},

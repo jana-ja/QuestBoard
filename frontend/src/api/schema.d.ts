@@ -252,6 +252,20 @@ export interface components {
              */
             type: "always";
         };
+        /**
+         * BlockReason
+         * @enum {string}
+         */
+        BlockReason: "accepted" | "done" | "postponed" | "cooldown" | "next_occurrence";
+        /**
+         * BlockResponse
+         * @description Why a quest cannot be accepted now, and the first day on which that is over.
+         */
+        BlockResponse: {
+            reason: components["schemas"]["BlockReason"];
+            /** Until */
+            until: string | null;
+        };
         /** BoardEntry */
         BoardEntry: {
             /**
@@ -544,6 +558,7 @@ export interface components {
             is_main: boolean;
             /** Can Accept */
             can_accept: boolean;
+            blocked: components["schemas"]["BlockResponse"] | null;
             /** Side */
             side: components["schemas"]["Work"] | components["schemas"]["Fun"];
             /** Recurrence */

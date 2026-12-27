@@ -17,6 +17,7 @@ export function Layout() {
             <nav aria-label={t('nav.label')} className={styles.nav}>
               <NavLink to="/board">{t('nav.board')}</NavLink>
               <NavLink to="/logbook">{t('nav.logbook')}</NavLink>
+              <NavLink to="/quests">{t('nav.quests')}</NavLink>
             </nav>
             <QuickActions />
           </div>

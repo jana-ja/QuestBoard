@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Schemas } from '../api/client'
 import { Icon, type IconName } from '../design/Icon'
-import { formatDay } from '../i18n'
+import { formatDate, formatDay } from '../i18n'
 import styles from './facts.module.css'
 
 /** Small facts about a quest: a symbol, and always the word as well. */
@@ -88,6 +88,12 @@ export function RecurrenceFact({ recurrence }: { recurrence: Schemas['BoardEntry
       )
     }
   }
+}
+
+/** The day on which a side quest turns into a main quest. */
+export function MainFromFact({ day }: { day: string }) {
+  const { t } = useTranslation()
+  return <Fact icon="crown">{t('quest.main_from', { day: formatDate(day) })}</Fact>
 }
 
 /** A remark in a dashed frame. */

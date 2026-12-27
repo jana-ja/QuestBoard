@@ -10,6 +10,7 @@ import { Seal } from '../design/Seal'
 import { Sheet } from '../design/Sheet'
 import { formatDay } from '../i18n'
 import { View } from '../layout/View'
+import entryStyles from '../quest/entry.module.css'
 import { Fact, Facts, FunKindFact, SideFact, SizeBadge } from '../quest/facts'
 import { Loaded } from '../state/Loaded'
 import styles from './LogbookView.module.css'
@@ -93,7 +94,7 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
   const { t } = useTranslation()
   const busy = actions.isBusy(entry)
   return (
-    <li className={styles.entry}>
+    <li className={entryStyles.entry}>
       {entry.is_main ? (
         <Seal />
       ) : (
@@ -101,8 +102,8 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
           <Icon name={entry.side.type === 'work' ? 'sword' : 'lute'} />
         </span>
       )}
-      <div className={styles.about}>
-        <div className={styles.name}>
+      <div className={entryStyles.about}>
+        <div className={entryStyles.name}>
           <h3>{entry.name}</h3>
           <SizeBadge size={entry.size} />
         </div>
@@ -113,7 +114,7 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
           <TimeFacts entry={entry} today={today} />
         </Facts>
       </div>
-      <div className={styles.actions}>
+      <div className={entryStyles.actions}>
         {entry.can_return && (
           <Button quiet icon="back" disabled={busy} onClick={() => actions.act({ type: 'return', entry })}>
             {t('logbook.return')}
@@ -130,8 +131,8 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
 function DoneEntry({ entry, actions }: { entry: LogbookEntry; actions: Actions }) {
   const { t } = useTranslation()
   return (
-    <li className={styles.entry}>
-      <div className={styles.about}>
+    <li className={entryStyles.entry}>
+      <div className={entryStyles.about}>
         <s className={styles.soft}>{entry.name}</s>
         <Facts>
           <SideFact side={entry.side} />

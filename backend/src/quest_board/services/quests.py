@@ -13,7 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from quest_board.config import PoolSettings
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
-from quest_board.domain.appearance import Appearance, appearance, can_accept, due_at
+from quest_board.domain.appearance import (
+    Appearance,
+    Block,
+    appearance,
+    blocked_by,
+    can_accept,
+    due_at,
+)
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.errors import NotFoundError
 from quest_board.domain.instances import OPEN, Origin, Status
@@ -23,7 +30,7 @@ from quest_board.services.pool import slots_used
 
 class QuestState(NamedTuple):
     quest: Quest
-    can_accept: bool
+    blocked: Block | None  # None if it can be accepted
 
 
 def calendar_of(user: UserRow) -> UserCalendar:
@@ -56,7 +63,7 @@ async def create_quest(
         instance = build_offer(row, now, calendar_of(user))
         session.add(instance)
     open_status = instance.status if instance else None
-    state = QuestState(quest, can_accept(quest, open_status, None, today))
+    state = QuestState(quest, blocked_by(quest, open_status, None, today))
     # Both or none: quest and instance are one transaction.
     await session.commit()
     return state
@@ -147,7 +154,7 @@ async def list_quests(
         if isinstance(quest.recurrence, Once) and done_at and status is None:
             continue
         done_day = calendar.day_of(done_at) if done_at else None
-        states.append(QuestState(quest, can_accept(quest, status, done_day, today)))
+        states.append(QuestState(quest, blocked_by(quest, status, done_day, today)))
     return states
 
 

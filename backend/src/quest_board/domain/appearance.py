@@ -1,9 +1,15 @@
 """When a quest appears and where: on the board or in the logbook."""
 
 from datetime import date, datetime
+from enum import StrEnum
 from typing import NamedTuple, assert_never
 
-from quest_board.domain.calendar import UserCalendar, add, current_occurrence
+from quest_board.domain.calendar import (
+    UserCalendar,
+    add,
+    current_occurrence,
+    next_occurrence_day,
+)
 from quest_board.domain.instances import Status
 from quest_board.domain.quests import (
     Always,
@@ -100,20 +106,54 @@ def due_at(
     return calendar.end_of(due_day) if due_day else None
 
 
+class BlockReason(StrEnum):
+    ACCEPTED = "accepted"  # already in the logbook
+    DONE = "done"  # a one-time quest that is completed
+    POSTPONED = "postponed"  # "visible_from" is still to come
+    COOLDOWN = "cooldown"
+    NEXT_OCCURRENCE = "next_occurrence"  # a fixed schedule, not on the board now
+
+
+class Block(NamedTuple):
+    """Why a quest cannot be taken into the logbook now."""
+
+    reason: BlockReason
+    until: date | None = None  # the first day on which this is over
+
+
+def blocked_by(
+    quest: QuestDetails, open_status: Status | None, last_done: date | None, today: date
+) -> Block | None:
+    """What keeps the quest from being accepted now, None if nothing does."""
+    if open_status is not None:
+        if open_status is Status.OFFERED:
+            return None
+        return Block(BlockReason.ACCEPTED)
+
+    postponed = (
+        Block(BlockReason.POSTPONED, quest.visible_from)
+        if quest.visible_from and today < quest.visible_from
+        else None
+    )
+    match quest.recurrence:
+        case Once():
+            return Block(BlockReason.DONE) if last_done else postponed
+        case Cooldown(after=after):
+            back = add(last_done, after) if last_done else today
+            if back <= today or (quest.visible_from and back <= quest.visible_from):
+                return postponed
+            return Block(BlockReason.COOLDOWN, back)  # the later of the two
+        case Fixed() as fixed:
+            # Only while an occurrence is on the board, and then it has an instance.
+            return postponed or Block(
+                BlockReason.NEXT_OCCURRENCE, next_occurrence_day(fixed, today)
+            )
+        case _ as unreachable:
+            assert_never(unreachable)
+
+
 def can_accept(
     quest: QuestDetails, open_status: Status | None, last_done: date | None, today: date
 ) -> bool:
     """Whether the quest can be taken into the logbook now."""
-    if open_status is not None:
-        return open_status is Status.OFFERED
-    if quest.visible_from and today < quest.visible_from:
-        return False
-    match quest.recurrence:
-        case Once():
-            return last_done is None
-        case Cooldown(after=after):
-            return last_done is None or add(last_done, after) <= today
-        case Fixed():
-            return False  # only while an occurrence is on the board
-        case _ as unreachable:
-            assert_never(unreachable)
+    return blocked_by(quest, open_status, last_done, today) is None

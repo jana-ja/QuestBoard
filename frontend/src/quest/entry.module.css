@@ -1,0 +1,61 @@
+/* One quest in a list on a sheet of paper */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.9rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--paper-line);
+}
+
+.about {
+  flex: 1 1 8rem;
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+/* The button to accept or the reason why there is none, always equally wide */
+.accept {
+  width: 6.9rem;
+}
+
+/* As big as the button it replaces, but clearly not a button */
+.reason {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--paper-text);
+  border: 1px dashed currentColor;
+}
+
+/* Three buttons next to each other on a phone */
+@media (max-width: 47.99rem) {
+  .actions {
+    gap: 0.4rem;
+  }
+
+  .actions button {
+    padding-inline: 0.7rem;
+  }
+}

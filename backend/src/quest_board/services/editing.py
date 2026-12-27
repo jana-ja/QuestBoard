@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, UserRow
-from quest_board.domain.appearance import appearance, can_accept, due_at, is_main
+from quest_board.domain.appearance import appearance, blocked_by, due_at, is_main
 from quest_board.domain.editing import (
     apply_changes,
     is_postponed,
@@ -92,7 +92,7 @@ async def update_quest(
         accept(instance, now, Origin.AUTO_LOGBOOK)
 
     open_status = instance.status if instance else None
-    state = QuestState(read_quest(row), can_accept(new, open_status, last_done, today))
+    state = QuestState(read_quest(row), blocked_by(new, open_status, last_done, today))
     await session.commit()
     return state
 

@@ -68,6 +68,14 @@ def current_occurrence(fixed: Fixed, today: date) -> Occurrence | None:
     return Occurrence(first_day, end) if today < end else None
 
 
+def next_occurrence_day(fixed: Fixed, today: date) -> date:
+    """The first day of the next occurrence, not counting one that is alive today."""
+    if today < fixed.anchor:
+        return fixed.anchor
+    times = _elapsed(fixed.anchor, today, fixed.every)
+    return add(fixed.anchor, fixed.every, times + 1)
+
+
 def _elapsed(start: date, end: date, span: Timespan) -> int:
     """How many whole timespans fit between two days."""
     match span.unit:

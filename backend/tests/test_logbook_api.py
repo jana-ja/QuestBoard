@@ -22,6 +22,7 @@ from .conftest import NOW
 from .test_quest_rules import COOLDOWN, FUN, MAIN, WEEKLY
 from .test_quests_api import create
 
+EDITABLE = {"name", "side", "recurrence", "binding", "size", "due_date"}
 THREE_DAYS = {"type": "cooldown", "after": {"amount": 3, "unit": "days"}}
 
 
@@ -602,3 +603,86 @@ def test_two_clicks_at_the_same_time_count_once(
 
     assert both_waited
     assert sorted(click.result().status_code for click in clicks) == [200, 409]
+
+
+# --- Why a quest cannot be accepted ---------------------------------------------------
+
+
+def blocked(api: TestClient) -> tuple[str, str | None] | None:
+    """What the overview says about the only quest."""
+    [quest] = api.get("/api/quests").json()
+    assert quest["can_accept"] is (quest["blocked"] is None)
+    return quest["blocked"] and (quest["blocked"]["reason"], quest["blocked"]["until"])
+
+
+def test_accepted_quest_is_in_the_logbook(api: TestClient) -> None:
+    quest = create(api)
+    assert blocked(api) is None
+
+    instance = accept(api, quest)
+    assert blocked(api) == ("accepted", None)
+
+    act(api, f"instances/{instance}/return")
+    assert blocked(api) is None
+
+
+def test_quest_in_its_cooldown_says_when_it_is_back(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    quest = create(api, recurrence=THREE_DAYS)
+    act(api, f"instances/{accept(api, quest)}/complete")
+    assert blocked(api) == ("cooldown", "2027-01-08")
+
+    travel(NOW + timedelta(days=3))
+    assert blocked(api) is None
+
+
+@pytest.mark.parametrize(
+    ("visible_from", "expected"),
+    [
+        ("2027-01-07", ("cooldown", "2027-01-08")),
+        ("2027-01-08", ("postponed", "2027-01-08")),
+        ("2027-01-20", ("postponed", "2027-01-20")),
+    ],
+)
+def test_the_later_of_cooldown_and_postponing_counts(
+    api: TestClient, visible_from: str, expected: tuple[str, str]
+) -> None:
+    quest = create(api, recurrence=THREE_DAYS)
+    act(api, f"instances/{accept(api, quest)}/complete")
+
+    changes = {"recurrence": THREE_DAYS, "visible_from": visible_from}
+    body = {k: v for k, v in quest.items() if k in EDITABLE} | changes
+    response = api.patch(f"/api/quests/{quest['id']}", json=body)
+
+    assert response.is_success, response.text
+    assert blocked(api) == expected
+
+
+@pytest.mark.parametrize("recurrence", [{"type": "once"}, WEEKLY])
+def test_postponed_quest_says_when_it_appears(
+    api: TestClient, recurrence: dict[str, Any]
+) -> None:
+    create(api, recurrence=recurrence, visible_from="2027-01-20")
+    assert blocked(api) == ("postponed", "2027-01-20")
+
+
+def test_fixed_quest_says_when_it_comes_again(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    recurrence = WEEKLY | {
+        "anchor": "2027-01-06",
+        "lifespan": {"amount": 2, "unit": "days"},
+    }
+    quest = create(api, recurrence=recurrence)
+    assert blocked(api) == ("next_occurrence", "2027-01-06")  # tomorrow
+
+    travel(NOW + timedelta(days=1))
+    assert blocked(api) is None  # on the board
+    act(api, f"instances/{accept(api, quest)}/complete")
+    assert blocked(api) == ("next_occurrence", "2027-01-13")
+
+    travel(NOW + timedelta(days=8))
+    assert blocked(api) is None
+    travel(NOW + timedelta(days=10))  # not accepted and gone from the board
+    assert blocked(api) == ("next_occurrence", "2027-01-20")

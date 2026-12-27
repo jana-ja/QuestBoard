@@ -339,6 +339,15 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - **Quest Board:** das Angebot. Hier nimmt man Side Quests bewusst an.
 - **Logbuch:** alles, wozu man sich verpflichtet hat: automatisch gesetzte Main Quests und angenommene Side Quests. Zeigt offene und heute erledigte Quests. Wenn das Logbuch abgehakt ist, ist der Tag geschafft, auch wenn das Board nicht leer ist.
 
+Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und Löschen. Lässt sich eine Quest gerade nicht annehmen, steht der Grund dabei:
+
+| Grund | Tag dazu |
+|---|---|
+| liegt schon im Logbuch | – |
+| "Erscheint ab" liegt in der Zukunft | dieser Tag |
+| Cooldown läuft noch | erster Tag danach (gilt auch "Erscheint ab", zählt der spätere Tag) |
+| Turnus-Quest ist gerade nicht auf dem Board | Beginn des nächsten Turnus |
+
 ### Aufbau des Boards
 
 **Linke Seite: feste Quests.** Alle Side Quests mit festem Turnus, die gerade fällig sind, werden vollständig angezeigt (Work und Fun, also auch Rituale).
@@ -549,6 +558,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 - **Zähl-Quests:** "3× diese Woche" als Quest mit Zielanzahl und Zeitfenster
 - **Stimmungs-Check** nach Quests für die Reflexion (Rast vs. Erkundung)
 - **"Neu würfeln"** der Pool-Slots einmal pro Tag
+- **Jahreszeit und Wetter:** Quests nur vorschlagen, wenn sie gerade passen (Federball nicht im Winter)
 - **Urlaubsmodus** gegen Skip-Anhäufung bei Abwesenheit
 - **Kalender-Anbindung** (nur lesend), um freie Zeiten zu erkennen
 - **Soziale Funktionen:** höchstens "sehen, was andere machen" (Level, Titel, Chronik)

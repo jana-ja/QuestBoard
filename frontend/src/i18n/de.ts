@@ -8,6 +8,7 @@ export const texts = {
   'nav.label': 'Hauptnavigation',
   'nav.board': 'Quest Board',
   'nav.logbook': 'Logbuch',
+  'nav.quests': 'Alle Quests',
 
   'undo': 'Rückgängig',
 
@@ -19,6 +20,7 @@ export const texts = {
   'quest.main': 'Main Quest',
   'quest.side': 'Side Quest',
   'quest.main_from': 'Main ab {{day}}',
+  'quest.due': 'Frist: {{day}}',
   'quest.available_today': 'Nur noch heute',
   'quest.available': 'Noch bis {{day}}',
 
@@ -157,6 +159,29 @@ export const texts = {
   'log.close': 'Schließen',
   'log.logged': '„{{name}}“ ist nachgetragen.',
   'log.undone': '„{{name}}“ ist doch nicht nachgetragen.',
+
+  // Why a quest cannot be accepted now
+  'blocked.accepted': 'Liegt im Logbuch',
+  'blocked.done': 'Schon erledigt',
+  'blocked.postponed': 'Erscheint ab {{day}}',
+  'blocked.cooldown': 'Wieder da ab {{day}}',
+  'blocked.next_occurrence': 'Nächstes Mal am {{day}}',
+
+  'overview.loading': 'Deine Quests werden zusammengesucht …',
+  'overview.empty': 'Du hast noch keine Quests.',
+  'overview.empty_hint': 'Leg oben deine erste an.',
+
+  'edit.open': 'Bearbeiten',
+  'edit.title': 'Quest bearbeiten',
+  'edit.save': 'Speichern',
+  'edit.saved': '„{{name}}“ ist geändert.',
+
+  'delete.open': 'Löschen',
+  'delete.title': 'Quest löschen?',
+  'delete.text': '„{{name}}“ verschwindet endgültig, auch vom Brett und aus dem Logbuch. Was du davon schon erledigt hast, bleibt erhalten.',
+  'delete.keep': 'Behalten',
+  'delete.confirm': 'Endgültig löschen',
+  'delete.deleted': '„{{name}}“ ist gelöscht.',
 
   'not_found.title': 'Hier endet der Weg',
   'not_found.text': 'Diese Seite gibt es nicht.',
