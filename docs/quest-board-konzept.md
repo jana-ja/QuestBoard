@@ -396,7 +396,15 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 
 ### Gestaltung
 
-Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für Abenteurer. Die Stimmung ist mittelalterlich, ritterlich und magisch. Das Logbuch ist ein Papierbogen auf demselben Holz.
+Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für Abenteurer. Die Stimmung ist mittelalterlich, ritterlich und magisch. Das Logbuch ist ein aufgeschlagenes Buch auf demselben Holz.
+
+**Logbuch als Buch:** Es füllt immer den Platz bis zum unteren Fensterrand, egal wie viele Quests darin stehen.
+- Auf breiten Bildschirmen liegen "Offen" und "Heute erledigt" nebeneinander und scrollen getrennt, die Seite selbst scrollt nicht. Nur in sehr niedrigen Fenstern scrollt stattdessen die ganze Seite.
+- Auf dem Handy liegen die Seiten untereinander. Passt der Inhalt nicht hinein, wächst das Buch und die ganze Seite scrollt.
+
+**Hinweise** stehen auf einem hellen Streifen, überall gleich:
+- In den Ansichten liegt er über dem unteren Fensterrand und verschiebt nichts. Am Ende jeder Ansicht ist genug Platz, um auch den letzten Knopf darüber zu scrollen.
+- In Dialogen steht er bei den Knöpfen. Hinweise zu einem einzelnen Feld stehen rot am Feld.
 
 | Element | Darstellung |
 |---|---|

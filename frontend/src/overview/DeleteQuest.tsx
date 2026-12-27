@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
+import { Notice } from '../design/Notice'
 import styles from '../quest/entry.module.css'
 import type { Quest } from '../quest/useQuests'
 import { useShowNews } from '../state/newsContext'
@@ -30,7 +31,7 @@ export function DeleteQuest({ quest, onClose }: { quest: Quest; onClose: () => v
   return (
     <>
       <p>{t('delete.text', { name: quest.name })}</p>
-      <p role="status">{remove.isError && <ProblemText error={remove.error} />}</p>
+      <Notice inPlace>{remove.isError && <ProblemText error={remove.error} />}</Notice>
       <div className={styles.actions}>
         {/* First, so that it has the focus and Enter does no harm. */}
         <Button quiet onClick={onClose}>

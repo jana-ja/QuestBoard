@@ -1,9 +1,11 @@
-/* Sticky instead of fixed: at the end of the page it takes its own space and never
-   covers the last buttons. */
-.place {
-  position: sticky;
-  bottom: 1rem;
+/* On top of the page, so it moves nothing. Every view ends with --notice-space, that way
+   its last buttons can be scrolled above it. */
+.overlay {
+  position: fixed;
+  inset: auto var(--wood-padding) 1rem;
   z-index: 1;
+  max-width: var(--page-width);
+  margin: 0 auto;
 }
 
 .notice {
@@ -17,4 +19,6 @@
   overflow-wrap: anywhere;
   background: var(--notice-color) var(--notice-image) center / 100% 100% no-repeat;
   box-shadow: var(--notice-shadow);
+  /* In a dialog up to two rows of buttons below it come into view as well. */
+  scroll-margin-block: 1rem 8rem;
 }

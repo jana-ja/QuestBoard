@@ -1,14 +1,3 @@
-.parts {
-  display: grid;
-  gap: 1.75rem;
-}
-
-@media (min-width: 60rem) {
-  .parts {
-    grid-template-columns: 2fr 1fr;
-  }
-}
-
 /* Where a main quest has its seal */
 .emblem {
   flex: none;

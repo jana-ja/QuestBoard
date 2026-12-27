@@ -4,7 +4,23 @@
   box-sizing: border-box;
 }
 
+:root {
+  --wood-padding: 1rem;
+  --page-width: 75rem;
+  /* Enough for a message of two lines with a button below. */
+  --notice-space: 8rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --wood-padding: 2rem;
+    --notice-space: 4.5rem;
+  }
+}
+
 html {
+  /* What gets the focus is not hidden behind a message. */
+  scroll-padding-bottom: var(--notice-space);
   color-scheme: light;
   background: var(--wood-color);
 }

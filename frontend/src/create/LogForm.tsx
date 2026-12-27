@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
+import { Notice } from '../design/Notice'
 import { SelectField } from '../design/SelectField'
 import { TextField } from '../design/TextField'
 import { Facts, FunKindFact, SideFact } from '../quest/facts'
@@ -78,7 +79,9 @@ export function LogForm({ onClose }: { onClose: () => void }) {
           </div>
         </section>
       )}
-      <p role="status">{log.isError && !dayRefused && <ProblemText error={log.error} />}</p>
+      <Notice inPlace>
+        {log.isError && !dayRefused && <ProblemText error={log.error} />}
+      </Notice>
       <Button quiet onClick={onClose}>
         {t('log.close')}
       </Button>
