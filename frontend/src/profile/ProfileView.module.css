@@ -1,0 +1,9 @@
+.part {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.part + .part {
+  padding-top: 1rem;
+  border-top: 1px solid var(--paper-line);
+}

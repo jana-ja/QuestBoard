@@ -99,6 +99,23 @@ def test_login_sets_a_strict_cookie(client: TestClient, user: UserRow) -> None:
     assert answer(client.get("/api/auth/me")) == (200, {"username": user.username})
 
 
+def test_name_may_be_written_in_any_case(client: TestClient, session: Session) -> None:
+    name = f"Jörg-{uuid4().hex}"
+    session.add(
+        UserRow(
+            username=name,
+            time_zone="Europe/Berlin",
+            password_hash=hash_password(PASSWORD),
+        )
+    )
+    session.commit()
+
+    for typed in (name.lower(), name.upper()):
+        # The answer has the name as it was created.
+        assert answer(login(client, typed)) == (200, {"username": name})
+    assert answer(login(client, name, PASSWORD.upper())) == WRONG
+
+
 def test_database_holds_only_hashes(
     client: TestClient, session: Session, user: UserRow
 ) -> None:
@@ -350,6 +367,16 @@ def test_too_many_failures_block_a_name(
 
     travel(NOW + timedelta(minutes=15))
     assert login(client, user.username).status_code == 200
+
+
+@pytest.mark.usefixtures("_fast")
+def test_other_case_does_not_get_around_the_limit(
+    client: TestClient, user: UserRow
+) -> None:
+    fail(client, user.username.lower(), AUTH.attempts_per_name - 1)
+    fail(client, user.username.upper(), 1)
+
+    assert answer(login(client, user.username)) == BLOCKED
 
 
 @pytest.mark.usefixtures("_fast")

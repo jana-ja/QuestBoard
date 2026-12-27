@@ -2,17 +2,25 @@ import { errors } from '../i18n/de'
 import type { ErrorCode, InvalidInput } from './client'
 
 /** A code from the API, or one of the cases in which there is none. */
-export type Problem = ErrorCode | 'connection' | 'signed_out' | 'unexpected'
+export type Problem = ErrorCode | 'connection' | 'site_password' | 'unexpected'
 
 export class ApiError extends Error {
   readonly problem: Problem
   /** What the API did not accept about the input, and where. */
   readonly invalid: InvalidInput[]
+  /** How long the API wants us to wait before the next attempt, if it says so. */
+  readonly retryAfterSeconds: number | null
 
-  constructor(problem: Problem, cause?: unknown, invalid: InvalidInput[] = []) {
+  constructor(
+    problem: Problem,
+    cause?: unknown,
+    invalid: InvalidInput[] = [],
+    retryAfterSeconds: number | null = null,
+  ) {
     super(problem, { cause })
     this.problem = problem
     this.invalid = invalid
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -20,11 +28,6 @@ export class ApiError extends Error {
 const GATEWAY_ERRORS = [502, 503, 504]
 
 function problemOf(error: unknown, status: number): Problem {
-  if (status === 401) {
-    // Caddy wants the password of the site. The API also answers with 401 when there is
-    // no session, but not before the login page exists (#104).
-    return 'signed_out'
-  }
   if (typeof error === 'object' && error !== null && 'detail' in error) {
     const { detail } = error
     // The API can be newer than the page in the browser and send an unknown code.
@@ -33,7 +36,16 @@ function problemOf(error: unknown, status: number): Problem {
     }
     return 'unexpected'
   }
+  if (status === 401) {
+    // Without a code it comes from Caddy, which wants the password of the site.
+    return 'site_password'
+  }
   return GATEWAY_ERRORS.includes(status) ? 'connection' : 'unexpected'
+}
+
+function retryAfter(response: Response): number | null {
+  const seconds = Number(response.headers.get('Retry-After'))
+  return seconds > 0 ? seconds : null
 }
 
 function invalidInput(error: unknown): InvalidInput[] {
@@ -56,7 +68,12 @@ export async function request<T>(
   }
   if (!result.response.ok) {
     const { error, response } = result
-    throw new ApiError(problemOf(error, response.status), error, invalidInput(error))
+    throw new ApiError(
+      problemOf(error, response.status),
+      error,
+      invalidInput(error),
+      retryAfter(response),
+    )
   }
   return result.data as T
 }

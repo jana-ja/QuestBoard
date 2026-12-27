@@ -47,7 +47,7 @@ def main() -> None:
     database = ApiDatabaseSettings()  # pyright: ignore[reportCallIssue]
     engine = create_engine(database.url, poolclass=NullPool)
 
-    find = select(UserRow).where(UserRow.username == username)
+    find = select(UserRow).where(UserRow.is_named(username))
     with Session(engine) as session:
         if session.scalar(find) is None:
             sys.exit(f"Error: there is no user {username}")

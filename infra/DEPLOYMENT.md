@@ -110,7 +110,9 @@ nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unk
 - Kennt das Gerät das Passwort nicht mehr, fragt entweder der Browser direkt danach, oder die App zeigt
   "Quest Board braucht noch einmal das Passwort" mit dem Link "Anmelden" (`/login`).
 - Auf Android ist das Passwort jedes Mal neu nötig, nachdem die App aus den Hintergrund-Apps entfernt
-  wurde (beobachtet in #81). Mit der Anmeldung (#104) fällt das weg. Auf dem iPhone nicht geprüft.
+  wurde (beobachtet in #81). Das fällt weg, sobald das Seitenpasswort entfernt ist (#104). Auf dem iPhone
+  nicht geprüft.
+- Die Anmeldung in der App ist davon getrennt: Bis dahin braucht man beides.
 
 **Nach einem Deployment** sucht die App nach der neuen Version, sobald man zu ihr zurückkehrt, und bietet
 "Jetzt laden" an. Wer das übersieht, bekommt sie, nachdem die App ganz geschlossen war.
@@ -222,11 +224,26 @@ cd /opt/quest-board/infra && sudo docker compose up -d --wait
 
 Konten gibt es nur über die Kommandozeile. Mit dem Passwort der Seite haben sie nichts zu tun.
 
-**Übergang bis zur Login-Seite (#104):** Die API kann schon Anmeldungen, das Frontend noch nicht. So lange
-ordnet sie Anfragen ohne Sitzung dem einzigen Nutzer zu (`AUTH_SINGLE_USER_WITHOUT_LOGIN` in
-`compose.yaml`), und das Passwort der Seite schützt weiter alles. Solange das gilt, **kein zweites Konto
-anlegen**: Die API wüsste nicht, wessen Quests sie zeigen soll, und antwortet mit 503 und
-`user.not_set_up`. Fehlt die Einstellung, verlangt die API immer eine Sitzung.
+**Übergang (#104):** Die App verlangt schon eine Anmeldung, die API noch nicht: Anfragen ohne Sitzung
+ordnet sie dem einzigen Nutzer zu (`AUTH_SINGLE_USER_WITHOUT_LOGIN` in `compose.yaml`). Darum schützt das
+Passwort der Seite weiter alles. Beides fällt zusammen weg, sobald die Anmeldung online geprüft ist.
+Solange das gilt, **kein zweites Konto anlegen**: Die API wüsste nicht, wessen Quests sie zeigen soll, und
+antwortet ohne Sitzung mit 503 und `user.not_set_up`.
+
+Groß- und Kleinschreibung ist beim Namen egal, beim Passwort nicht.
+
+### Anmeldung online prüfen
+
+Einmal nach dem Deployment der Login-Seite, am besten mit Handy und Computer. Die App fragt
+`/api/auth/me`, wer angemeldet ist, und das verlangt auch im Übergang eine echte Sitzung.
+
+1. App öffnen, falls angeboten "Jetzt laden". Erwartet: die Login-Seite.
+2. Mit falschem Passwort anmelden. Erwartet: "Name oder Passwort stimmt nicht."
+3. Richtig anmelden, den Namen einmal kleingeschrieben. Erwartet: das Board, und unter "Profil" dein Name.
+4. Am Handy die App aus den Hintergrund-Apps entfernen und neu öffnen. Das Passwort der **Seite** darf
+   noch einmal kommen, die Login-Seite nicht.
+5. Am Computer ebenfalls anmelden und dort "Von allen Geräten abmelden". Dann am Handy zur App
+   zurückkehren. Erwartet: die Login-Seite mit "Du bist nicht mehr angemeldet."
 
 ### Passwort setzen oder neu setzen
 
@@ -264,7 +281,8 @@ nicht an.
 
 ### Neues Konto anlegen
 
-Erst, wenn die Login-Seite online ist, außer es gibt noch gar keinen Nutzer. Den Namen kannst du frei wählen:
+Erst, wenn der Übergang vorbei ist (siehe oben), außer es gibt noch gar keinen Nutzer. Den Namen kannst du
+frei wählen, nur nicht zwei, die sich allein in der Groß- und Kleinschreibung unterscheiden:
 
 ```bash
 cd /opt/quest-board/infra && sudo docker compose exec api python -m quest_board.create_user <name>

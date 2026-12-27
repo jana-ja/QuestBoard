@@ -8,7 +8,7 @@ import { ApiError } from '../api/request'
  */
 export function SignIn({ error }: { error: Error }) {
   const { t } = useTranslation()
-  if (!(error instanceof ApiError) || error.problem !== 'signed_out') {
+  if (!(error instanceof ApiError) || error.problem !== 'site_password') {
     return null
   }
   return <a href="/login">{t('problem.sign_in')}</a>

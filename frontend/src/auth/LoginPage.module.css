@@ -1,0 +1,51 @@
+/* At the top: the keyboard of a phone covers the lower half. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 25rem;
+  margin: 0 auto;
+  padding: 1rem 0 var(--notice-space);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.brand h1 {
+  font-size: 3rem;
+}
+
+.brand svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The strip is always there for screen readers, but empty it needs no gap. */
+.form > [role='status']:empty {
+  display: contents;
+}
+
+.welcome {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.welcome h2 {
+  font-size: 1.9rem;
+}
+
+@media (min-width: 48rem) {
+  .page {
+    padding-top: 10dvh;
+  }
+}

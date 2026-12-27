@@ -408,6 +408,10 @@ Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für 
 - In den Ansichten liegt er über dem unteren Fensterrand und verschiebt nichts. Am Ende jeder Ansicht ist genug Platz, um auch den letzten Knopf darüber zu scrollen.
 - In Dialogen steht er bei den Knöpfen. Hinweise zu einem einzelnen Feld stehen rot am Feld.
 
+**Login-Seite:** ein angepinnter Bogen auf dem Holz, darüber der Name der App. Die Begrüßung ist verspielt ("Halt! Wer da?"), Knöpfe und Fehlermeldungen sind sachlich. Sie erscheint anstelle der gewünschten Ansicht, danach geht es dort weiter. Endet die Sitzung, sagt sie das, und auch, wenn dadurch eine Änderung nicht gespeichert wurde. Groß- und Kleinschreibung ist beim Namen egal.
+
+**Profil:** eine eigene Ansicht mit "Abmelden" und "Von allen Geräten abmelden", beides ohne Rückfrage. Auf dem Handy führt ein Symbol oben rechts dorthin.
+
 | Element | Darstellung |
 |---|---|
 | Work / Fun | Schwert / Laute, dazu das Wort und eine eigene Papierfarbe. Zettel und Knöpfe sind gleich groß, keine Seite wirkt wichtiger. |

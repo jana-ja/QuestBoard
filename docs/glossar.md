@@ -289,6 +289,9 @@ Eine Schemaänderung in mehreren Deployments: erst Neues ergänzen (Expand), dan
 **Fixture**
 In pytest ein wiederverwendbarer Baustein, den Tests als Parameter bekommen, z. B. ein vorbereiteter Test-Client. Im Projekt: `client` in `backend/tests/conftest.py`.
 
+**Index auf einem Ausdruck (Expression Index)**
+Ein Datenbank-Index auf einem berechneten Wert statt auf einer Spalte. Eindeutig angelegt, verbietet er gleiche Ergebnisse. Im Projekt: `lower(username)`, damit es "Hero" und "hero" nicht beide geben kann.
+
 **Migration**
 Ein versioniertes Skript, das das Datenbankschema von einem Stand zum nächsten bringt, wie ein Commit für die Tabellenstruktur. Im Projekt: Alembic mit `backend/src/quest_board/migrations/`; die Datenbank merkt sich in `alembic_version`, welcher Stand gilt.
 
@@ -333,6 +336,9 @@ Eine Bibliothek, die für die Dauer eines Testlaufs echte Dienste als Wegwerf-Co
 **API-Client (typisiert)**
 Eine kleine Bibliothek, über die das Frontend die API aufruft und die dabei Pfade, Parameter und Antworten aus den generierten Typen kennt. Ein Tippfehler im Pfad oder ein falsches Feld fällt schon bei `npm run typecheck` auf. Im Projekt: `openapi-fetch` in `frontend/src/api/client.ts`.
 
+**Back/Forward Cache (bfcache)**
+Browser frieren eine verlassene Seite samt Inhalt ein und zeigen sie bei "Zurück" sofort wieder. Nach dem Abmelden könnten so alte Quests auftauchen. Im Projekt: Eine so zurückgeholte Seite lädt sich neu (`frontend/src/auth/Gate.tsx`).
+
 **Browser-Test (End-to-End-Test)**
 Ein Test, der die App in einem echten Browser bedient: Seite öffnen, klicken, prüfen, was zu sehen ist. Im Projekt: Playwright in `frontend/e2e/`; die API ist dabei durch feste Antworten ersetzt (**Mock**), damit die Tests schnell sind und auch Fehlerfälle zeigen können.
 
@@ -356,6 +362,9 @@ Ein Entwicklungsserver, der Änderungen sofort im Browser zeigt, ohne die Seite 
 
 **Dev-Server-Proxy**
 Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. Der Browser spricht so nur mit einer Adresse (**Same Origin**) und braucht kein CORS – dasselbe Prinzip, das im Compose-Stack Caddy übernimmt (`infra/Caddyfile`). Im Projekt: `server.proxy` in `frontend/vite.config.ts`.
+
+**Guard (Route Guard)**
+Ein Baustein vor den Ansichten, der ohne Anmeldung die Login-Seite zeigt. Er ist nur Bedienkomfort, denn Code im Browser lässt sich umgehen: Schützen muss immer die API. Im Projekt: `frontend/src/auth/Gate.tsx`.
 
 **i18n (Internationalisierung)**
 Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); mit react-i18next, alle Texte in `frontend/src/i18n/de.ts`.

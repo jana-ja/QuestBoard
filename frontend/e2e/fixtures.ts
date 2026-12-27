@@ -9,14 +9,50 @@ type LogbookEntry = Schemas['LogbookEntry']
 // A Sunday. The view must take it from the API, not from the clock of the device.
 export const TODAY = '2026-12-27'
 
+export const USERNAME = 'Alrik'
+export const PASSWORD = 'correct horse battery'
+
+const SIGNED_OUT = { detail: 'auth.signed_out' } satisfies Schemas['ErrorResponse']
+
 const DAYS = [27, 26, 25, 24, 23, 22, 21, 20].map((day) => `2026-12-${day}`)
 
 /** Answers in place of the API. The types make sure that it answers like the real one. */
 export class FakeApi {
+  /** Whether there is a session. Without one, reading and signing out is refused. */
+  isSignedIn = true
   private readonly page: Page
 
   constructor(page: Page) {
     this.page = page
+  }
+
+  /** Signing in and out. Returns which of the calls that change something came. */
+  async auth() {
+    const calls: string[] = []
+    const user = { username: USERNAME } satisfies Schemas['MeResponse']
+    await this.page.route('**/api/auth/*', async (route) => {
+      const action = new URL(route.request().url()).pathname.split('/').at(-1) ?? ''
+      if (action === 'login') {
+        const { username, password } = route.request().postDataJSON() as Schemas['LoginRequest']
+        calls.push(action)
+        this.isSignedIn = username === USERNAME && password === PASSWORD
+        return route.fulfill(
+          this.isSignedIn
+            ? { json: user }
+            : { status: 401, json: { detail: 'auth.wrong_credentials' } },
+        )
+      }
+      if (!this.isSignedIn) {
+        return route.fulfill({ status: 401, json: SIGNED_OUT })
+      }
+      if (action === 'me') {
+        return route.fulfill({ json: user })
+      }
+      calls.push(action)
+      this.isSignedIn = false
+      return route.fulfill({ status: 204 })
+    })
+    return calls
   }
 
   async board(board: Partial<Schemas['BoardResponse']>) {
@@ -138,7 +174,9 @@ export class FakeApi {
   }
 
   async answer(path: string, status: number, json: unknown) {
-    await this.page.route(`**/api/${path}`, (route) => route.fulfill({ status, json }))
+    await this.page.route(`**/api/${path}`, (route) =>
+      route.fulfill(this.isSignedIn ? { status, json } : { status: 401, json: SIGNED_OUT }),
+    )
   }
 }
 
@@ -148,6 +186,7 @@ export const test = base.extend<{ api: FakeApi }>({
       // Never reach a real API that happens to run on this machine.
       await page.route('**/api/**', (route) => route.abort())
       const api = new FakeApi(page)
+      await api.auth()
       await api.loggableDays(DAYS)
       await use(api)
     },

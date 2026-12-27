@@ -9,6 +9,37 @@ export const texts = {
   'nav.board': 'Quest Board',
   'nav.logbook': 'Logbuch',
   'nav.quests': 'Alle Quests',
+  'nav.profile': 'Profil',
+
+  'login.loading': 'Das Tor wird geöffnet …',
+  'login.title': 'Halt! Wer da?',
+  'login.text': 'Nenn deinen Namen und dein Passwort, dann geht das Tor auf.',
+  'login.username': 'Name',
+  'login.username_missing': 'Gib deinen Namen ein.',
+  'login.password': 'Passwort',
+  'login.password_missing': 'Gib dein Passwort ein.',
+  'login.show': 'Zeigen',
+  'login.show_password': 'Passwort zeigen',
+  'login.hide': 'Verbergen',
+  'login.hide_password': 'Passwort verbergen',
+  'login.submit': 'Anmelden',
+  'login.too_many_attempts_one': 'Zu viele Versuche. In einer Minute kannst du es wieder probieren.',
+  'login.too_many_attempts_other':
+    'Zu viele Versuche. In {{count, number}} Minuten kannst du es wieder probieren.',
+  'login.reason.signed_out': 'Du bist abgemeldet.',
+  'login.reason.expired':
+    'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter.',
+  'login.reason.not_saved':
+    'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter. Deine letzte Änderung wurde nicht gespeichert.',
+
+  'profile.signed_in_as': 'Angemeldet als {{name}}',
+  'profile.logout_hint': 'Auf diesem Gerät brauchst du danach wieder dein Passwort.',
+  'profile.logout': 'Abmelden',
+  'profile.logout_everywhere_hint':
+    'Handy verloren oder irgendwo angemeldet geblieben? Das beendet alle Anmeldungen, auch diese hier.',
+  'profile.logout_everywhere': 'Von allen Geräten abmelden',
+  'profile.logout_failed': 'Das Abmelden hat nicht geklappt, du bist noch angemeldet.',
+  'profile.logout_offline': 'Prüf deine Internetverbindung.',
 
   'undo': 'Rückgängig',
 
@@ -203,7 +234,7 @@ export const texts = {
   'problem.title': 'Das hat nicht geklappt',
   'problem.retry': 'Erneut versuchen',
   'problem.connection': 'Der Server ist nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.',
-  'problem.signed_out': 'Quest Board braucht noch einmal das Passwort.',
+  'problem.site_password': 'Quest Board braucht noch einmal das Passwort.',
   'problem.sign_in': 'Anmelden',
   'problem.unexpected': 'Etwas Unerwartetes ist passiert. Versuch es in ein paar Minuten noch einmal.',
 }
