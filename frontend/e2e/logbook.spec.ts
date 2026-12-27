@@ -38,8 +38,25 @@ test('completes a quest and takes it back', async ({ page, api }) => {
   await api.logbook({ open: [tax, tea] })
   await page.getByRole('button', { name: 'Rückgängig' }).click()
 
+  // The seal can still keep it in "Offen", only the other list shows that the server has answered.
+  await expect(part(page, 'Heute erledigt')).not.toContainText('Tee trinken')
   await expect(part(page, 'Offen')).toContainText('Tee trinken')
-  await expect(page.getByRole('status')).toBeEmpty()
+  // Not toBeEmpty(): that only looks at the text and would miss an empty strip.
+  await expect(page.getByRole('status')).toBeHidden()
+  expect(reopened()).toBe(1)
+})
+
+test('reopening a quest that is done leaves no message', async ({ page, api }) => {
+  await api.logbook({ done_today: [teaDone] })
+  const reopened = await api.action(tea.instance_id, 'reopen')
+  await page.goto('/logbook')
+  await expect(part(page, 'Heute erledigt')).toContainText('Tee trinken')
+
+  await api.logbook({ open: [tea] })
+  await page.getByRole('button', { name: 'Wieder öffnen' }).click()
+
+  await expect(part(page, 'Offen')).toContainText('Tee trinken')
+  await expect(page.getByRole('status')).toBeHidden()
   expect(reopened()).toBe(1)
 })
 

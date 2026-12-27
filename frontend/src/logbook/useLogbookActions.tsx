@@ -33,13 +33,14 @@ export function useLogbookActions(onDone: (action: Action) => void) {
     onDone(action)
     return answer
   }
-  const { act, isBusy } = useActions(run, (action: Action, answer: Answer) => (
-    <Told
-      action={action}
-      returnedTo={'returned_to' in answer ? answer.returned_to : undefined}
-      onUndo={undo}
-    />
-  ))
+  function tell({ type, entry }: Action, answer: Answer) {
+    if (type === 'reopen') {
+      return null // it is back in the list, that says enough
+    }
+    const returnedTo = 'returned_to' in answer ? answer.returned_to : undefined
+    return <Told type={type} entry={entry} returnedTo={returnedTo} onUndo={undo} />
+  }
+  const { act, isBusy } = useActions(run, tell)
   function undo(entry: LogbookEntry): void {
     act({ type: 'reopen', entry })
   }
