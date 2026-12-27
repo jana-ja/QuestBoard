@@ -337,10 +337,11 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Cooldown | Wirkt sofort, weil der nächste mögliche Zeitpunkt aus letzter Erledigung + Cooldown berechnet wird. |
 | Lebensspanne | Die offene Instanz wird angepasst: `expires_at = shown_from + neue Lebensspanne`. Verkürzen und Verlängern funktionieren gleich. |
 | Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. Wer im selben Schritt selbst einen neuen Anker wählt, behält diesen. Ohne eigene Lebensspanne endet die offene Instanz mit dem neuen Turnus. |
+| Starttag (Anker) | Die offene Instanz zieht in den Turnus um, der nach dem neuen Start gerade läuft, und bleibt auf dem Board bzw. im Logbuch. Beispiel: Sie erschien Sonntag, der Start wird auf den Freitag davor geändert → sie gilt von Freitag bis Donnerstag, die nächste kommt am Freitag. Liegt der neue Start in der Zukunft, endet die offene Instanz wie bisher, spätestens aber, wenn die neue erscheint. |
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
 | Erscheint ab | Liegt der neue Tag in der Zukunft, verschwindet die offene Instanz (auch aus dem Logbuch) und die Quest kommt an diesem Tag wieder. Das zählt nicht als übersprungen. |
 | Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
-| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme: Ein noch nicht angenommenes Pool-Angebot weicht sofort, wenn die Quest einen festen Turnus bekommt. |
+| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme fester Turnus: Ein noch nicht angenommenes Pool-Angebot weicht sofort, eine Instanz im Logbuch zieht in den laufenden Turnus um (wie beim Starttag) und kann ab dann verfallen. |
 
 **Randfälle:**
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
