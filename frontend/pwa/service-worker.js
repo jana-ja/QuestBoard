@@ -41,9 +41,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin) {
     return
   }
-  // The browser handles these as if there was no service worker. Only then it can ask
-  // for the password of the site.
-  if (url.pathname.startsWith('/api/') || url.pathname === '/login') {
+  // The browser handles these as if there was no service worker.
+  if (url.pathname.startsWith('/api/')) {
     return
   }
   if (FILES.includes(url.pathname)) {

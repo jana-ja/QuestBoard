@@ -5,16 +5,14 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import NullPool, create_engine, select, update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from quest_board.api.dependencies import get_current_user, get_now
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
 from quest_board.domain.instances import Origin, Status
-from quest_board.main import create_app
-from quest_board.migrate import migrate
 
-from .conftest import AUTH, NOW, Database, browser
+from .conftest import NOW
 from .test_quest_rules import COOLDOWN, FUN, KINDS, LATER, MAIN, WEEKLY
 
 
@@ -217,31 +215,3 @@ def test_side_quest_turns_into_a_main_quest(api: TestClient, app: FastAPI) -> No
 
     app.dependency_overrides[get_now] = lambda: datetime(2027, 1, 6, 9, 0, tzinfo=UTC)
     assert [q["is_main"] for q in api.get("/api/quests").json()] == [True]
-
-
-# --- The one user until the login page (#104) -----------------------------------------
-
-
-def test_without_login_works_with_exactly_one_user(separate_database: Database) -> None:
-    migrate(separate_database.owner)
-    engine = create_engine(separate_database.api.url, poolclass=NullPool)
-    not_set_up = {"detail": "user.not_set_up"}
-
-    settings = AUTH.model_copy(update={"single_user_without_login": True})
-    with browser(create_app(separate_database.api, settings)) as client:
-        nobody = client.get("/api/quests")
-        assert (nobody.status_code, nobody.json()) == (503, not_set_up)
-
-        with Session(engine) as session:
-            session.add(UserRow(username="one", time_zone="Europe/Berlin"))
-            session.commit()
-        create(client)
-        assert len(client.get("/api/quests").json()) == 1
-        # So the login page can appear before this mode is switched off.
-        assert client.get("/api/auth/me").status_code == 401
-
-        with Session(engine) as session:
-            session.add(UserRow(username="two", time_zone="Europe/Berlin"))
-            session.commit()
-        several = client.get("/api/quests")
-        assert (several.status_code, several.json()) == (503, not_set_up)

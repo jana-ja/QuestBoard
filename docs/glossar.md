@@ -178,7 +178,7 @@ Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Conta
 Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung klärt, was diese Person darf. Im Projekt auf dem Server: Passwort bei `sudo` und die Regeln in `/etc/sudoers`; später in der App: Anmeldung und die Prüfung nach Besitzer.
 
 **Basic Auth**
-Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und schickt beides bei jeder Anfrage mit, darum nur über HTTPS sicher. Im Projekt: vorläufiger Schutz der Seite in `infra/Caddyfile`, bis die Anmeldung in M3 kommt.
+Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und schickt beides bei jeder Anfrage mit, darum nur über HTTPS sicher. Im Projekt: schützte die ganze Seite, bis es die Anmeldung in der App gab (#104).
 
 **Blast Radius (Schadensradius)**
 Wie weit der Schaden reicht, wenn ein Teil des Systems übernommen wird oder ausfällt. Ihn zu begrenzen verhindert den Einbruch nicht, hält aber die Folgen klein. Im Projekt: Wer die API übernimmt, kommt an die Zeilen, aber nicht an das Schema oder andere Passwörter, weil `migrate` und `db-roles` eigene Container mit eigenen Zugangsdaten sind.
@@ -190,7 +190,7 @@ Eine fremde Website lässt den Browser heimlich eine Anfrage an unsere Seite sch
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
 
 **Fail Closed**
-Fehlt etwas oder geht etwas schief, bleibt die Tür zu statt offen (Gegenteil: Fail Open). Im Projekt: Ohne `BASIC_AUTH_HASH` startet Caddy nicht, statt die Seite ungeschützt auszuliefern.
+Fehlt etwas oder geht etwas schief, bleibt die Tür zu statt offen (Gegenteil: Fail Open). Im Projekt: Jeder Endpunkt für Quests verlangt eine Sitzung, und `backend/tests/test_access.py` wird rot, wenn ein neuer sie vergisst.
 
 **Forced Command**
 Eine Einstellung in `authorized_keys`, die einen SSH-Schlüssel auf einen einzigen Befehl festlegt, egal was der Client ausführen möchte. Im Projekt: Der Schlüssel von GitHub Actions kann auf dem Server nur `deploy.sh` starten.
@@ -202,7 +202,7 @@ Mehrmals ausführen ergibt dasselbe wie einmal. Im Projekt: `infra/db/roles.sql`
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
 
 **Hash (Passwort-Hash)**
-Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen lässt; geprüft wird, indem man die Eingabe genauso hasht. Verfahren wie bcrypt oder Argon2 sind absichtlich langsam, damit massenhaftes Raten teuer wird. Im Projekt: `BASIC_AUTH_HASH` auf dem Server und die Passwörter der Nutzer (Argon2, `services/passwords.py`).
+Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen lässt; geprüft wird, indem man die Eingabe genauso hasht. Verfahren wie bcrypt oder Argon2 sind absichtlich langsam, damit massenhaftes Raten teuer wird. Im Projekt: die Passwörter der Nutzer (Argon2, `services/passwords.py`).
 
 **JWT (JSON Web Token)**
 Ein signiertes Token, in dem selbst steht, wer der Nutzer ist und wie lange es gilt. Der Server muss nichts nachschlagen, kann es vor Ablauf aber auch nicht widerrufen. Im Projekt bewusst nicht, siehe ADR-0004.

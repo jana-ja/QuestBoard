@@ -92,10 +92,6 @@ class AuthSettings(BaseSettings):
         for port in (8080, 5173, 8000)
     )
 
-    # Temporary until the login page is online (#104): requests without a session belong
-    # to the only user in the database. Only safe behind the password of the site.
-    single_user_without_login: bool = False
-
     # Starts again when the session is used.
     session_days: PositiveInt = 30
 

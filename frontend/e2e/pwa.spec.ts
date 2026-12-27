@@ -38,9 +38,7 @@ class Site {
       if (path.startsWith('/api/')) {
         response.writeHead(this.signedOut ? 401 : 200, { 'Content-Type': 'application/json' })
         const answer = path === '/api/auth/me' ? ME : BOARD
-        response.end(this.signedOut ? '' : JSON.stringify(answer))
-      } else if (path === '/login') {
-        response.writeHead(200, { 'Content-Type': 'text/html' }).end('asks for the password')
+        response.end(JSON.stringify(this.signedOut ? SIGNED_OUT : answer))
       } else if (this.isBroken && path.startsWith('/assets/') && path.endsWith('.js')) {
         this.missed.push(path)
         response.writeHead(404).end()
@@ -72,6 +70,7 @@ class Site {
 }
 
 const ME: Schemas['MeResponse'] = { username: 'Alrik' }
+const SIGNED_OUT: Schemas['ErrorResponse'] = { detail: 'auth.signed_out' }
 const BOARD: Schemas['BoardResponse'] = { today: '2026-12-27', fixed: [], pool: [] }
 
 // Playwright reads the first parameter and only accepts a pattern there.
@@ -242,13 +241,10 @@ test('a broken deployment leaves the old version alone', async ({ page, site, ne
   await expect(loadNew(page)).toHaveCount(0)
 })
 
-test('leads to the password if the site asks for it', async ({ page, site }) => {
+test('shows no quests from its own storage without a session', async ({ page, site }) => {
   await openInstalled(page, site)
   site.signedOut = true
   await page.reload()
-  await expect(page.getByRole('alert')).toContainText('braucht noch einmal das Passwort')
-
-  // Has to come from the server, only then the browser asks.
-  await page.getByRole('link', { name: 'Anmelden' }).click()
-  await expect(page.getByText('asks for the password')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Halt! Wer da?' })).toBeVisible()
+  await expect(board(page, OLD)).toHaveCount(0)
 })

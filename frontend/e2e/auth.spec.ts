@@ -210,8 +210,7 @@ test.describe('a session that has ended', () => {
   test('is noticed when coming back to the app', async ({ page, api }) => {
     await page.goto('/board')
     await expect(quest(page)).toBeVisible()
-    // Only the question who is signed in. The board still answers, like it does as long
-    // as the API works without a session (AUTH_SINGLE_USER_WITHOUT_LOGIN).
+    // Only the question who is signed in is refused: nothing else has to be loaded.
     await page.route('**/api/auth/me', (route) =>
       route.fulfill({ status: 401, json: { detail: 'auth.signed_out' } }),
     )

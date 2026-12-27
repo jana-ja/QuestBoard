@@ -10,12 +10,6 @@ test('says that it is loading', async ({ page }) => {
   ).toBeVisible()
 })
 
-test('explains that no user is set up', async ({ page, api }) => {
-  await api.error('board', 503, 'user.not_set_up')
-  await page.goto('/board')
-  await expect(page.getByRole('alert')).toContainText('noch kein Nutzer eingerichtet')
-})
-
 test('without a connection it can be tried again', async ({ page, api }) => {
   await page.goto('/board') // the fixture lets every request fail
   await expect(page.getByRole('alert')).toContainText(NO_CONNECTION)

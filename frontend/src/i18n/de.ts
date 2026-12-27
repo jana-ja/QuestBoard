@@ -234,8 +234,6 @@ export const texts = {
   'problem.title': 'Das hat nicht geklappt',
   'problem.retry': 'Erneut versuchen',
   'problem.connection': 'Der Server ist nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.',
-  'problem.site_password': 'Quest Board braucht noch einmal das Passwort.',
-  'problem.sign_in': 'Anmelden',
   'problem.unexpected': 'Etwas Unerwartetes ist passiert. Versuch es in ein paar Minuten noch einmal.',
 }
 
@@ -246,7 +244,6 @@ export const errors = {
   'auth.signed_out': 'Du bist nicht angemeldet.',
   'auth.too_many_attempts': 'Zu viele Versuche. Warte eine Viertelstunde und versuch es dann noch einmal.',
   'auth.wrong_credentials': 'Name oder Passwort stimmt nicht.',
-  'user.not_set_up': 'Für dieses Quest Board ist noch kein Nutzer eingerichtet.',
 
   'instance.not_found': 'Diese Quest gibt es nicht mehr.',
   'instance.not_offered': 'Diese Quest hängt nicht mehr am Brett.',
