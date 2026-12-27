@@ -26,6 +26,7 @@ from .test_quests_api import create
 Travel = Callable[[datetime], None]
 
 DAY = timedelta(days=1)
+MINUTE = timedelta(minutes=1)
 
 
 @pytest.fixture(autouse=True)
@@ -232,14 +233,16 @@ def test_new_quests_only_fill_free_slots(api: TestClient, travel: Travel) -> Non
         create(api, name=str(number))
     assert on_board(api)["pool"] == [str(number) for number in range(6)]
 
-    # Slots of accepted quests are not filled again, also not after returning them.
+    # Slots of accepted quests are not filled again, a returned quest needs its own.
     travel(NOW + timedelta(minutes=1))
     first, second, *_ = board(api)["pool"]
     act(api, f"instances/{first['instance_id']}/accept")
     act(api, f"instances/{second['instance_id']}/accept")
     act(api, f"instances/{second['instance_id']}/return")
     create(api, name="new")
-    assert len(board(api)["pool"]) == 4
+    pool = on_board(api)["pool"]
+    assert len(pool) == 5
+    assert second["name"] in pool
 
 
 def test_only_the_pool_uses_slots(api: TestClient) -> None:
@@ -305,6 +308,88 @@ def test_two_new_quests_never_share_the_last_slot(
     assert len(board(api)["pool"]) == 6
 
 
+# --- Returning to it ------------------------------------------------------------------
+
+
+def pool_id(api: TestClient) -> str:
+    [entry] = board(api)["pool"]
+    return entry["instance_id"]
+
+
+def test_offer_of_today_goes_back_on_the_board(api: TestClient, travel: Travel) -> None:
+    create(api)
+    before = board(api)
+    instance = pool_id(api)
+    travel(NOW + MINUTE)
+    act(api, f"instances/{instance}/accept")
+    assert on_board(api)["pool"] == []
+
+    answer = act(api, f"instances/{instance}/return")
+
+    assert answer == {"returned_to": "board"}
+    assert board(api) == before
+    assert logbook(api)["open"] == []
+    act(api, f"instances/{instance}/accept")
+    assert logbook(api)["open"] == ["Quest"]
+
+
+def test_offer_accepted_in_the_overview_goes_back_too(
+    api: TestClient, travel: Travel
+) -> None:
+    quest = create(api)
+    travel(NOW + MINUTE)
+    instance = accept(api, quest)
+
+    act(api, f"instances/{instance}/return")
+
+    assert on_board(api)["pool"] == ["Quest"]
+
+
+def test_offer_of_today_ends_with_the_logical_day(
+    api: TestClient, travel: Travel
+) -> None:
+    create(api)
+    instance = pool_id(api)
+    travel(NOW + MINUTE)
+    act(api, f"instances/{instance}/accept")
+    travel(NOW + DAY)
+
+    answer = act(api, f"instances/{instance}/return")
+
+    # The offers of the new day are already drawn.
+    assert answer == {"returned_to": "pool"}
+    assert on_board(api)["pool"] == []
+    travel(NOW + 2 * DAY)
+    assert on_board(api)["pool"] == ["Quest"]
+
+
+def test_quest_that_was_not_offered_goes_to_the_pool(
+    api: TestClient, travel: Travel
+) -> None:
+    quests = [create(api, name=str(number)) for number in range(7)]
+    travel(NOW + MINUTE)
+    instance = accept(api, quests[6])  # there was no slot left for it
+
+    answer = act(api, f"instances/{instance}/return")
+
+    assert answer == {"returned_to": "pool"}
+    assert on_board(api)["pool"] == ["0", "1", "2", "3", "4", "5"]
+
+
+def test_offer_with_a_new_fixed_schedule_does_not_go_back(
+    api: TestClient, travel: Travel
+) -> None:
+    quest = create(api)
+    travel(NOW + MINUTE)
+    instance = accept(api, quest)
+    edit(api, quest, recurrence=WEEKLY)
+
+    answer = act(api, f"instances/{instance}/return")
+
+    assert answer == {"returned_to": "pool"}
+    assert on_board(api)["pool"] == []
+
+
 # --- Badges ---------------------------------------------------------------------------
 
 
@@ -322,13 +407,24 @@ def test_badge_counts_earlier_offers(api: TestClient, travel: Travel) -> None:
         badges.append(badge(api))
     assert badges == [None, 1, 2]
 
-    # Accepting starts the count again, also when it is returned later.
-    [entry] = board(api)["pool"]
-    act(api, f"instances/{entry['instance_id']}/accept")
-    act(api, f"instances/{entry['instance_id']}/return")
+    # Returned on the same day, it was offered like any other quest nobody wanted.
+    travel(NOW + 3 * DAY + MINUTE)
+    path = f"instances/{pool_id(api)}"
+    act(api, f"{path}/accept")
+    act(api, f"{path}/return")
+    assert badge(api) == 2
     travel(NOW + 4 * DAY)
-    assert badge(api) is None
+    assert badge(api) == 3
+
+    # Kept for longer, accepting starts the count again, also when it is returned.
+    travel(NOW + 4 * DAY + MINUTE)
+    path = f"instances/{pool_id(api)}"
+    act(api, f"{path}/accept")
     travel(NOW + 5 * DAY)
+    act(api, f"{path}/return")
+    travel(NOW + 6 * DAY)
+    assert badge(api) is None
+    travel(NOW + 7 * DAY)
     assert badge(api) == 1
 
 

@@ -72,7 +72,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | B-2 | Die Pool-Ziehung erfolgt einmal pro logischem Tag, gewichtet und nach Balance aufgeteilt (mind. 2 pro Seite, Auffüllen bei leerer Seite). | Muss (Balance-Aufteilung: Soll) |
 | B-3 | Side Quests können vom Board angenommen werden und wandern ins Logbuch. | Muss |
 | B-4 | Main Quests erscheinen automatisch im Logbuch und können nicht zurückgelegt werden. | Muss |
-| B-5 | Side Quests können aus dem Logbuch zurückgelegt werden. | Muss |
+| B-5 | Side Quests können aus dem Logbuch zurückgelegt werden. Was heute im Angebot war, liegt danach wieder auf dem Board. | Muss |
 | B-6 | Quests im Logbuch können abgehakt werden; direkt danach ist "Rückgängig" möglich, bis zum Tageswechsel können sie wieder geöffnet werden. | Muss |
 | B-7 | Spontan erledigte Dinge können nachgetragen werden (aus dem Pool oder als freie Quest). | Muss |
 | B-8 | Work-Side-Quests zeigen Skip- bzw. Angebots-Badges; Fun-Quests nie. | Soll |

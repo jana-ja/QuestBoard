@@ -22,11 +22,11 @@ function idIn(mutation: { state: { variables: unknown } }): string {
 
 /**
  * Runs actions and keeps what is shown in line with the server. `tell` says what to
- * show when an action has worked, null for nothing.
+ * show when an action has worked, null for nothing. It gets the answer of the server.
  */
-export function useActions<Action extends AboutEntry>(
-  run: (action: Action) => Promise<unknown>,
-  tell: (action: Action) => ReactNode,
+export function useActions<Action extends AboutEntry, Answer>(
+  run: (action: Action) => Promise<Answer>,
+  tell: (action: Action, answer: Answer) => ReactNode,
 ) {
   const queryClient = useQueryClient()
   const showNews = useShowNews()
@@ -36,7 +36,7 @@ export function useActions<Action extends AboutEntry>(
     mutationKey: MUTATION_KEY,
     mutationFn: run,
     onMutate: () => showNews(null),
-    onSuccess: (_, action) => showNews(tell(action)),
+    onSuccess: (answer, action) => showNews(tell(action, answer)),
     onError: (error) => showNews(<ProblemText error={error} />),
     // Whether it worked or not: show what the server says now. The action counts as
     // running until then, so nobody can click on something outdated.

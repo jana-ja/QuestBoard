@@ -36,15 +36,27 @@ export class FakeApi {
   }
 
   /** Accepts an action on a quest. Returns how often it was called. */
-  async action(instanceId: string, action: 'accept' | 'complete' | 'return' | 'reopen' | 'undo-logging') {
+  async action(instanceId: string, action: 'accept' | 'complete' | 'reopen' | 'undo-logging') {
     let calls = 0
     await this.page.route(`**/api/instances/${instanceId}/${action}`, async (route) => {
       expect(route.request().method()).toBe('POST')
       calls += 1
       // The answer itself is not used, the view reads the logbook again.
-      await (action === 'return' || action === 'undo-logging'
+      await (action === 'undo-logging'
         ? route.fulfill({ status: 204 })
         : route.fulfill({ json: logbookEntry({ instance_id: instanceId }) }))
+    })
+    return () => calls
+  }
+
+  /** Accepts returning a quest. Returns how often it was called. */
+  async returnQuest(instanceId: string, returnedTo: Schemas['ReturnedTo'] = 'board') {
+    let calls = 0
+    await this.page.route(`**/api/instances/${instanceId}/return`, async (route) => {
+      expect(route.request().method()).toBe('POST')
+      calls += 1
+      const json = { returned_to: returnedTo } satisfies Schemas['ReturnResponse']
+      await route.fulfill({ json })
     })
     return () => calls
   }

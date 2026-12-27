@@ -540,6 +540,7 @@
           "logbook"
         ],
         "summary": "Return Instance",
+        "description": "An offer of today goes back on the board, an older one into the pool.",
         "operationId": "return_instance_api_instances__instance_id__return_post",
         "parameters": [
           {
@@ -554,8 +555,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnResponse"
+                }
+              }
+            }
           },
           "503": {
             "description": "`user.not_set_up`",
@@ -1823,6 +1831,27 @@
           "quest.fun_cooldown_not_binding",
           "quest.lifespan_too_long"
         ]
+      },
+      "ReturnResponse": {
+        "properties": {
+          "returned_to": {
+            "$ref": "#/components/schemas/ReturnedTo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "returned_to"
+        ],
+        "title": "ReturnResponse"
+      },
+      "ReturnedTo": {
+        "type": "string",
+        "enum": [
+          "board",
+          "pool"
+        ],
+        "title": "ReturnedTo",
+        "description": "Where a quest is after it was returned from the logbook."
       },
       "Size": {
         "type": "string",

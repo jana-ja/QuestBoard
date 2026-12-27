@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from quest_board.db.mapping import read_quest, read_side
 from quest_board.domain.appearance import is_main
 from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.instances import ReturnedTo
 from quest_board.domain.quests import Side, Size
 from quest_board.schemas.quest import CreateQuestRequest
 from quest_board.services.logbook import Entry, Logbook
@@ -78,6 +79,10 @@ class LogbookResponse(BaseModel):
             open=[LogbookEntry.of(e, now, calendar) for e in logbook.open],
             done_today=[LogbookEntry.of(e, now, calendar) for e in logbook.done_today],
         )
+
+
+class ReturnResponse(BaseModel):
+    returned_to: ReturnedTo
 
 
 class LogExistingQuest(BaseModel):

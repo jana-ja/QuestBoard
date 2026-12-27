@@ -103,7 +103,7 @@ test('no seal and no fanfare if it did not work', async ({ page, api }) => {
 })
 
 test('returning a quest is no reason to celebrate', async ({ page, api }) => {
-  await api.action(tea.instance_id, 'return')
+  await api.returnQuest(tea.instance_id)
   await page.goto('/logbook')
   await slowDown(page)
   await page.getByRole('button', { name: 'Zurücklegen' }).nth(1).click()
