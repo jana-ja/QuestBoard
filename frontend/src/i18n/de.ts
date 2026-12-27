@@ -54,6 +54,10 @@ export const texts = {
   'board.skipped': '{{count, number}}× übersprungen',
   'board.offered': '{{count, number}}× angeboten',
 
+  'sound.name': 'Ton',
+  'sound.on': 'an',
+  'sound.off': 'aus',
+
   'logbook.loading': 'Das Logbuch wird aufgeschlagen …',
   'logbook.open': 'Offen',
   'logbook.empty': 'Dein Logbuch ist noch leer.',

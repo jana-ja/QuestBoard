@@ -39,3 +39,68 @@
 .soft {
   color: var(--paper-text-soft);
 }
+
+/* Just completed. The buttons keep their space, so nothing jumps. */
+.stamped {
+  position: relative;
+}
+
+.stamped > :not(.press) {
+  opacity: 0.55;
+}
+
+.stamped button {
+  visibility: hidden;
+}
+
+/* The seal is pressed onto the paper, stays for a moment and fades. */
+.press {
+  position: absolute;
+  right: 1.6rem;
+  bottom: 0.3rem;
+  animation: press 0.85s both;
+}
+
+@keyframes press {
+  0% {
+    transform: scale(2.4) rotate(-24deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  21% {
+    transform: scale(0.9) rotate(-8deg);
+    opacity: 1;
+  }
+  32% {
+    transform: scale(1.05) rotate(-8deg);
+  }
+  40%,
+  82% {
+    transform: rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+/* The seal only appears and fades. */
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    animation-name: show;
+  }
+}
+
+@keyframes show {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+    opacity: 0;
+  }
+  20%,
+  82% {
+    transform: rotate(-8deg);
+    opacity: 1;
+  }
+}

@@ -52,6 +52,13 @@
   --seal-mark: #fff1e6;
   --seal-rim: inset 0 0 0 4px var(--seal-color), inset 0 0 0 5px var(--seal-mark);
 
+  /* The seal on what is done. Not red, that stands for main quests. */
+  --seal-done-color: #75410a;
+  --seal-done-image: none;
+  --seal-done-rim:
+    inset 0 0 0 6px var(--seal-done-color), inset 0 0 0 7px var(--seal-mark),
+    0 2px 4px rgb(0 0 0 / 45%);
+
   /* Buttons on paper */
   --button-color: #2a1c12;
   --button-text: #fff6e6;

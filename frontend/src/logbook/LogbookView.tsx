@@ -12,12 +12,19 @@ import { formatDay } from '../i18n'
 import { View } from '../layout/View'
 import entryStyles from '../quest/entry.module.css'
 import { Fact, Facts, FunKindFact, SideFact, SizeBadge } from '../quest/facts'
+import { playFanfare, prepareSound } from '../sound/fanfare'
+import { useSoundSetting } from '../sound/useSoundSetting'
 import { Loaded } from '../state/Loaded'
 import styles from './LogbookView.module.css'
+import { SoundSwitch } from './SoundSwitch'
 import { TimeFacts } from './TimeFacts'
 import { type LogbookEntry, useLogbookActions } from './useLogbookActions'
+import { useStamped } from './useStamped'
 
 type Actions = ReturnType<typeof useLogbookActions>
+
+// When the seal hits the paper, see the animation "press"
+const SEAL_HITS_SECONDS = 0.17
 
 export function LogbookView() {
   const { t } = useTranslation()
@@ -25,19 +32,55 @@ export function LogbookView() {
     queryKey: ['logbook'],
     queryFn: () => request(api.GET('/api/logbook')),
   })
-  const actions = useLogbookActions()
+  const sound = useSoundSetting()
+  const stamped = useStamped()
+  const actions = useLogbookActions(({ type, entry, place = 0 }) => {
+    if (type === 'complete') {
+      stamped.add(entry, place)
+      if (sound.isOn) {
+        void playFanfare(SEAL_HITS_SECONDS)
+      }
+    } else {
+      stamped.remove(entry) // undone while the seal was still there
+    }
+  })
+  function complete(entry: LogbookEntry, place: number) {
+    if (sound.isOn) {
+      prepareSound()
+    }
+    actions.act({ type: 'complete', entry, place })
+  }
   return (
-    <View title={t('nav.logbook')}>
+    <View
+      title={t('nav.logbook')}
+      beside={<SoundSwitch isOn={sound.isOn} onToggle={sound.toggle} />}
+    >
       <Loaded query={logbook} loading={t('logbook.loading')}>
-        {(content) => <Content content={content} actions={actions} />}
+        {(content) => (
+          <Content
+            content={content}
+            rows={stamped.withStamped(content.open)}
+            actions={actions}
+            onComplete={complete}
+            onSealed={stamped.remove}
+          />
+        )}
       </Loaded>
     </View>
   )
 }
 
-function Content({ content, actions }: { content: Schemas['LogbookResponse']; actions: Actions }) {
+interface ContentProps {
+  content: Schemas['LogbookResponse']
+  rows: { entry: LogbookEntry; isStamped: boolean }[]
+  actions: Actions
+  onComplete: (entry: LogbookEntry, place: number) => void
+  onSealed: (entry: LogbookEntry) => void
+}
+
+function Content({ content, rows, actions, onComplete, onSealed }: ContentProps) {
   const { t } = useTranslation()
-  const { open, done_today, today } = content
+  const { done_today, today } = content
   return (
     <>
       <p>{formatDay(today)}</p>
@@ -45,12 +88,20 @@ function Content({ content, actions }: { content: Schemas['LogbookResponse']; ac
         <div className={styles.parts}>
           <section>
             <h2>{t('logbook.open')}</h2>
-            {open.length === 0 ? (
+            {rows.length === 0 ? (
               <NothingOpen dayIsDone={done_today.length > 0} />
             ) : (
               <ul>
-                {open.map((entry) => (
-                  <OpenEntry key={entry.instance_id} entry={entry} today={today} actions={actions} />
+                {rows.map(({ entry, isStamped }, place) => (
+                  <OpenEntry
+                    key={entry.instance_id}
+                    entry={entry}
+                    today={today}
+                    actions={actions}
+                    isStamped={isStamped}
+                    onComplete={() => onComplete(entry, place)}
+                    onSealed={() => onSealed(entry)}
+                  />
                 ))}
               </ul>
             )}
@@ -88,13 +139,22 @@ interface OpenEntryProps {
   entry: LogbookEntry
   today: string
   actions: Actions
+  /** Just completed: it only stays to show the seal. */
+  isStamped: boolean
+  onComplete: () => void
+  onSealed: () => void
 }
 
-function OpenEntry({ entry, today, actions }: OpenEntryProps) {
+function OpenEntry(props: OpenEntryProps) {
   const { t } = useTranslation()
+  const { entry, today, actions, isStamped, onComplete, onSealed } = props
   const busy = actions.isBusy(entry)
   return (
-    <li className={entryStyles.entry}>
+    <li
+      className={isStamped ? `${entryStyles.entry} ${styles.stamped}` : entryStyles.entry}
+      // It is already in the other list and in the message below.
+      aria-hidden={isStamped}
+    >
       {entry.is_main ? (
         <Seal />
       ) : (
@@ -120,10 +180,15 @@ function OpenEntry({ entry, today, actions }: OpenEntryProps) {
             {t('logbook.return')}
           </Button>
         )}
-        <Button icon="check" disabled={busy} onClick={() => actions.act({ type: 'complete', entry })}>
+        <Button icon="check" disabled={busy} onClick={onComplete}>
           {t('logbook.complete')}
         </Button>
       </div>
+      {isStamped && (
+        <div className={styles.press} onAnimationEnd={onSealed}>
+          <Seal done />
+        </div>
+      )}
     </li>
   )
 }
