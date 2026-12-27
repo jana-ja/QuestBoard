@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
+import { Notice } from '../design/Notice'
 import { TextField } from '../design/TextField'
 import { NAME_LENGTH } from '../quest/nameLength'
 import { ProblemText } from '../state/ProblemText'
@@ -55,10 +56,13 @@ export function IdeaForm({ onClose }: { onClose: () => void }) {
           {t('idea.close')}
         </Button>
       </div>
-      <p role="status">
-        {save.isSuccess && t('idea.saved', { name: save.data.name })}
-        {save.isError && <ProblemText error={save.error} />}
-      </p>
+      <Notice inPlace>
+        {save.isError ? (
+          <ProblemText error={save.error} />
+        ) : (
+          save.isSuccess && t('idea.saved', { name: save.data.name })
+        )}
+      </Notice>
     </form>
   )
 }

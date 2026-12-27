@@ -1,0 +1,45 @@
+.book {
+  composes: sheet from './Sheet.module.css';
+  flex: 1 0 auto;
+  align-content: start;
+  gap: 1.75rem;
+  /* Part of the paper, so the book still reaches the bottom of the window. */
+  padding-bottom: var(--notice-space);
+}
+
+.page {
+  min-width: 0;
+}
+
+/* The height keeps very low windows out: there the whole page scrolls. */
+@media (min-width: 60rem) and (min-height: 32rem) {
+  .book {
+    grid-template: minmax(0, 1fr) / 2fr 1fr;
+    align-content: stretch;
+    padding-bottom: 0;
+    /* What is written in it does not count for its size. */
+    contain: size;
+  }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Wider than the text: the frame around a focused button must not be cut off. */
+  .content {
+    flex: 1;
+    min-height: 0;
+    margin-inline: -0.4rem;
+    padding: 0 0.4rem var(--notice-space);
+    overflow: hidden auto;
+    scroll-padding-bottom: var(--notice-space);
+  }
+}
+
+@media (min-width: 60rem) and (max-height: 31.99rem) {
+  .book {
+    grid-template-columns: 2fr 1fr;
+  }
+}

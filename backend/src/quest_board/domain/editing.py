@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from pydantic import ValidationError
 
-from quest_board.domain.calendar import add
+from quest_board.domain.calendar import Occurrence, add, latest_occurrence
 from quest_board.domain.errors import InvalidQuestError
 from quest_board.domain.quests import Fixed, QuestChanges, QuestDetails
 
@@ -55,6 +55,32 @@ def new_end(
             return max(end, today + timedelta(days=1))
         case _:
             return None
+
+
+def has_new_start(old: QuestDetails, new: QuestDetails) -> bool:
+    """Whether the user has set a new first day, also by choosing a fixed schedule."""
+    match old.recurrence, new.recurrence:
+        case Fixed() as before, Fixed() as after:
+            return before.anchor != after.anchor
+        case _, Fixed():
+            return True
+        case _:
+            return False
+
+
+def occurrence_after_new_start(
+    fixed: Fixed, first_day: date, end: date | None, today: date
+) -> Occurrence:
+    """What an instance turns into that appeared under the schedule before.
+
+    It takes the place of the occurrence that has started last. If the first one is
+    still to come, it stays what it was, but makes way for it.
+    """
+    latest = latest_occurrence(fixed, today)
+    if latest is None:
+        return Occurrence(first_day, min(end, fixed.anchor) if end else fixed.anchor)
+    # Never over before tomorrow: today the quest can still be completed.
+    return latest._replace(end=max(latest.end, today + timedelta(days=1)))
 
 
 def is_postponed(old: QuestDetails, new: QuestDetails, today: date) -> bool:

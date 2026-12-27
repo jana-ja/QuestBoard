@@ -4,7 +4,7 @@ Changes apply at once to everything that is open or still to come. The past stay
 module never touches a snapshot.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import and_, delete, func, or_, select
@@ -13,11 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from quest_board.db.mapping import read_quest, write_details
 from quest_board.db.models import QuestInstanceRow, UserRow
 from quest_board.domain.appearance import appearance, blocked_by, due_at, is_main
+from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.editing import (
     apply_changes,
+    has_new_start,
     is_postponed,
     move_anchor,
     new_end,
+    occurrence_after_new_start,
 )
 from quest_board.domain.instances import OPEN, Origin, Status
 from quest_board.domain.quests import Fixed, QuestChanges, QuestDetails
@@ -52,7 +55,8 @@ async def update_quest(
         )
     )
     old = read_quest(row)
-    new = move_anchor(old, apply_changes(old, changes), last_shown)
+    wanted = apply_changes(old, changes)
+    new = move_anchor(old, wanted, last_shown)
     write_details(row, new)
 
     # What was completed or logged today can still be undone, so its dates have to
@@ -77,6 +81,8 @@ async def update_quest(
         end = new_end(old, new, instance.logical_day, today)
         if instance.expires_at and end:
             instance.expires_at = calendar.start_of(end)
+        if has_new_start(old, wanted) and not _is_outdated_offer(instance, new):
+            _follow_new_start(instance, new, calendar, today)
 
     done_at = await last_completion(session, quest_id)
     last_done = calendar.day_of(done_at) if done_at else None
@@ -103,6 +109,26 @@ async def update_quest(
     state = QuestState(read_quest(row), blocked_by(new, open_status, last_done, today))
     await session.commit()
     return state
+
+
+def _follow_new_start(
+    instance: QuestInstanceRow, quest: QuestDetails, calendar: UserCalendar, today: date
+) -> None:
+    if not isinstance(quest.recurrence, Fixed):
+        return
+    if instance.logged_at and instance.status_before_logging is None:
+        return  # an extra entry, it never was an occurrence
+    end = calendar.day_of(instance.expires_at) if instance.expires_at else None
+    occurrence = occurrence_after_new_start(
+        quest.recurrence, instance.logical_day, end, today
+    )
+    done_at = instance.completed_at
+    if done_at and calendar.day_of(done_at) < occurrence.first_day:
+        return  # done before this occurrence, which is still to be done
+    if instance.logical_day != occurrence.first_day:
+        instance.logical_day = occurrence.first_day
+        instance.shown_from = calendar.start_of(occurrence.first_day)
+    instance.expires_at = calendar.start_of(occurrence.end)
 
 
 def _is_outdated_offer(instance: QuestInstanceRow, quest: QuestDetails) -> bool:

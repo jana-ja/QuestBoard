@@ -20,7 +20,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Life/Character | Keine eigenen Typen. Eine Quest kann optional auf einen Pfad einzahlen, unabhängig von Work/Fun. |
 | Wiederholung | Drei Arten: **Einmalig**, **Cooldown** (ab Erledigung), **Fester Turnus** (kalendergebunden). |
 | Lebensspanne | Gibt es nur bei festem Turnus. Default = Turnus, kürzer erlaubt, länger nicht. |
-| Turnus-Anker | Statt eines Offsets gibt es ein Anker-Datum (erstes Auftreten). Rotationen entstehen durch versetzte Anker. |
+| Turnus-Anker | Statt eines Offsets gibt es ein Anker-Datum (Beginn des ersten Zeitraums). Rotationen entstehen durch versetzte Anker. |
 | Zeiteinheiten | Tage, Wochen, Monate, Jahre. |
 | Verbindlichkeit | **Keine**, **Immer** oder **Ab Datum** (Eskalation). "Ab Datum" nur bei einmaligen Work-Quests. Fun wird nur als fester Termin oder Ritual verbindlich. |
 | Eskalation | Eine Side Quest mit "Ab Datum" wird an diesem Datum zur Main Quest und automatisch ins Logbuch gesetzt (Siegel-Moment). |
@@ -40,7 +40,8 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Gestaltung | Das Board ist ein Holzbrett mit angepinnten Zetteln, ein Aushang für Abenteurer: mittelalterlich, ritterlich, magisch. Grafiken sind austauschbar. Details in Abschnitt 7. |
 | Tages- und Wochenbeginn | Default 4:00 Uhr und Montag, im Profil einstellbar. |
 | Tageswechsel | Eine idempotente, nachholfähige Funktion, in v1 "faul" bei der ersten Anfrage des Tages aufgerufen, abgesichert durch eine Sperre pro Nutzer. Details in Abschnitt 8. |
-| Vorlage und Instanz | Quests sind Vorlagen, das konkrete Auftreten ist eine Instanz mit Snapshot bei Erledigung. Zähler, Balance und Punkte werden aus den Instanzen abgeleitet. |
+| Bauplan und Instanz | Der **Bauplan** ist das, was man anlegt und bearbeitet. Daraus entstehen **Instanzen**, die auf dem Board oder im Logbuch liegen und bei Erledigung einen Snapshot bekommen. Zähler, Balance und Punkte werden aus den Instanzen abgeleitet. "Quest" steht allein, wo der Unterschied egal ist. |
+| Turnus und Zeitraum | Der **Turnus** ist der Rhythmus im Bauplan (z. B. jede Woche). Der **Zeitraum** ist die Spanne, für die eine Instanz davon steht: von einem Beginn bis zum nächsten (z. B. Freitag bis Donnerstag). Mit kürzerer Lebensspanne verfällt sie schon vorher. |
 | Balance | Fun-Anteil der erledigten Punkte mit exponentiellem Abklingen und neutralem Grundwert, bezogen auf einen Zielwert. Keine Minuspunkte. Details in Abschnitt 9. |
 | Belohnungen v1 | Abhak-Moment, Heldenlevel mit Harmonie-Bonus, schlichte Heldenchronik, Titel und Erfolge. Keine Ingame-Währung, keine Verlust-Mechaniken. Details in Abschnitt 10. |
 | Level fixieren | In der Testphase werden Level aus der Historie abgeleitet. Später werden erreichte Level fixiert, damit Formeländerungen niemanden zurückstufen. |
@@ -109,8 +110,8 @@ class Cooldown(BaseModel):
 class Fixed(BaseModel):
     type: Literal["fixed"] = "fixed"
     every: Timespan
-    anchor: date                          # erstes Auftreten
-    lifespan: Timespan | None = None      # None = gesamter Turnus; sonst ≤ every
+    anchor: date                          # Beginn des ersten Zeitraums
+    lifespan: Timespan | None = None      # None = gesamter Zeitraum; sonst ≤ every
 
 Recurrence = Annotated[Once | Cooldown | Fixed, Field(discriminator="type")]
 
@@ -130,7 +131,7 @@ class From(BaseModel):
 Binding = Annotated[NotBinding | Always | From, Field(discriminator="type")]
 
 
-# --- Vorlage ------------------------------------------------------------
+# --- Bauplan ------------------------------------------------------------
 
 class Size(StrEnum):
     S = "s"
@@ -157,7 +158,7 @@ class Quest(BaseModel):
     def check_rules(self) -> "Quest": ...  # Regeln siehe "Validierungsregeln"
 
 
-# --- Auftreten ----------------------------------------------------------
+# --- Instanz ------------------------------------------------------------
 
 class Status(StrEnum):
     OFFERED = "offered"
@@ -189,7 +190,7 @@ class QuestInstance(BaseModel):
 
 
 # Enthält alles, was Balance, Chronik, Erfolge und spätere Pfade/Fraktionen brauchen,
-# damit spätere Änderungen an der Vorlage die Historie nicht verändern.
+# damit spätere Änderungen am Bauplan die Historie nicht verändern.
 class QuestSnapshot(BaseModel):
     name: str
     side: Side                            # inkl. Fun-Art
@@ -264,8 +265,8 @@ Für alle Arten gilt: `size` ist immer gesetzt, Fun-Quests haben optional eine F
 
 | | Abhaken | Zurücklegen | Ende der Lebensspanne |
 |---|---|---|---|
-| **Side, Fixed** | erledigt bis zum nächsten Turnus | zurück aufs Board | verfällt, übersprungen +1 |
-| **Main, Fixed** | erledigt bis zum nächsten Turnus | nicht möglich | verfällt, als verpasst markiert |
+| **Side, Fixed** | erledigt bis zum nächsten Zeitraum | zurück aufs Board | verfällt, übersprungen +1 |
+| **Main, Fixed** | erledigt bis zum nächsten Zeitraum | nicht möglich | verfällt, als verpasst markiert |
 | **Side, Once** | verschwindet komplett | zurück aufs Board oder in den Pool (siehe unten) | – |
 | **Side, Cooldown** | zurück in den Pool mit Cooldown | zurück aufs Board oder in den Pool (siehe unten) | – |
 | **Main, Once** | erledigt | nicht möglich | – (bleibt, ggf. überfällig) |
@@ -289,7 +290,7 @@ Gewählt wird nur der Tag, keine Uhrzeit: heute (vorausgewählt) oder einer der 
 
 - **Cooldown** läuft ab dem gewählten Tag. Ist er schon vorbei, ist die Quest sofort wieder verfügbar, eine Main Quest liegt gleich wieder im Logbuch.
 - **Balance** und Fun-Mischung zählen den Eintrag an diesem Tag. Der Snapshot zeigt den Stand am Ende des Tages, später Erledigtes zählt nicht mit. Snapshots späterer Quests ändern sich nicht mehr.
-- **Fester Turnus:** Der Eintrag zählt für den Turnus, in dem der Tag liegt. Ist dieser verfallen, gilt er als erledigt statt übersprungen, und der aktuelle bleibt offen. Liegt der Tag vor dem ersten Auftreten, ist es ein zusätzlicher Eintrag.
+- **Fester Turnus:** Der Eintrag zählt für die Instanz, in deren Zeitraum der Tag liegt. Ist sie verfallen, gilt sie als erledigt statt übersprungen, und die aktuelle bleibt offen. Liegt der Tag vor der ersten Instanz, ist es ein zusätzlicher Eintrag.
 - **Offene Instanz:** Sie wird mit erledigt. Ausnahme bei Cooldown: Ist sie erst nach dem gewählten Tag erschienen und wäre die Quest inzwischen ohnehin zurück, bleibt sie offen.
 
 Bis zum Tageswechsel steht der Eintrag unter "Heute erledigt", bei einem früheren Tag mit diesem Tag.
@@ -337,15 +338,16 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Cooldown | Wirkt sofort, weil der nächste mögliche Zeitpunkt aus letzter Erledigung + Cooldown berechnet wird. |
 | Lebensspanne | Die offene Instanz wird angepasst: `expires_at = shown_from + neue Lebensspanne`. Verkürzen und Verlängern funktionieren gleich. |
 | Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. Wer im selben Schritt selbst einen neuen Anker wählt, behält diesen. Ohne eigene Lebensspanne endet die offene Instanz mit dem neuen Turnus. |
+| Starttag (Anker) | Die offene Instanz zieht in den Zeitraum um, der nach dem neuen Start gerade läuft, und bleibt auf dem Board bzw. im Logbuch. Beispiel: Sie erschien Sonntag, der Start wird auf den Freitag davor geändert → sie gilt von Freitag bis Donnerstag, die nächste kommt am Freitag. Liegt der neue Start in der Zukunft, endet die offene Instanz wie bisher, spätestens aber, wenn die neue erscheint. |
 | Verbindlichkeit | Ergibt sich aus der abgeleiteten Regel: Wird eine Quest verbindlich, wandert sie ins Logbuch; wird sie freiwillig, darf sie zurückgelegt werden. |
 | Erscheint ab | Liegt der neue Tag in der Zukunft, verschwindet die offene Instanz (auch aus dem Logbuch) und die Quest kommt an diesem Tag wieder. Das zählt nicht als übersprungen. |
 | Frist | Die offene Instanz bekommt sofort die neue Frist, bzw. keine mehr. |
-| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme: Ein noch nicht angenommenes Pool-Angebot weicht sofort, wenn die Quest einen festen Turnus bekommt. |
+| Wiederholungsart | Die offene Instanz bleibt bestehen; die neue Art gilt ab der nächsten Instanz. Ausnahme fester Turnus: Ein noch nicht angenommenes Pool-Angebot weicht sofort, eine Instanz im Logbuch zieht in den laufenden Zeitraum um (wie beim Starttag) und kann ab dann verfallen. |
 
 **Randfälle:**
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
 - Es gibt nie zwei offene Instanzen derselben Quest. Eine neue Instanz entsteht erst, wenn die vorherige beendet ist.
-- Gibt es keine offene Instanz und ist die Quest durch die Änderung jetzt fällig, erscheint sie sofort, nicht erst beim nächsten Tageswechsel. Ein schon erledigtes oder verfallenes Auftreten kommt dadurch nicht zurück.
+- Gibt es keine offene Instanz und ist die Quest durch die Änderung jetzt fällig, erscheint sie sofort, nicht erst beim nächsten Tageswechsel. Eine schon erledigte oder verfallene Instanz kommt dadurch nicht zurück.
 - Passt eine Änderung nicht zum Rest der Quest (z. B. Frist bei einer Quest, die freiwillig wird), wird sie abgelehnt. Es fällt nie stillschweigend etwas weg.
 
 **Löschen:**
@@ -369,7 +371,7 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 | liegt schon im Logbuch | – |
 | "Erscheint ab" liegt in der Zukunft | dieser Tag |
 | Cooldown läuft noch | erster Tag danach (gilt auch "Erscheint ab", zählt der spätere Tag) |
-| Turnus-Quest ist gerade nicht auf dem Board | Beginn des nächsten Turnus |
+| Turnus-Quest ist gerade nicht auf dem Board | Beginn des nächsten Zeitraums |
 
 ### Aufbau des Boards
 
@@ -396,7 +398,15 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 
 ### Gestaltung
 
-Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für Abenteurer. Die Stimmung ist mittelalterlich, ritterlich und magisch. Das Logbuch ist ein Papierbogen auf demselben Holz.
+Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für Abenteurer. Die Stimmung ist mittelalterlich, ritterlich und magisch. Das Logbuch ist ein aufgeschlagenes Buch auf demselben Holz.
+
+**Logbuch als Buch:** Es füllt immer den Platz bis zum unteren Fensterrand, egal wie viele Quests darin stehen.
+- Auf breiten Bildschirmen liegen "Offen" und "Heute erledigt" nebeneinander und scrollen getrennt, die Seite selbst scrollt nicht. Nur in sehr niedrigen Fenstern scrollt stattdessen die ganze Seite.
+- Auf dem Handy liegen die Seiten untereinander. Passt der Inhalt nicht hinein, wächst das Buch und die ganze Seite scrollt.
+
+**Hinweise** stehen auf einem hellen Streifen, überall gleich:
+- In den Ansichten liegt er über dem unteren Fensterrand und verschiebt nichts. Am Ende jeder Ansicht ist genug Platz, um auch den letzten Knopf darüber zu scrollen.
+- In Dialogen steht er bei den Knöpfen. Hinweise zu einem einzelnen Feld stehen rot am Feld.
 
 | Element | Darstellung |
 |---|---|

@@ -376,7 +376,7 @@ def test_quest_that_was_not_offered_goes_to_the_pool(
     assert on_board(api)["pool"] == ["0", "1", "2", "3", "4", "5"]
 
 
-def test_offer_with_a_new_fixed_schedule_does_not_go_back(
+def test_offer_with_a_new_fixed_schedule_goes_back_to_the_other_side(
     api: TestClient, travel: Travel
 ) -> None:
     quest = create(api)
@@ -386,8 +386,8 @@ def test_offer_with_a_new_fixed_schedule_does_not_go_back(
 
     answer = act(api, f"instances/{instance}/return")
 
-    assert answer == {"returned_to": "pool"}
-    assert on_board(api)["pool"] == []
+    assert answer == {"returned_to": "board"}
+    assert on_board(api) == {"fixed": ["Quest"], "pool": []}
 
 
 # --- Badges ---------------------------------------------------------------------------

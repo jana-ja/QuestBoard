@@ -90,6 +90,9 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 
 - Mit dem Team: Deutsch. Code, Bezeichner, Commits, Branches: Englisch.
 - Tickets, ADRs, Doku: Deutsch.
+- Feste Begriffe für Quests, auch im Gespräch: **Bauplan** (was man anlegt, im Code `Quest`), **Instanz** (was
+  daraus auf Board oder Logbuch liegt, `QuestInstance`), **Turnus** (nur der Rhythmus), **Zeitraum** (die Spanne
+  einer Instanz). Keine Synonyme wie Vorlage, Auftreten oder Zettel. In der App steht "Quest". Details: `docs/glossar.md`.
 
 ## Abläufe als Skills
 

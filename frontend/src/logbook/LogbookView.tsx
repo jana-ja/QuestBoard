@@ -5,10 +5,10 @@ import { Link } from 'react-router'
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
 import { useUndoLogging } from '../create/useUndoLogging'
+import { Book, BookPage } from '../design/Book'
 import { Button } from '../design/Button'
 import { Icon } from '../design/Icon'
 import { Seal } from '../design/Seal'
-import { Sheet } from '../design/Sheet'
 import { formatDay } from '../i18n'
 import { View } from '../layout/View'
 import entryStyles from '../quest/entry.module.css'
@@ -53,6 +53,7 @@ export function LogbookView() {
   }
   return (
     <View
+      fills
       title={t('nav.logbook')}
       beside={<SoundSwitch isOn={sound.isOn} onToggle={sound.toggle} />}
     >
@@ -85,42 +86,38 @@ function Content({ content, rows, actions, onComplete, onSealed }: ContentProps)
   return (
     <>
       <p>{formatDay(today)}</p>
-      <Sheet>
-        <div className={styles.parts}>
-          <section>
-            <h2>{t('logbook.open')}</h2>
-            {rows.length === 0 ? (
-              <NothingOpen dayIsDone={done_today.length > 0} />
-            ) : (
-              <ul>
-                {rows.map(({ entry, isStamped }, place) => (
-                  <OpenEntry
-                    key={entry.instance_id}
-                    entry={entry}
-                    today={today}
-                    actions={actions}
-                    isStamped={isStamped}
-                    onComplete={() => onComplete(entry, place)}
-                    onSealed={() => onSealed(entry)}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
-          <section>
-            <h2>{t('logbook.done')}</h2>
-            {done_today.length === 0 ? (
-              <p className={styles.soft}>{t('logbook.done_empty')}</p>
-            ) : (
-              <ul>
-                {done_today.map((entry) => (
-                  <DoneEntry key={entry.instance_id} entry={entry} today={today} actions={actions} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-      </Sheet>
+      <Book>
+        <BookPage title={t('logbook.open')}>
+          {rows.length === 0 ? (
+            <NothingOpen dayIsDone={done_today.length > 0} />
+          ) : (
+            <ul>
+              {rows.map(({ entry, isStamped }, place) => (
+                <OpenEntry
+                  key={entry.instance_id}
+                  entry={entry}
+                  today={today}
+                  actions={actions}
+                  isStamped={isStamped}
+                  onComplete={() => onComplete(entry, place)}
+                  onSealed={() => onSealed(entry)}
+                />
+              ))}
+            </ul>
+          )}
+        </BookPage>
+        <BookPage title={t('logbook.done')}>
+          {done_today.length === 0 ? (
+            <p className={styles.soft}>{t('logbook.done_empty')}</p>
+          ) : (
+            <ul>
+              {done_today.map((entry) => (
+                <DoneEntry key={entry.instance_id} entry={entry} today={today} actions={actions} />
+              ))}
+            </ul>
+          )}
+        </BookPage>
+      </Book>
     </>
   )
 }

@@ -54,6 +54,12 @@ class Occurrence(NamedTuple):
 
 def current_occurrence(fixed: Fixed, today: date) -> Occurrence | None:
     """The occurrence that is alive today, None between two of them."""
+    latest = latest_occurrence(fixed, today)
+    return latest if latest and today < latest.end else None
+
+
+def latest_occurrence(fixed: Fixed, today: date) -> Occurrence | None:
+    """The last one that has started, alive or not. None before the first one."""
     if today < fixed.anchor:
         return None
     # Always counted from the anchor: a quest on the 31st stays on the 31st after a
@@ -65,7 +71,7 @@ def current_occurrence(fixed: Fixed, today: date) -> Occurrence | None:
         if fixed.lifespan
         else add(fixed.anchor, fixed.every, times + 1)
     )
-    return Occurrence(first_day, end) if today < end else None
+    return Occurrence(first_day, end)
 
 
 def next_occurrence_day(fixed: Fixed, today: date) -> date:
