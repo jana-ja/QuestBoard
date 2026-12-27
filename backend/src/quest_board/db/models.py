@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     CheckConstraint,
+    ColumnElement,
     DateTime,
     Enum,
     ForeignKey,
@@ -72,7 +73,7 @@ class UserRow(Base):
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    username: Mapped[str] = mapped_column(unique=True)
+    username: Mapped[str]
     # Argon2. NULL: cannot sign in yet, see set_password.py.
     password_hash: Mapped[str | None]
     time_zone: Mapped[str]  # IANA name like "Europe/Berlin"
@@ -80,6 +81,16 @@ class UserRow(Base):
     # The logical day the last rollover ran for, NULL before the first one.
     last_rollover_day: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
+
+    # Phones like to start a word with a capital letter, so "hero" is also "Hero".
+    __table_args__ = (
+        Index("uq_users_username_lower", text("lower(username)"), unique=True),
+    )
+
+    @classmethod
+    def is_named(cls, username: str) -> ColumnElement[bool]:
+        """The condition to find a user, no matter how the name is capitalized."""
+        return func.lower(cls.username) == func.lower(username)
 
 
 class LoginSessionRow(Base):

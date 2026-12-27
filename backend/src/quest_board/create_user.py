@@ -27,7 +27,7 @@ def create_user(
     database: ApiDatabaseSettings, username: str, time_zone: str, day_start: time
 ) -> None:
     with Session(create_engine(database.url, poolclass=NullPool)) as session:
-        if session.scalar(select(UserRow.id).where(UserRow.username == username)):
+        if session.scalar(select(UserRow.id).where(UserRow.is_named(username))):
             raise UserExistsError
         password_hash = hash_password(ask_password())
         session.add(

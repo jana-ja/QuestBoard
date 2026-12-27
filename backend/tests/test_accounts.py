@@ -99,8 +99,9 @@ def test_several_users_but_no_name_twice(
     create_user("hero")
     create_user("other")
 
-    with pytest.raises(SystemExit, match="already a user hero"):
-        create_user("hero")
+    for name in ("hero", "HERO"):
+        with pytest.raises(SystemExit, match=f"already a user {name}"):
+            create_user(name)
 
     assert len(users(separate_database)) == 2
 
@@ -178,6 +179,20 @@ def test_new_password_ends_all_sessions_of_this_user(
     with Session(engine) as session:
         left = session.scalars(select(LoginSessionRow.token_hash)).all()
     assert sorted(left) == [b"other 0", b"other 1"]
+
+
+def test_set_password_ignores_the_case_of_the_name(
+    create_user: Command,
+    set_password: Command,
+    type_in: Type,
+    separate_database: Database,
+) -> None:
+    create_user("Hero")
+
+    type_in("a new password", "a new password")
+    set_password("hero")
+
+    assert has_password(separate_database, "Hero", "a new password")
 
 
 def test_user_from_before_the_login_gets_a_password(

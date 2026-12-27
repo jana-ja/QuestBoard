@@ -89,13 +89,15 @@ async def login(
     settings: AuthSettings,
 ) -> tuple[UserRow, str]:
     """Returns the user and the token for the cookie."""
+    # Every way to capitalize a name shares one count of failures.
+    counted_name = username.lower()
     try:
-        guard.begin(username, ip, now)
+        guard.begin(counted_name, ip, now)
     except TooManyAttemptsError:
         logger.warning("login refused, too many attempts: %s", ip)
         raise
 
-    user = await session.scalar(select(UserRow).where(UserRow.username == username))
+    user = await session.scalar(select(UserRow).where(UserRow.is_named(username)))
     # Gives the connection back while waiting for the slow check.
     await session.commit()
     checked_hash = user.password_hash if user else None
@@ -130,7 +132,7 @@ async def login(
         )
     )
     await session.commit()
-    guard.succeeded(username, ip, now)
+    guard.succeeded(counted_name, ip, now)
     return user, token
 
 
