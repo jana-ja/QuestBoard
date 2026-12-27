@@ -179,3 +179,38 @@ test('the last button of every view can be scrolled above a message', async ({ p
       .toBeLessThanOrEqual(0)
   }
 })
+
+test('the message stays in its place while the seal is pressed and the quest disappears', async ({
+  page,
+  api,
+}) => {
+  const open = many(3)
+  await api.logbook({ open })
+  await api.action(open[0].instance_id, 'complete')
+  await page.goto('/logbook')
+  await expect(section(page, 'Offen').getByRole('listitem')).toHaveCount(3)
+  await api.logbook({ open: open.slice(1), done_today: manyDone(1) })
+  // Every place it ever has, a jump is over too soon to be seen from outside.
+  const places = await page.evaluateHandle(() => {
+    const seen = new Set<string>()
+    const look = () => {
+      const strip = document.querySelector('[role=status] > *')?.getBoundingClientRect()
+      if (strip) {
+        seen.add(`${strip.left} to ${strip.right}, down to ${strip.bottom}`)
+      }
+      requestAnimationFrame(look)
+    }
+    look()
+    return seen
+  })
+
+  await section(page, 'Offen').getByRole('button', { name: 'Abhaken' }).first().click()
+  await expect(status(page)).toBeVisible()
+  // Not by role: with its seal the quest is already hidden from screen readers.
+  await expect(section(page, 'Offen').locator('li')).toHaveCount(3)
+  await expect(section(page, 'Offen').locator('li')).toHaveCount(2)
+
+  const { bottom } = await box(status(page))
+  expect(page.viewportSize()!.height - bottom).toBeCloseTo(16, 0)
+  expect(await places.evaluate((seen) => [...seen])).toHaveLength(1)
+})
