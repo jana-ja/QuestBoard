@@ -218,18 +218,60 @@ cd /opt/quest-board/infra && sudo docker compose up -d --wait
 `db-roles` setzt das neue Passwort in der Datenbank, die API startet damit neu. Für
 `POSTGRES_PASSWORD` gilt das **nicht**: Der Superuser muss es zuerst in der Datenbank selbst ändern.
 
-## Einmalig: Nutzer der App anlegen (Server)
+## Konten (Server)
 
-Bis zur Anmeldung (M3) gehören alle Quests einem einzigen Nutzer. Ohne ihn antworten die Endpunkte für
-Quests mit 503 und `user.not_set_up`. Den Namen kannst du frei wählen:
+Konten gibt es nur über die Kommandozeile. Mit dem Passwort der Seite haben sie nichts zu tun.
+
+**Übergang bis zur Login-Seite (#104):** Die API kann schon Anmeldungen, das Frontend noch nicht. So lange
+ordnet sie Anfragen ohne Sitzung dem einzigen Nutzer zu (`AUTH_SINGLE_USER_WITHOUT_LOGIN` in
+`compose.yaml`), und das Passwort der Seite schützt weiter alles. Solange das gilt, **kein zweites Konto
+anlegen**: Die API wüsste nicht, wessen Quests sie zeigen soll, und antwortet mit 503 und
+`user.not_set_up`. Fehlt die Einstellung, verlangt die API immer eine Sitzung.
+
+### Passwort setzen oder neu setzen
+
+Auch für den Nutzer, den es schon vor der Anmeldung gab. Seine Quests bleiben, wie sie sind:
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose exec api python -m quest_board.set_password <name>
+```
+
+Fragt zweimal nach dem Passwort (mindestens 12 Zeichen, die Eingabe bleibt unsichtbar) und meldet den
+Nutzer auf allen Geräten ab. Den Namen vergessen?
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose exec db psql -U postgres -d quest_board -c "SELECT username, password_hash IS NOT NULL AS has_password FROM users"
+```
+
+### Prüfen, ob die API die echte IP sieht
+
+Einmal nach dem ersten Deployment mit Anmeldung. Die API begrenzt Fehlversuche pro IP. Sähe sie nur die
+Adresse eines Proxys, würden sich alle einen Zähler teilen. Auf dem Mac absichtlich falsch anmelden, `curl`
+fragt nach dem Passwort der **Seite**:
+
+```bash
+curl -u quest -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://quest.217-154-117-3.sslip.io' -H 'Content-Type: application/json' -d '{"username":"test","password":"test"}' https://quest.217-154-117-3.sslip.io/api/auth/login
+```
+
+Erwartet: `401`. Dann auf dem Server:
+
+```bash
+cd /opt/quest-board/infra && sudo docker compose logs api | grep "login failed"
+```
+
+Erwartet: deine öffentliche IP. Steht dort eine Adresse mit `172.`, `10.` oder `192.168.`, kommt die echte
+nicht an.
+
+### Neues Konto anlegen
+
+Erst, wenn die Login-Seite online ist, außer es gibt noch gar keinen Nutzer. Den Namen kannst du frei wählen:
 
 ```bash
 cd /opt/quest-board/infra && sudo docker compose exec api python -m quest_board.create_user <name>
 ```
 
-Vorgaben sind die Zeitzone `Europe/Berlin` und der Tagesbeginn 4:00 Uhr, änderbar mit `--time-zone` und
-`--day-start`. Einen zweiten Nutzer lehnt der Befehl ab. Mit dem Passwort der Seite hat dieser Name
-nichts zu tun.
+Fragt nach dem Passwort wie oben. Vorgaben sind die Zeitzone `Europe/Berlin` und der Tagesbeginn 4:00 Uhr,
+änderbar mit `--time-zone` und `--day-start`.
 
 ## Einmalig: Zugang zur Registry
 
@@ -471,6 +513,9 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | `the migration failed` | Der Grund steht darüber im Log. Bei `lock timeout` war eine Tabelle gerade in Benutzung: Lauf wiederholen |
 | `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
 | `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |
+| Lesen geht, jede Änderung scheitert mit `403` und `auth.foreign_origin` | `AUTH_ALLOWED_ORIGINS` in `compose.prod.yaml` passt nicht zur Adresse im Browser |
+| `503` und `user.not_set_up` | Kein Nutzer oder mehrere: "Konten" |
+| `429` beim Anmelden | Zu viele Fehlversuche. 15 Minuten warten, oder `sudo docker compose restart api` |
 | `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt ein Passwort nicht: `sudo docker compose up -d` setzt die von API und Migrationen neu |
 | `service "db-roles" didn't complete successfully` | `sudo docker compose logs db-roles`. Meist passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |
 | `unauthorized` oder `denied` beim Pull | Token fehlt oder ist abgelaufen: "Zugang zur Registry" |

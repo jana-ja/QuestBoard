@@ -27,6 +27,9 @@ services:
 
   api:
     image: ghcr.io/jana-ja/quest-board-api:${IMAGE_TAG:?missing IMAGE_TAG, must be set in infra/.env}
+    environment:
+      # Only requests from this page may change something. Changes with the domain.
+      AUTH_ALLOWED_ORIGINS: '["https://quest.217-154-117-3.sslip.io"]'
     logging: *default-logging
 
   migrate:

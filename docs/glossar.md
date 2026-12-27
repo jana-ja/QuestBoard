@@ -184,7 +184,7 @@ Die einfachste Anmeldung in HTTP: Der Browser fragt nach Name und Passwort und s
 Wie weit der Schaden reicht, wenn ein Teil des Systems übernommen wird oder ausfällt. Ihn zu begrenzen verhindert den Einbruch nicht, hält aber die Folgen klein. Im Projekt: Wer die API übernimmt, kommt an die Zeilen, aber nicht an das Schema oder andere Passwörter, weil `migrate` und `db-roles` eigene Container mit eigenen Zugangsdaten sind.
 
 **CSRF (Cross-Site Request Forgery)**
-Eine fremde Website lässt den Browser heimlich eine Anfrage an unsere Seite schicken, und der hängt die gespeicherte Anmeldung von selbst an. Im Projekt: Die API nimmt nur JSON an, das löst bei fremden Seiten einen Preflight aus, den sie nie erlaubt; mit der Anmeldung in M3 kommen `SameSite`-Cookies und eine Prüfung des Origins dazu.
+Eine fremde Website lässt den Browser heimlich eine Anfrage an unsere Seite schicken, und der hängt die gespeicherte Anmeldung von selbst an. Im Projekt: Die API nimmt nur JSON an, das löst bei fremden Seiten einen Preflight aus, den sie nie erlaubt; dazu kommen ein `SameSite`-Cookie und die Prüfung des Origins bei jeder ändernden Anfrage (`check_origin` in `api/dependencies.py`).
 
 **Deploy Key**
 Ein SSH-Schlüssel, der nur für ein einzelnes Repository gilt, meist nur zum Lesen. Im Projekt: Der Server holt damit das private Repository `jana-ja/Server`, ohne deinen persönlichen Schlüssel zu kennen.
@@ -202,7 +202,10 @@ Mehrmals ausführen ergibt dasselbe wie einmal. Im Projekt: `infra/db/roles.sql`
 Die Angriffsfläche eines Systems verkleinern: abschalten, was nicht gebraucht wird, und Zugänge einschränken. Im Projekt: kein Root-Login, nur SSH-Schlüssel, Firewall, automatische Updates.
 
 **Hash (Passwort-Hash)**
-Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen lässt; geprüft wird, indem man die Eingabe genauso hasht. Verfahren wie bcrypt oder Argon2 sind absichtlich langsam, damit massenhaftes Raten teuer wird. Im Projekt: `BASIC_AUTH_HASH` auf dem Server, ab M3 die Passwörter der Nutzer.
+Ein aus dem Passwort berechneter Wert, aus dem es sich nicht zurückrechnen lässt; geprüft wird, indem man die Eingabe genauso hasht. Verfahren wie bcrypt oder Argon2 sind absichtlich langsam, damit massenhaftes Raten teuer wird. Im Projekt: `BASIC_AUTH_HASH` auf dem Server und die Passwörter der Nutzer (Argon2, `services/passwords.py`).
+
+**JWT (JSON Web Token)**
+Ein signiertes Token, in dem selbst steht, wer der Nutzer ist und wie lange es gilt. Der Server muss nichts nachschlagen, kann es vor Ablauf aber auch nicht widerrufen. Im Projekt bewusst nicht, siehe ADR-0004.
 
 **Known Hosts**
 Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schlüssel nicht, bricht er ab, weil sich jemand als der Server ausgeben könnte. Im Projekt: `DEPLOY_KNOWN_HOSTS` für das Deployment aus GitHub Actions.
@@ -210,8 +213,20 @@ Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schl�
 **Least Privilege**
 Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff, API ohne Rechte am Schema.
 
+**Rate Limiting**
+Eine Grenze, wie oft jemand etwas in einer bestimmten Zeit tun darf; wer darüber liegt, bekommt 429. Im Projekt: nach zu vielen Fehlversuchen pro Name oder IP nimmt die API eine Weile keine Anmeldung an (`services/login_limit.py`).
+
 **Script Injection**
 Fremder Text landet ungeprüft in einem Skript und wird dort als Befehl ausgeführt statt als Text behandelt. Im Projekt: `pr-title.yml` übergibt den PR-Titel darum als Umgebungsvariable, statt ihn direkt ins Skript zu schreiben.
+
+**Sitzung (Session)**
+Der Server merkt sich, wer angemeldet ist, und der Browser weist sich mit einer zufälligen ID aus. Löscht der Server seine Zeile, ist die Anmeldung sofort vorbei. Im Projekt: Tabelle `sessions`, in der nur der Hash der ID steht.
+
+**Timing-Angriff (Timing Attack)**
+Aus der Dauer einer Antwort auf etwas Geheimes schließen. Im Projekt: Die API prüft auch bei unbekanntem Namen ein Passwort gegen einen Platzhalter, sonst verriete die schnelle Antwort, welche Namen es gibt.
+
+**X-Forwarded-For**
+Der Header, in dem ein Proxy die IP des eigentlichen Absenders weitergibt. Jeder kann ihn auch selbst schicken, darum zählt er nur von Proxys, denen man vertraut. Im Projekt: Edge-Proxy → Caddy → API, eingestellt mit `trusted_proxies` im `Caddyfile` und `FORWARDED_ALLOW_IPS` in `compose.yaml`.
 
 ## Web und Browser
 
@@ -220,6 +235,9 @@ Ein Netz von Servern, das statische Dateien wie Skripte, Bilder oder Schriften n
 
 **CORS (Cross-Origin Resource Sharing)**
 Lockert die SOP gezielt: Der Server schickt Header wie `Access-Control-Allow-Origin` mit der Liste erlaubter Origins, dann darf JavaScript von dort die Antwort lesen. Schützt Nutzer im Browser, nicht die API; im Projekt brauchen wir es nicht, weil Frontend und API unter einem Origin laufen.
+
+**Cookie**
+Ein kleiner Wert, den der Server dem Browser gibt und den der Browser bei jeder Anfrage an dieselbe Adresse von selbst mitschickt. Im Projekt: `__Host-session`, für JavaScript unsichtbar (`HttpOnly`) und durch das Präfix `__Host-` fest an unsere Adresse gebunden.
 
 **Origin**
 Die Kombination aus Schema, Host und Port, z. B. `http://localhost:5173`. Schon ein anderer Port ist ein anderer Origin – `http://127.0.0.1:8000` ist für den Browser fremd, auch wenn beides auf demselben Rechner läuft.

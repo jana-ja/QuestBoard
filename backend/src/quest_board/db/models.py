@@ -73,11 +73,29 @@ class UserRow(Base):
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     username: Mapped[str] = mapped_column(unique=True)
+    # Argon2. NULL: cannot sign in yet, see set_password.py.
+    password_hash: Mapped[str | None]
     time_zone: Mapped[str]  # IANA name like "Europe/Berlin"
     day_start: Mapped[time] = mapped_column(server_default=text("'04:00'"))
     # The logical day the last rollover ran for, NULL before the first one.
     last_rollover_day: Mapped[date | None]
     created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
+
+
+class LoginSessionRow(Base):
+    """A browser in which a user is signed in. Not called SessionRow, because a Session
+    in SQLAlchemy is something else."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # Only the hash of what is in the cookie.
+    token_hash: Mapped[bytes] = mapped_column(unique=True)
+    device: Mapped[str | None]  # what the browser says about itself
+    created_at: Mapped[datetime] = mapped_column(Timestamp)
+    last_used_at: Mapped[datetime] = mapped_column(Timestamp)
+    expires_at: Mapped[datetime] = mapped_column(Timestamp)
 
 
 class QuestRow(Base):

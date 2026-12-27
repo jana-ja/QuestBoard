@@ -26,20 +26,26 @@ Die API braucht die Datenbank aus `infra/` (`cd ../infra && docker compose up -d
 startet auch `db`). Die Passwörter liest sie lokal aus `infra/.env`; Umgebungsvariablen wie `POSTGRES_HOST` haben Vorrang.
 
 ```bash
-uv run uvicorn --factory quest_board.main:create_app
+AUTH_SINGLE_USER_WITHOUT_LOGIN=true uv run uvicorn --factory quest_board.main:create_app
 ```
+
+Mit der Einstellung davor geht es ohne Anmeldung, solange es genau einen Nutzer gibt. Das ist nötig, bis das
+Frontend eine Login-Seite hat (#104). Ohne sie antworten die Endpunkte für Quests mit 401 und `auth.signed_out`.
 
 Startet einen Server lokal auf `http://127.0.0.1:8000` auf dem die API läuft.
 Interaktive API Dokumentation läuft unter http://127.0.0.1:8000/docs. 
 
-Die Endpunkte für Quests brauchen einen Nutzer. Bis zur Anmeldung (M3) gibt es genau einen, er wird
-einmal angelegt, nachdem die Migrationen gelaufen sind (Zeitzone und Tagesbeginn: siehe `--help`):
+Die Endpunkte für Quests brauchen einen Nutzer. Er wird angelegt, nachdem die Migrationen gelaufen sind,
+der Befehl fragt nach einem Passwort (Zeitzone und Tagesbeginn: siehe `--help`):
 
 ```bash
 uv run python -m quest_board.create_user <name>
 ```
 
-Ohne ihn antwortet die API mit 503 und `user.not_set_up`.
+Ein neues Passwort setzt `uv run python -m quest_board.set_password <name>`.
+
+Ändernde Anfragen (`POST`, `PATCH`, `DELETE`) nimmt die API nur von bekannten Adressen an. Wer sie mit `curl`
+ausprobiert, schickt `-H 'Origin: http://localhost:8000'` mit. Warum: [ADR-0004](../docs/adr/0004-sitzungen-statt-jwt.md).
 
 ## Prüfen
 

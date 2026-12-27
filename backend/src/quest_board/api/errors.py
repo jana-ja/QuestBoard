@@ -14,6 +14,10 @@ def unavailable(code: ErrorCode) -> HTTPException:
     return HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=code)
 
 
+def refused(status_code: int, code: ErrorCode) -> HTTPException:
+    return HTTPException(status_code, detail=code)
+
+
 def documented(status_code: int, *codes: ErrorCode) -> Responses:
     """Documents the codes an endpoint can answer with."""
     return {
@@ -24,7 +28,15 @@ def documented(status_code: int, *codes: ErrorCode) -> Responses:
     }
 
 
-NOT_SET_UP = documented(status.HTTP_503_SERVICE_UNAVAILABLE, "user.not_set_up")
+SIGNED_OUT = documented(status.HTTP_401_UNAUTHORIZED, "auth.signed_out")
+# Only for requests that change something.
+FOREIGN_ORIGIN = documented(status.HTTP_403_FORBIDDEN, "auth.foreign_origin")
+# Every endpoint that belongs to a user.
+NEEDS_USER = (
+    SIGNED_OUT
+    | FOREIGN_ORIGIN
+    | documented(status.HTTP_503_SERVICE_UNAVAILABLE, "user.not_set_up")
+)
 INVALID_QUEST: Responses = {
     status.HTTP_422_UNPROCESSABLE_CONTENT: {
         "model": InvalidQuestResponse,

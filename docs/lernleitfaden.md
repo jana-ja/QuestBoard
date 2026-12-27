@@ -168,10 +168,10 @@ Mögliche Reihenfolge, jeweils mit eigenem Kaputt-mach-Teil:
 
 ```
 Antwort des Servers nach erfolgreichem Login:
-  Set-Cookie: session=Xf3k…9a; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000
+  Set-Cookie: __Host-session=Xf3k…9a; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000
 
 Jede folgende Anfrage des Browsers an dieselbe Domain:
-  Cookie: session=Xf3k…9a
+  Cookie: __Host-session=Xf3k…9a
 ```
 
 **Der Ablauf bei serverseitigen Sitzungen:**
@@ -193,6 +193,9 @@ Das Cookie selbst enthält also **keine Informationen**, nur einen zufälligen S
 | `Path=/` | Gilt für die ganze Domain | – |
 | `Max-Age` / `Expires` | Lebensdauer; ohne Angabe endet das Cookie mit dem Browser | – |
 | `Domain` | Weglassen = nur exakt diese Domain | Versehentliches Teilen mit Subdomains |
+| Präfix `__Host-` im Namen | Browser nimmt das Cookie nur mit `Secure`, `Path=/` und ohne `Domain` an | Untergeschobene Cookies von verwandten Adressen |
+
+`SameSite` hält "verwandte" Adressen nicht auf. Unter `sslip.io` ist das jede fremde Seite dort (Public Suffix List, siehe Glossar). Darum prüft das Backend bei ändernden Anfragen zusätzlich den `Origin`.
 
 **Warum eine Domain für Frontend und API so viel vereinfacht:** Der Browser sendet Cookies nur an die Domain, die sie gesetzt hat. Liegt die API auf einer anderen (Sub-)Domain, braucht man CORS mit `credentials`, passende `SameSite`-Einstellungen und muss jede Frontend-Anfrage explizit mit Cookies konfigurieren. Unter einer Domain funktioniert es einfach.
 

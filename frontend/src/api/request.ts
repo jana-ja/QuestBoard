@@ -21,7 +21,9 @@ const GATEWAY_ERRORS = [502, 503, 504]
 
 function problemOf(error: unknown, status: number): Problem {
   if (status === 401) {
-    return 'signed_out' // Caddy wants the password of the site
+    // Caddy wants the password of the site. The API also answers with 401 when there is
+    // no session, but not before the login page exists (#104).
+    return 'signed_out'
   }
   if (typeof error === 'object' && error !== null && 'detail' in error) {
     const { detail } = error

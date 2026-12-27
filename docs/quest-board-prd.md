@@ -232,7 +232,8 @@ Frontend und API laufen unter **derselben Domain** (Frontend unter `/`, API unte
 
 - Selbst gebaut: Benutzername und Passwort, Hash mit Argon2.
 - **Serverseitige Sitzungen** in einer Tabelle `sessions` (zufällige ID, `user_id`, Ablaufzeit, zuletzt benutzt, Gerätebeschreibung). Der Browser erhält nur die zufällige Sitzungs-ID als Cookie.
-- Cookie-Attribute: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, begrenzte Lebensdauer mit Verlängerung bei Nutzung.
+- Warum Sitzungen und kein JWT: ADR-0004.
+- Cookie mit dem Präfix `__Host-`, Attribute: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, begrenzte Lebensdauer mit Verlängerung bei Nutzung.
 - Sitzungen sind jederzeit widerrufbar (Abmelden, von allen Geräten abmelden).
 - Schutz vor Cross-Site-Anfragen: `SameSite=Lax` plus Prüfung des `Origin`-Headers bei ändernden Anfragen.
 - Begrenzung der Login-Versuche pro Benutzername und IP.

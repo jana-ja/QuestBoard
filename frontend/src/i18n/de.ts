@@ -211,6 +211,10 @@ export const texts = {
 // Every code of the API. "satisfies" makes the type check fail if one is missing here.
 export const errors = {
   'health.database_unavailable': 'Der Server erreicht seine Datenbank gerade nicht. Versuch es in ein paar Minuten noch einmal.',
+  'auth.foreign_origin': 'Diese Anfrage kam nicht von Quest Board selbst.',
+  'auth.signed_out': 'Du bist nicht angemeldet.',
+  'auth.too_many_attempts': 'Zu viele Versuche. Warte eine Viertelstunde und versuch es dann noch einmal.',
+  'auth.wrong_credentials': 'Name oder Passwort stimmt nicht.',
   'user.not_set_up': 'Für dieses Quest Board ist noch kein Nutzer eingerichtet.',
 
   'instance.not_found': 'Diese Quest gibt es nicht mehr.',
