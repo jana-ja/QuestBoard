@@ -57,7 +57,7 @@ docs/       PRD, Konzept, Lernleitfaden, Arbeitsweise, ADRs
 - Lokal entwickeln:
   - einmalig einrichten: `infra/.env.example` nach `infra/.env` kopieren und Werte eintragen.
   - container starten (caddy, api, db): `cd infra && docker compose up -d` → http://127.0.0.1:8080
-  - api starten (braucht die Datenbank: `cd infra && docker compose up -d db-roles`): `cd backend && uv run uvicorn --factory quest_board.main:create_app`
+  - api starten (braucht die Datenbank: `cd infra && docker compose up -d db-roles`): `cd backend && AUTH_SINGLE_USER_WITHOUT_LOGIN=true uv run uvicorn --factory quest_board.main:create_app`
   - nach Code-Änderungen Images neu bauen: `cd infra && docker compose up -d --build`
   - frontend starten (Dev-Server): `cd frontend && npm ci && npm run dev`
   - container stoppen: `cd infra && docker compose down`

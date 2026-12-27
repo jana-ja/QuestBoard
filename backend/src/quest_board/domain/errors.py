@@ -4,12 +4,17 @@ The codes are listed here so that they end up in openapi.json: the frontend does
 compile while a code has no translation.
 """
 
+from datetime import timedelta
 from typing import Literal, LiteralString
 
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails, PydanticCustomError
 
 type ErrorCode = Literal[
+    "auth.foreign_origin",
+    "auth.signed_out",
+    "auth.too_many_attempts",
+    "auth.wrong_credentials",
     "health.database_unavailable",
     "instance.done_on_another_day",
     "instance.not_accepted",
@@ -80,3 +85,13 @@ class NotFoundError(Exception):
     def __init__(self, code: ErrorCode) -> None:
         super().__init__(code)
         self.code: ErrorCode = code
+
+
+class WrongCredentialsError(Exception):
+    """Name or password is wrong. Which one stays a secret."""
+
+
+class TooManyAttemptsError(Exception):
+    def __init__(self, retry_after: timedelta) -> None:
+        super().__init__(retry_after)
+        self.retry_after = retry_after

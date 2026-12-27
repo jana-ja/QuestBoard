@@ -12,6 +12,41 @@ def test_migrations_match_the_models(alembic_config: Config) -> None:
     command.check(alembic_config)
 
 
+def test_existing_user_keeps_quests_and_gets_no_password(
+    separate_database: Database,
+) -> None:
+    config = Config(
+        toml_file=REPOSITORY / "backend" / "pyproject.toml",
+        attributes={"database": separate_database.owner},
+    )
+    command.upgrade(config, "c7d3e5a18f42")
+    # Also what the previous version does after the migration, or after a rollback.
+    insert = text("""
+        WITH u AS (
+            INSERT INTO users (id, username, time_zone)
+            VALUES (gen_random_uuid(), :name, 'Europe/Berlin') RETURNING id
+        )
+        INSERT INTO quests
+            (id, user_id, name, size, side, recurrence_type, binding_type)
+        SELECT gen_random_uuid(), id, 'Quest', 'm', 'work', 'once', 'none' FROM u
+    """)
+    engine = create_engine(separate_database.api.url, poolclass=NullPool)
+    with engine.begin() as connection:
+        connection.execute(insert, {"name": "before"})
+
+    command.upgrade(config, "head")
+
+    with engine.begin() as connection:
+        connection.execute(insert, {"name": "after"})
+        rows = connection.execute(
+            text("""
+                SELECT username, password_hash, quests.name
+                FROM users JOIN quests ON user_id = users.id ORDER BY username DESC
+            """)
+        ).all()
+    assert rows == [("before", None, "Quest"), ("after", None, "Quest")]
+
+
 def test_existing_instances_stay_valid_without_a_day_of_logging(
     separate_database: Database,
 ) -> None:

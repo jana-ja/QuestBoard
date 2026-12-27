@@ -77,6 +77,34 @@ class OwnerDatabaseSettings(DatabaseSettings):
         return self.owner_password
 
 
+class AuthSettings(BaseSettings):
+    """Signing in, see ADR-0004. Each can be overridden, for example with
+    AUTH_SESSION_DAYS."""
+
+    model_config = SettingsConfigDict(env_prefix="AUTH_", env_ignore_empty=True)
+
+    # The addresses of the frontend, as the browser sends them in "Origin". On the
+    # server compose.prod.yaml sets the real one, these are for local development:
+    # Caddy, Vite, and the API documentation. In the environment a JSON list.
+    allowed_origins: frozenset[str] = frozenset(
+        f"http://{host}:{port}"
+        for host in ("localhost", "127.0.0.1")
+        for port in (8080, 5173, 8000)
+    )
+
+    # Temporary until the login page is online (#104): requests without a session belong
+    # to the only user in the database. Only safe behind the password of the site.
+    single_user_without_login: bool = False
+
+    # Starts again when the session is used.
+    session_days: PositiveInt = 30
+
+    # Failed logins within the window. More per IP: a household shares one address.
+    attempts_per_name: PositiveInt = 10
+    attempts_per_ip: PositiveInt = 30
+    attempts_window_minutes: PositiveInt = 15
+
+
 class BalanceSettings(BaseSettings):
     """Numbers to adjust while testing, see section 9 of the concept. Each can be
     overridden, for example with BALANCE_HALF_LIFE_DAYS."""

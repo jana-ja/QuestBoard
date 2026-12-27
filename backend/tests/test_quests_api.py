@@ -14,7 +14,7 @@ from quest_board.domain.instances import Origin, Status
 from quest_board.main import create_app
 from quest_board.migrate import migrate
 
-from .conftest import NOW, Database
+from .conftest import AUTH, NOW, Database, browser
 from .test_quest_rules import COOLDOWN, FUN, KINDS, LATER, MAIN, WEEKLY
 
 
@@ -219,15 +219,16 @@ def test_side_quest_turns_into_a_main_quest(api: TestClient, app: FastAPI) -> No
     assert [q["is_main"] for q in api.get("/api/quests").json()] == [True]
 
 
-# --- The one user until the login -----------------------------------------------------
+# --- The one user until the login page (#104) -----------------------------------------
 
 
-def test_works_with_exactly_one_user(separate_database: Database) -> None:
+def test_without_login_works_with_exactly_one_user(separate_database: Database) -> None:
     migrate(separate_database.owner)
     engine = create_engine(separate_database.api.url, poolclass=NullPool)
     not_set_up = {"detail": "user.not_set_up"}
 
-    with TestClient(create_app(separate_database.api)) as client:
+    settings = AUTH.model_copy(update={"single_user_without_login": True})
+    with browser(create_app(separate_database.api, settings)) as client:
         nobody = client.get("/api/quests")
         assert (nobody.status_code, nobody.json()) == (503, not_set_up)
 
@@ -236,6 +237,8 @@ def test_works_with_exactly_one_user(separate_database: Database) -> None:
             session.commit()
         create(client)
         assert len(client.get("/api/quests").json()) == 1
+        # So the login page can appear before this mode is switched off.
+        assert client.get("/api/auth/me").status_code == 401
 
         with Session(engine) as session:
             session.add(UserRow(username="two", time_zone="Europe/Berlin"))

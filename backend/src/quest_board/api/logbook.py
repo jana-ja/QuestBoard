@@ -8,7 +8,7 @@ from fastapi import APIRouter, status
 from quest_board.api.dependencies import BalanceSettingsDep, CurrentUserDep, NowDep
 from quest_board.api.errors import (
     INVALID_QUEST,
-    NOT_SET_UP,
+    NEEDS_USER,
     Responses,
     documented,
 )
@@ -36,7 +36,7 @@ def errors(not_found: ErrorCode, *conflicts: ErrorCode) -> Responses:
 
 router = APIRouter(
     tags=["logbook"],
-    responses=NOT_SET_UP,
+    responses=NEEDS_USER,
 )
 
 

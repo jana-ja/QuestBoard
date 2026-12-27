@@ -1,6 +1,15 @@
 # Caddy: one address for the browser.
 #   /api/*  → API container (path stays as is, the API expects the /api prefix)
 #   /*      → static frontend files from /srv, with SPA fallback to index.html
+{
+	servers {
+		# In front of us is only the edge proxy (or Docker), always with a private address.
+		# It reports the address of the browser. Read from the right, so an address that
+		# the browser makes up itself does not count.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
 
 # Who gets in? Temporary until the login in M3 (issue #43).
 # "password" is the default, so forgetting a setting never opens the site:
@@ -31,6 +40,8 @@
 		reverse_proxy api:8000 {
 			# The site password is Caddy's business, the API never sees it.
 			header_up -Authorization
+			# Exactly one address. The API counts failed logins with it.
+			header_up X-Forwarded-For {client_ip}
 		}
 	}
 

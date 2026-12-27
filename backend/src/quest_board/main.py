@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from math import ceil
 
 from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
@@ -7,13 +8,22 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from quest_board.api.router import api_router
-from quest_board.config import ApiDatabaseSettings, BalanceSettings, PoolSettings
+from quest_board.config import (
+    ApiDatabaseSettings,
+    AuthSettings,
+    BalanceSettings,
+    PoolSettings,
+)
 from quest_board.domain.errors import (
     InvalidInputError,
     InvalidQuestError,
     NotFoundError,
     RuleError,
+    TooManyAttemptsError,
+    WrongCredentialsError,
 )
+from quest_board.services.auth import LoginGuard
+from quest_board.services.passwords import dummy_hash
 
 
 async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
@@ -36,7 +46,24 @@ async def answer_like_invalid_input(request: Request, error: Exception) -> JSONR
     )
 
 
-def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
+async def answer_wrong_credentials(request: Request, error: Exception) -> JSONResponse:
+    return JSONResponse(
+        {"detail": "auth.wrong_credentials"}, status.HTTP_401_UNAUTHORIZED
+    )
+
+
+async def answer_too_many_attempts(request: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, TooManyAttemptsError)
+    return JSONResponse(
+        {"detail": "auth.too_many_attempts"},
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        {"Retry-After": str(ceil(error.retry_after.total_seconds()))},
+    )
+
+
+def create_app(
+    database: ApiDatabaseSettings | None = None, auth: AuthSettings | None = None
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         # Settings are read at startup, not in create_app: exporting the OpenAPI
@@ -44,6 +71,9 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
         settings = database or ApiDatabaseSettings()  # pyright: ignore[reportCallIssue]
         # pool_pre_ping replaces connections that died, e.g. after a database restart.
         engine = create_async_engine(settings.url, pool_pre_ping=True)
+        app.state.auth = auth or AuthSettings()
+        app.state.login_guard = LoginGuard(app.state.auth)
+        dummy_hash()  # now, or the first login with an unknown name would take longer
         app.state.balance = BalanceSettings()
         app.state.pool = PoolSettings()
         app.state.session_factory = async_sessionmaker(engine, expire_on_commit=False)
@@ -59,6 +89,8 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
     app.add_exception_handler(RuleError, answer_with_code)
     app.add_exception_handler(InvalidQuestError, answer_like_invalid_input)
     app.add_exception_handler(InvalidInputError, answer_like_invalid_input)
+    app.add_exception_handler(WrongCredentialsError, answer_wrong_credentials)
+    app.add_exception_handler(TooManyAttemptsError, answer_too_many_attempts)
     app.include_router(api_router, prefix="/api")
 
     return app

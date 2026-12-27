@@ -1,4 +1,4 @@
-"""Create the user of this Quest Board.
+"""Create a user. Asks for the password.
 
 Usage: python -m quest_board.create_user <username> [--time-zone Europe/Berlin]
        [--day-start 04:00]
@@ -14,6 +14,9 @@ from sqlalchemy.orm import Session
 
 from quest_board.config import ApiDatabaseSettings
 from quest_board.db.models import UserRow
+from quest_board.schemas.auth import MAX_USERNAME_LENGTH
+from quest_board.services.passwords import hash_password
+from quest_board.set_password import ask_password
 
 
 class UserExistsError(Exception):
@@ -24,12 +27,16 @@ def create_user(
     database: ApiDatabaseSettings, username: str, time_zone: str, day_start: time
 ) -> None:
     with Session(create_engine(database.url, poolclass=NullPool)) as session:
-        # Without a login the API could not tell two users apart, see
-        # api/dependencies.py. This check goes away with the login (M3).
-        if session.scalar(select(UserRow.id).limit(1)):
+        if session.scalar(select(UserRow.id).where(UserRow.username == username)):
             raise UserExistsError
+        password_hash = hash_password(ask_password())
         session.add(
-            UserRow(username=username, time_zone=time_zone, day_start=day_start)
+            UserRow(
+                username=username,
+                password_hash=password_hash,
+                time_zone=time_zone,
+                day_start=day_start,
+            )
         )
         session.commit()
 
@@ -37,6 +44,8 @@ def create_user(
 def _username(value: str) -> str:
     if not value.strip():
         raise argparse.ArgumentTypeError("must not be empty")
+    if len(value.strip()) > MAX_USERNAME_LENGTH:
+        raise argparse.ArgumentTypeError("is too long")
     return value.strip()
 
 
@@ -68,7 +77,7 @@ def main() -> None:
             args.day_start,
         )
     except UserExistsError:
-        sys.exit("Error: there is already a user, and until the login only one works")
+        sys.exit(f"Error: there is already a user {args.username}")
     print(f"Created user {args.username}")
 
 

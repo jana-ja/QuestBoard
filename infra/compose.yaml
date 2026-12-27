@@ -29,6 +29,12 @@ services:
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-quest_board}
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
+      # Temporary until the login page is online (#104): without a session the API works
+      # for the only user. On the server the password of the site protects it.
+      AUTH_SINGLE_USER_WITHOUT_LOGIN: "true"
+      # Uvicorn believes X-Forwarded-For only from these addresses: the private ones that
+      # Docker uses. Only our Caddy can reach the API, nobody else is in this network.
+      FORWARDED_ALLOW_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
       # Numbers to adjust while testing. Without a value here: taken from infra/.env if
       # they are there, otherwise the default in backend/src/quest_board/config.py.
       BALANCE_POINTS_S:

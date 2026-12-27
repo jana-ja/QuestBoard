@@ -14,13 +14,17 @@ from sqlalchemy.orm import Session
 from testcontainers.community.postgres import PostgresContainer
 
 from quest_board.api.dependencies import get_current_user, get_now
-from quest_board.config import ApiDatabaseSettings, OwnerDatabaseSettings
+from quest_board.config import ApiDatabaseSettings, AuthSettings, OwnerDatabaseSettings
 from quest_board.db.models import UserRow
 from quest_board.main import create_app
 from quest_board.migrate import migrate
 
 # A Tuesday, 10:00 in Berlin. The quest WEEKLY appeared the day before.
 NOW = datetime(2027, 1, 5, 9, 0, tzinfo=UTC)
+
+# HTTPS, or the client would not send the session cookie back.
+ORIGIN = "https://testserver"
+AUTH = AuthSettings(allowed_origins=frozenset({ORIGIN}))
 
 REPOSITORY = Path(__file__).parents[2]
 
@@ -115,9 +119,17 @@ def alembic_config(database: Database) -> Config:
     )
 
 
+def browser(app: FastAPI) -> TestClient:
+    """A client that behaves like our own frontend."""
+    return TestClient(app, base_url=ORIGIN, headers={"Origin": ORIGIN})
+
+
 @pytest.fixture
 def client(database: Database) -> Iterator[TestClient]:
-    with TestClient(create_app(database.api)) as c:
+    """The API as somebody sees it who is not signed in, on January 5."""
+    app = create_app(database.api, AUTH)
+    app.dependency_overrides[get_now] = lambda: NOW
+    with browser(app) as c:
         yield c
 
 
@@ -145,7 +157,7 @@ def new_user(session: Session) -> Callable[[], UserRow]:
 def app(database: Database, new_user: Callable[[], UserRow]) -> FastAPI:
     """The API as a new user sees it, on January 5."""
     user = new_user()
-    app = create_app(database.api)
+    app = create_app(database.api, AUTH)
     app.dependency_overrides[get_current_user] = lambda: user
     app.dependency_overrides[get_now] = lambda: NOW
     return app
@@ -153,7 +165,7 @@ def app(database: Database, new_user: Callable[[], UserRow]) -> FastAPI:
 
 @pytest.fixture
 def api(app: FastAPI) -> Iterator[TestClient]:
-    with TestClient(app) as client:
+    with browser(app) as client:
         yield client
 
 

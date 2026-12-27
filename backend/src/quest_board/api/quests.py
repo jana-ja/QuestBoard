@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, status
 
 from quest_board.api.dependencies import CurrentUserDep, NowDep, PoolSettingsDep
-from quest_board.api.errors import INVALID_QUEST, NOT_SET_UP, documented
+from quest_board.api.errors import INVALID_QUEST, NEEDS_USER, documented
 from quest_board.db.session import SessionDep
 from quest_board.domain.quests import QuestChanges
 from quest_board.schemas.quest import CreateQuestRequest, QuestResponse
@@ -14,7 +14,7 @@ NOT_FOUND = documented(status.HTTP_404_NOT_FOUND, "quest.not_found")
 router = APIRouter(
     prefix="/quests",
     tags=["quests"],
-    responses=NOT_SET_UP,
+    responses=NEEDS_USER,
 )
 
 
