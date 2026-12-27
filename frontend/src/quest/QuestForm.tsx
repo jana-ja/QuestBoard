@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../api/request'
 import { AmountField } from '../design/AmountField'
 import { Button } from '../design/Button'
+import { Notice } from '../design/Notice'
 import { Options } from '../design/Options'
 import { TextField } from '../design/TextField'
 import { ProblemText } from '../state/ProblemText'
@@ -131,7 +132,7 @@ export function QuestForm({
       {date('binding_from')}
       {date('due_date', t('form.due_date_hint'))}
       {date('visible_from', t('form.visible_from_hint'))}
-      <p role="status">{elsewhere}</p>
+      <Notice inPlace>{elsewhere}</Notice>
       <div className={styles.actions}>
         <Button submit disabled={busy}>
           {submitLabel}

@@ -1,7 +1,9 @@
 .page {
   display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
   gap: 1rem;
-  max-width: 75rem;
+  width: 100%;
+  max-width: var(--page-width);
   margin: 0 auto;
 }
 
@@ -34,9 +36,16 @@
 }
 
 .main {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
+  padding-bottom: var(--notice-space);
+}
+
+/* The content reaches the bottom of the window and has the space for messages inside. */
+.fills {
+  padding-bottom: 0;
 }
 
 .heading {

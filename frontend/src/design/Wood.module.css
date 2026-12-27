@@ -1,12 +1,13 @@
 .wood {
+  display: grid;
   min-height: 100dvh;
-  padding: 1rem;
+  padding: 1rem var(--wood-padding);
   color: var(--wood-text);
   background: var(--wood-color) var(--wood-image) top left / var(--wood-size);
 }
 
 @media (min-width: 48rem) {
   .wood {
-    padding: 1.5rem 2rem;
+    padding-block: 1.5rem;
   }
 }
