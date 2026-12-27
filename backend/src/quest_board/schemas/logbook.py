@@ -7,10 +7,10 @@ from pydantic import BaseModel, Field
 from quest_board.db.mapping import read_quest, read_side
 from quest_board.domain.appearance import is_main
 from quest_board.domain.calendar import UserCalendar
-from quest_board.domain.instances import ReturnedTo
+from quest_board.domain.instances import ReturnedTo, Undo
 from quest_board.domain.quests import Side, Size
 from quest_board.schemas.quest import CreateQuestRequest
-from quest_board.services.logbook import Entry, Logbook
+from quest_board.services.logbook import Entry, Logbook, undo_for
 
 
 class LogbookEntry(BaseModel):
@@ -26,6 +26,8 @@ class LogbookEntry(BaseModel):
     is_overdue: bool
     available_until: date | None  # last day, only with a fixed schedule
     completed_at: datetime | None
+    done_on: date | None  # the logical day, earlier than today if it was logged for it
+    undo: Undo | None  # how to take back that it is done
 
     @classmethod
     def of(cls, entry: Entry, now: datetime, calendar: UserCalendar) -> Self:
@@ -64,6 +66,10 @@ class LogbookEntry(BaseModel):
             and instance.due_at <= now,
             available_until=last_day(instance.expires_at),
             completed_at=instance.completed_at,
+            done_on=calendar.day_of(instance.completed_at)
+            if instance.completed_at
+            else None,
+            undo=undo_for(instance, now, calendar),
         )
 
 
@@ -85,12 +91,20 @@ class ReturnResponse(BaseModel):
     returned_to: ReturnedTo
 
 
-class LogExistingQuest(BaseModel):
+class LoggableDaysResponse(BaseModel):
+    days: list[date]  # today comes first
+
+
+class _LogRequest(BaseModel):
+    done_on: date | None = None  # today if missing
+
+
+class LogExistingQuest(_LogRequest):
     type: Literal["existing"]
     quest_id: UUID
 
 
-class LogNewQuest(BaseModel):
+class LogNewQuest(_LogRequest):
     type: Literal["new"]
     quest: CreateQuestRequest
 

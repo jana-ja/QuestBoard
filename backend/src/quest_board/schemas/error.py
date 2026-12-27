@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from quest_board.domain.errors import ErrorCode, QuestRuleCode
+from quest_board.domain.errors import ErrorCode, LogRuleCode, QuestRuleCode
 
 
 class ErrorResponse(BaseModel):
@@ -12,7 +12,7 @@ class ErrorResponse(BaseModel):
 class InvalidQuestDetail(BaseModel):
     loc: list[str | int]
     msg: str
-    type: QuestRuleCode | str  # str: what Pydantic itself complains about
+    type: QuestRuleCode | LogRuleCode | str  # str: what Pydantic itself complains about
 
 
 class InvalidQuestResponse(BaseModel):

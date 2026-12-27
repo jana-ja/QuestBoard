@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 26.12.2026
+Stand: 27.12.2026
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -32,7 +32,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Angebots-Sperre | Gibt es nicht. Zufall plus Cooldown sorgt für genug Abwechslung. |
 | Angefangen-Status | Gibt es nicht. Eine angenommene Quest im Logbuch *ist* angefangen. |
 | Lange liegende Quests | Das Alter einer Quest im Logbuch wird dezent angezeigt; optional kommt ein freundlicher Hinweis nach längerer Zeit. |
-| Nachtragen | Spontan erledigte Dinge können nachgetragen werden (aus dem Pool oder als freie Quest, direkt erledigt). |
+| Nachtragen | Spontan erledigte Dinge können nachgetragen werden (aus dem Pool oder als freie Quest, direkt erledigt), für heute oder einen der 7 Tage davor. Details in Abschnitt 4. |
 | Bearbeiten | Änderungen gelten sofort für alles Offene und Zukünftige, Vergangenes bleibt über die Snapshots unverändert. Details in Abschnitt 6. |
 | Rückgängig | Abhaken ohne Sicherheitsdialog, dafür mit "Rückgängig" direkt danach und Wiederöffnen bis zum Tageswechsel. |
 | Löschen | Nie erledigte Quests werden gelöscht, sonst archiviert (`is_active = false`). Für den Nutzer sieht beides gleich aus. |
@@ -181,6 +181,8 @@ class QuestInstance(BaseModel):
     due_at: datetime | None               # konkrete Frist (aus due_date oder due_within)
     accepted_at: datetime | None
     completed_at: datetime | None
+    logged_at: datetime | None            # nur nachgetragen: wann eingetragen
+    status_before_logging: Status | None  # nur nachgetragen: Stand davor (None = neu)
     status: Status
     origin: Origin | None                 # steht ab der Annahme fest
     snapshot: "QuestSnapshot | None"      # wird bei Erledigung geschrieben
@@ -281,11 +283,22 @@ Wohin eine **Pool-Quest** (Once oder Cooldown) beim Zurücklegen geht, hängt da
 
 Geht sie in den Pool, sagt der Hinweis, dass man sie in der Übersicht findet.
 
+### Nachtragen
+
+Gewählt wird nur der Tag, keine Uhrzeit: heute (vorausgewählt) oder einer der 7 logischen Tage davor. Alles, was von der Erledigung abhängt, rechnet mit diesem Tag:
+
+- **Cooldown** läuft ab dem gewählten Tag. Ist er schon vorbei, ist die Quest sofort wieder verfügbar, eine Main Quest liegt gleich wieder im Logbuch.
+- **Balance** und Fun-Mischung zählen den Eintrag an diesem Tag. Der Snapshot zeigt den Stand am Ende des Tages, später Erledigtes zählt nicht mit. Snapshots späterer Quests ändern sich nicht mehr.
+- **Fester Turnus:** Der Eintrag zählt für den Turnus, in dem der Tag liegt. Ist dieser verfallen, gilt er als erledigt statt übersprungen, und der aktuelle bleibt offen. Liegt der Tag vor dem ersten Auftreten, ist es ein zusätzlicher Eintrag.
+- **Offene Instanz:** Sie wird mit erledigt. Ausnahme bei Cooldown: Ist sie erst nach dem gewählten Tag erschienen und wäre die Quest inzwischen ohnehin zurück, bleibt sie offen.
+
+Bis zum Tageswechsel steht der Eintrag unter "Heute erledigt", bei einem früheren Tag mit diesem Tag.
+
 ### Rückgängig machen
 
 - Direkt nach dem Abhaken erscheint kurz ein Hinweis mit **"Rückgängig"**.
-- Direkt nach dem **Nachtragen** macht "Rückgängig" alles ungeschehen: Eine dabei neu angelegte Quest ist wieder weg, eine vorhandene ist wieder dort, wo sie vorher war (Board, Pool, Pause oder offen im Logbuch).
-- Zusätzlich kann eine erledigte Quest **bis zum Tageswechsel** im Bereich "Heute erledigt" des Logbuchs wieder geöffnet werden. Danach ist sie festgeschrieben.
+- Direkt nach dem **Nachtragen** macht "Rückgängig" alles ungeschehen: Eine dabei neu angelegte Quest ist wieder weg, eine vorhandene ist wieder dort, wo sie vorher war (Board, Pool, Pause, offen im Logbuch oder verfallen).
+- Zusätzlich kann eine erledigte Quest **bis zum Tageswechsel** im Bereich "Heute erledigt" des Logbuchs wieder geöffnet werden. Danach ist sie festgeschrieben. Für einen früheren Tag Nachgetragenes steht dort mit "Rückgängig" statt "Wieder öffnen": Es war heute nicht offen, also wird der Eintrag zurückgenommen.
 - Da Punkte, Balance, Level und Erfolge aus den Instanzen abgeleitet werden, korrigiert sich beim Rückgängigmachen alles automatisch. Eine einmalige Quest, die verschwunden war, ist wieder da; ein begonnener Cooldown wird aufgehoben.
 - Kein Sicherheitsdialog beim Abhaken: Er würde den Abhak-Moment stören und wird erfahrungsgemäß reflexartig weggeklickt.
 

@@ -26,5 +26,12 @@ class ReturnedTo(StrEnum):
     POOL = "pool"  # out of sight until it is drawn again
 
 
+class Undo(StrEnum):
+    """How to take back that a quest is done."""
+
+    REOPEN = "reopen"  # it is open in the logbook again
+    UNDO_LOGGING = "undo_logging"  # as if it had never been logged
+
+
 # A quest has at most one open instance.
 OPEN = (Status.OFFERED, Status.ACCEPTED)

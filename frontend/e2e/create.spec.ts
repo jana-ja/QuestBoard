@@ -1,10 +1,15 @@
 import type { Locator, Page } from '@playwright/test'
 
-import { boardEntry, expect, logbookEntry, quest, test } from './fixtures'
+import { boardEntry, expect, logbookEntry, quest, test, TODAY } from './fixtures'
 
 const car = quest({ name: 'Auto waschen', can_accept: false }) // still in its cooldown
 const tea = quest({ name: 'Tee trinken', side: { type: 'fun', kind: 'rest' } })
-const done = { can_return: false, completed_at: '2026-12-27T10:00:00Z' }
+const done = {
+  can_return: false,
+  completed_at: '2026-12-27T10:00:00Z',
+  done_on: TODAY,
+  undo: 'reopen' as const,
+}
 
 function dialog(page: Page, name: 'Neue Idee' | 'Nachtragen') {
   return page.getByRole('dialog', { name })
@@ -175,4 +180,71 @@ test('there is only one strip of news, about the last action', async ({ page, ap
 
   await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(1)
   await expect(page.getByRole('status')).toContainText('„Tee trinken“ ist nachgetragen.')
+})
+
+test('logs something for a day in the past, and takes it back from the logbook', async ({
+  page,
+  api,
+}) => {
+  await api.quests([car])
+  const friday = logbookEntry({
+    name: 'Auto waschen',
+    can_return: false,
+    completed_at: '2026-12-26T02:59:59Z',
+    done_on: '2026-12-25',
+    undo: 'undo_logging',
+  })
+  const logged = await api.logAfterwards(friday)
+  const undone = await api.action(friday.instance_id, 'undo-logging')
+  await page.goto('/logbook')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  const day = page.getByLabel('Wann?')
+  await expect(day.getByRole('option')).toHaveCount(8)
+  await expect(day.locator('option:checked')).toHaveText('Heute')
+
+  await day.selectOption('Freitag, 25. Dezember')
+  await api.logbook({ done_today: [friday] })
+  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erledigt' }).click()
+
+  await expect(dialog(page, 'Nachtragen')).toBeHidden()
+  await expect(doneToday(page)).toContainText('Erledigt am Freitag, 25. Dezember')
+  expect(logged).toEqual([{ type: 'existing', quest_id: car.id, done_on: '2026-12-25' }])
+
+  await api.logbook({})
+  await doneToday(page).getByRole('button', { name: 'Rückgängig' }).click()
+  await expect(page.getByText('Heute noch nichts erledigt.')).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('„Auto waschen“ ist doch nicht nachgetragen.')
+  expect(undone()).toBe(1)
+})
+
+test('something new can be logged for yesterday', async ({ page, api }) => {
+  await api.quests([])
+  const logged = await api.logAfterwards(logbookEntry({ name: 'Eis essen', ...done }))
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  await page.getByLabel('Was hast du erledigt?').fill('Eis essen')
+  await page.getByLabel('Wann?').selectOption('Gestern')
+  await page.getByRole('button', { name: 'Fun', exact: true }).click()
+
+  await expect(dialog(page, 'Nachtragen')).toBeHidden()
+  expect(logged).toEqual([
+    { type: 'new', done_on: '2026-12-26', quest: { name: 'Eis essen', side: { type: 'fun' } } },
+  ])
+})
+
+test('a day that is too long ago is explained at the field', async ({ page, api }) => {
+  await api.quests([car])
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  // The dialog was open while the day changed.
+  await page.getByLabel('Wann?').selectOption('Sonntag, 20. Dezember')
+  await api.answer('log-afterwards', 422, {
+    detail: [{ type: 'log.day_out_of_range', loc: ['body', 'done_on'], msg: '' }],
+  })
+  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erledigt' }).click()
+
+  await expect(page.getByLabel('Wann?')).toHaveAccessibleDescription(
+    'Nachtragen geht für heute und die 7 Tage davor.',
+  )
+  await expect(dialog(page, 'Nachtragen')).toBeVisible()
 })

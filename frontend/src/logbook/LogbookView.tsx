@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
+import { useUndoLogging } from '../create/useUndoLogging'
 import { Button } from '../design/Button'
 import { Icon } from '../design/Icon'
 import { Seal } from '../design/Seal'
@@ -113,7 +114,7 @@ function Content({ content, rows, actions, onComplete, onSealed }: ContentProps)
             ) : (
               <ul>
                 {done_today.map((entry) => (
-                  <DoneEntry key={entry.instance_id} entry={entry} actions={actions} />
+                  <DoneEntry key={entry.instance_id} entry={entry} today={today} actions={actions} />
                 ))}
               </ul>
             )}
@@ -193,19 +194,38 @@ function OpenEntry(props: OpenEntryProps) {
   )
 }
 
-function DoneEntry({ entry, actions }: { entry: LogbookEntry; actions: Actions }) {
+interface DoneEntryProps {
+  entry: LogbookEntry
+  today: string
+  actions: Actions
+}
+
+function DoneEntry({ entry, today, actions }: DoneEntryProps) {
   const { t } = useTranslation()
+  const undoLogging = useUndoLogging()
+  const { done_on } = entry
+  const busy = actions.isBusy(entry)
   return (
     <li className={entryStyles.entry}>
       <div className={entryStyles.about}>
         <s className={styles.soft}>{entry.name}</s>
         <Facts>
           <SideFact side={entry.side} />
+          {done_on !== null && done_on !== today && (
+            <Fact tone="soft">{t('logbook.done_on', { day: formatDay(done_on) })}</Fact>
+          )}
         </Facts>
       </div>
-      <Button quiet disabled={actions.isBusy(entry)} onClick={() => actions.act({ type: 'reopen', entry })}>
-        {t('logbook.reopen')}
-      </Button>
+      {entry.undo === 'reopen' && (
+        <Button quiet disabled={busy} onClick={() => actions.act({ type: 'reopen', entry })}>
+          {t('logbook.reopen')}
+        </Button>
+      )}
+      {entry.undo === 'undo_logging' && (
+        <Button quiet disabled={busy} onClick={() => undoLogging(entry)}>
+          {t('undo')}
+        </Button>
+      )}
     </li>
   )
 }

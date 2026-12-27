@@ -9,4 +9,5 @@ export const api = createClient<paths>()
 export type Schemas = components['schemas']
 export type ErrorCode = Schemas['ErrorCode']
 export type InvalidInput = Schemas['InvalidQuestDetail']
+export type LogRuleCode = Schemas['LogRuleCode']
 export type QuestRuleCode = Schemas['QuestRuleCode']

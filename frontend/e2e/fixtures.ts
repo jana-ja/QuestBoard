@@ -9,6 +9,8 @@ type LogbookEntry = Schemas['LogbookEntry']
 // A Sunday. The view must take it from the API, not from the clock of the device.
 export const TODAY = '2026-12-27'
 
+const DAYS = [27, 26, 25, 24, 23, 22, 21, 20].map((day) => `2026-12-${day}`)
+
 /** Answers in place of the API. The types make sure that it answers like the real one. */
 export class FakeApi {
   private readonly page: Page
@@ -113,10 +115,18 @@ export class FakeApi {
     return () => calls
   }
 
+  /** The days for which something can be logged, today comes first. */
+  async loggableDays(days: string[]) {
+    await this.answer('log-afterwards', 200, { days } satisfies Schemas['LoggableDaysResponse'])
+  }
+
   /** Accepts logging, answers with this entry and returns what was sent. */
   async logAfterwards(entry: LogbookEntry) {
     const logged: unknown[] = []
     await this.page.route('**/api/log-afterwards', async (route) => {
+      if (route.request().method() === 'GET') {
+        return route.fallback()
+      }
       logged.push(route.request().postDataJSON())
       await route.fulfill({ status: 201, json: entry })
     })
@@ -137,7 +147,9 @@ export const test = base.extend<{ api: FakeApi }>({
     async ({ page }, use) => {
       // Never reach a real API that happens to run on this machine.
       await page.route('**/api/**', (route) => route.abort())
-      await use(new FakeApi(page))
+      const api = new FakeApi(page)
+      await api.loggableDays(DAYS)
+      await use(api)
     },
     { auto: true },
   ],
@@ -196,6 +208,8 @@ export function logbookEntry(changes: Partial<LogbookEntry> = {}): LogbookEntry 
     is_overdue: false,
     available_until: null,
     completed_at: null,
+    done_on: null,
+    undo: null,
     ...changes,
   }
 }
