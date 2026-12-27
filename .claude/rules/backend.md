@@ -35,3 +35,5 @@ uv, Ruff, Pyright (strict), structlog, pytest + pytest-asyncio + Testcontainers.
   einen Test. Besonders: Lebenszyklus, Tageswechsel (inkl. Nachholen und Parallelität),
   Bearbeitungsregeln, Pool-Ziehung.
 - Datenbanktests gegen echtes PostgreSQL (Testcontainers), keine SQLite-Abkürzung.
+- Ändert eine Migration eine vorhandene Tabelle, läuft sie in einem Test auch mit vorhandenen
+  Zeilen. Auf einer leeren Datenbank fällt z. B. ein `NOT NULL` ohne Default nicht auf.

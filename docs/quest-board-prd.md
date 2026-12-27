@@ -317,7 +317,7 @@ Die `CLAUDE.md` enthält mindestens:
 | **M0.5 Durchstich** | Minimale API (`/api/health`) und minimales Frontend einmal komplett online: Server, HTTPS, manuelles Deployment, dann Skript, dann CD | Jede Änderung geht automatisch online |
 | **M1 Kern-Backend** | Datenmodell, Migrationen, Quests anlegen, bearbeiten, löschen; Aktionen; Tageswechsel mit Sperre; Pool-Ziehung; Tests | Fachlogik funktioniert und ist getestet |
 | **M2 Frontend** | Board, Logbuch, Dialog und Schnellanlage, Übersetzungsstruktur, PWA-Grundlagen | App ist bedienbar |
-| **M3 Benutzbar** | Eigene Domain, Anmeldung, Profil mit Zeitzone, Backups mit getesteter Wiederherstellung, Uptime-Check | Tägliche Nutzung im Alltag |
+| **M3 Benutzbar** | Anmeldung, Profil mit Zeitzone, Backups mit getesteter Wiederherstellung, Uptime-Check | Tägliche Nutzung im Alltag |
 | *ab hier ohne Zeitdruck* | | |
 | **M4 Balance und Belohnungen** | Balance und Waage, Pool-Aufteilung nach Balance, Level mit Harmonie-Bonus, Chronik, Abhak-Moment, ggf. Titel | Das Spielgefühl ist da |
 | **M5 Onboarding** | Startpaket, Onboarding-Quests | Einstieg ohne Erklärung möglich |
@@ -359,7 +359,8 @@ Die `CLAUDE.md` enthält mindestens:
 
 ## 14. Offene Punkte
 
-- Domain und Backup-Ziel (Entscheidung bei M3; bis dahin läuft die Seite unter `sslip.io`)
+- Backup-Ziel (Entscheidung in M3)
+- Eigene Domain: zurückgestellt, solange die App nicht mit anderen geteilt wird (#52). Bis dahin läuft die Seite unter `sslip.io`
 - Konstanten der Pool-Ziehung (Testphase)
 - Levelkurve und Höhe des Harmonie-Bonus
 - Herkunft von Illustrationen, Icons und Geräuschen (Lizenzen beachten)

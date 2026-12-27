@@ -337,6 +337,9 @@ Eine kleine JSON-Datei mit Name, Symbolen und Farben, die eine Website installie
 **PWA (Progressive Web App)**
 Eine Website, die sich wie eine App installieren lässt: eigenes Symbol, eigenes Fenster ohne Adresszeile, Start auch ohne Verbindung. Dafür braucht sie HTTPS, ein Manifest und für den Start ohne Verbindung einen Service Worker.
 
+**Public Suffix List**
+Eine öffentliche Liste der Endungen, unter denen verschiedene Leute eigene Adressen haben, z. B. `co.uk` oder `github.io`. Browser erkennen daran, welche Adressen zur selben Website gehören. Im Projekt: `sslip.io` steht nicht darauf, darum gelten fremde `sslip.io`-Adressen als verwandt, und die Anmeldung braucht mehr Schutz als `SameSite` (#103).
+
 **Routing (im Browser)**
 Welche Adresse welche Ansicht zeigt, entscheidet bei einer SPA das Frontend selbst, ohne neue Seite vom Server. Im Projekt: React Router, `/board` und `/logbook` in `frontend/src/App.tsx`.
 

@@ -109,8 +109,8 @@ nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unk
   Daten bleiben geschützt: Jede Anfrage an `/api` braucht es weiterhin.
 - Kennt das Gerät das Passwort nicht mehr, fragt entweder der Browser direkt danach, oder die App zeigt
   "Quest Board braucht noch einmal das Passwort" mit dem Link "Anmelden" (`/login`).
-- Geprüft mit Chromium. Auf iPhone und Android ist es noch offen (#81): ob dort das Passwort nach dem
-  Installieren oder nach jedem Start neu nötig ist.
+- Auf Android ist das Passwort jedes Mal neu nötig, nachdem die App aus den Hintergrund-Apps entfernt
+  wurde (beobachtet in #81). Mit der Anmeldung (#104) fällt das weg. Auf dem iPhone nicht geprüft.
 
 **Nach einem Deployment** sucht die App nach der neuen Version, sobald man zu ihr zurückkehrt, und bietet
 "Jetzt laden" an. Wer das übersieht, bekommt sie, nachdem die App ganz geschlossen war.

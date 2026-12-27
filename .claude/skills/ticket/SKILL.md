@@ -55,6 +55,8 @@ Bereich: backend | frontend | infra | docs · Besitzer: junior | senior
 ## Regeln
 - Ein Ticket entspricht einem PR. Was sich nicht sinnvoll in einem PR reviewen lässt, wird geteilt.
 - Akzeptanzkriterien müssen prüfbar sein ("Endpunkt liefert 409, wenn …", nicht "funktioniert gut").
+- Testet der Junior etwas am echten Gerät oder System, kommen offene Fragen aus der Doku als
+  Akzeptanzkriterien ins Ticket.
 - Bei Produktunklarheiten: **[PO]**-Frage stellen, bevor das Ticket angelegt wird.
 - `junior`-Tickets erst zur Freigabe zeigen. Eigene `senior`-Tickets innerhalb eines
   abgestimmten Meilensteins darfst du direkt anlegen.
