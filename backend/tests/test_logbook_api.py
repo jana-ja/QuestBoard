@@ -223,8 +223,10 @@ def test_side_quest_goes_back_to_the_pool(
     quest = create(api, recurrence=recurrence)
     instance = accept(api, quest)
 
-    act(api, f"instances/{instance}/return")
+    # Accepted in the moment it was created: it has never been on the board.
+    answer = act(api, f"instances/{instance}/return")
 
+    assert answer == {"returned_to": "pool"}
     assert logbook(api) == {"open": [], "done_today": []}
     assert overview(api) == {"Quest": True}
     assert saved(session, instance).status is Status.RETURNED
@@ -235,8 +237,9 @@ def test_side_fixed_goes_back_to_the_board(api: TestClient, session: Session) ->
     quest = create(api, recurrence=WEEKLY)
     instance = accept(api, quest)
 
-    act(api, f"instances/{instance}/return")
+    answer = act(api, f"instances/{instance}/return")
 
+    assert answer == {"returned_to": "board"}
     # The same instance: it expires, and counts as skipped, only once.
     assert saved(session, instance).status is Status.OFFERED
     assert act(api, f"instances/{instance}/accept")["instance_id"] == instance

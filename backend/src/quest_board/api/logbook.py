@@ -20,6 +20,7 @@ from quest_board.schemas.logbook import (
     LogbookResponse,
     LogExistingQuest,
     LogNewQuest,
+    ReturnResponse,
 )
 from quest_board.services import logbook
 from quest_board.services.quests import calendar_of
@@ -87,15 +88,16 @@ async def complete_instance(
 
 @router.post(
     "/instances/{instance_id}/return",
-    status_code=status.HTTP_204_NO_CONTENT,
     responses=errors(
         "instance.not_found", "instance.not_accepted", "quest.cannot_return_main"
     ),
 )
 async def return_instance(
     instance_id: UUID, session: SessionDep, user: CurrentUserDep, now: NowDep
-) -> None:
-    await logbook.return_instance(session, user, instance_id, now)
+) -> ReturnResponse:
+    """An offer of today goes back on the board, an older one into the pool."""
+    returned_to = await logbook.return_instance(session, user, instance_id, now)
+    return ReturnResponse(returned_to=returned_to)
 
 
 CANNOT_UNDO = errors(

@@ -174,7 +174,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Return Instance */
+        /**
+         * Return Instance
+         * @description An offer of today goes back on the board, an older one into the pool.
+         */
         post: operations["return_instance_api_instances__instance_id__return_post"];
         delete?: never;
         options?: never;
@@ -573,6 +576,16 @@ export interface components {
         };
         /** @enum {string} */
         QuestRuleCode: "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
+        /** ReturnResponse */
+        ReturnResponse: {
+            returned_to: components["schemas"]["ReturnedTo"];
+        };
+        /**
+         * ReturnedTo
+         * @description Where a quest is after it was returned from the logbook.
+         * @enum {string}
+         */
+        ReturnedTo: "board" | "pool";
         /**
          * Size
          * @enum {string}
@@ -1063,11 +1076,13 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ReturnResponse"];
+                };
             };
             /** @description `instance.not_found` */
             404: {

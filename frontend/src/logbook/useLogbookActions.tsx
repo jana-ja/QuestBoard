@@ -14,6 +14,8 @@ const calls = {
     request(api.POST('/api/instances/{instance_id}/reopen', { params: { path } })),
 }
 
+type Answer = LogbookEntry | Schemas['ReturnResponse']
+
 export interface Action {
   type: keyof typeof calls
   entry: LogbookEntry
@@ -26,12 +28,17 @@ export interface Action {
  * confirmed an action, before the logbook is loaded again.
  */
 export function useLogbookActions(onDone: (action: Action) => void) {
-  async function run(action: Action): Promise<void> {
-    await calls[action.type]({ instance_id: action.entry.instance_id })
+  async function run(action: Action): Promise<Answer> {
+    const answer = await calls[action.type]({ instance_id: action.entry.instance_id })
     onDone(action)
+    return answer
   }
-  const { act, isBusy } = useActions(run, (action: Action) => (
-    <Told action={action} onUndo={undo} />
+  const { act, isBusy } = useActions(run, (action: Action, answer: Answer) => (
+    <Told
+      action={action}
+      returnedTo={'returned_to' in answer ? answer.returned_to : undefined}
+      onUndo={undo}
+    />
   ))
   function undo(entry: LogbookEntry): void {
     act({ type: 'reopen', entry })

@@ -55,7 +55,7 @@ test('the offer to undo goes away, reopening stays', async ({ page, api }) => {
 
 test('returns a side quest, a main quest has to stay', async ({ page, api }) => {
   await api.logbook({ open: [tax, tea] })
-  const returned = await api.action(tea.instance_id, 'return')
+  const returned = await api.returnQuest(tea.instance_id)
   await page.goto('/logbook')
   await expect(quest(page, 'Steuer')).toContainText('Main Quest')
   await expect(quest(page, 'Tee trinken')).toContainText('Side Quest')
@@ -67,6 +67,18 @@ test('returns a side quest, a main quest has to stay', async ({ page, api }) => 
   await expect(quest(page, 'Tee trinken')).toHaveCount(0)
   await expect(page.getByRole('status')).toHaveText('„Tee trinken“ ist zurückgelegt.')
   expect(returned()).toBe(1)
+})
+
+test('says where a quest is that does not go back on the board', async ({ page, api }) => {
+  await api.logbook({ open: [tea] })
+  await api.returnQuest(tea.instance_id, 'pool')
+  await page.goto('/logbook')
+
+  await page.getByRole('button', { name: 'Zurücklegen' }).click()
+
+  await expect(page.getByRole('status')).toHaveText(
+    '„Tee trinken“ ist zurück im Vorrat. Du findest sie unter „Alle Quests“.',
+  )
 })
 
 test('shows why an action was refused and what the server says now', async ({ page, api }) => {

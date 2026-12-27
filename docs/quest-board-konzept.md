@@ -24,7 +24,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Zeiteinheiten | Tage, Wochen, Monate, Jahre. |
 | Verbindlichkeit | **Keine**, **Immer** oder **Ab Datum** (Eskalation). "Ab Datum" nur bei einmaligen Work-Quests. Fun wird nur als fester Termin oder Ritual verbindlich. |
 | Eskalation | Eine Side Quest mit "Ab Datum" wird an diesem Datum zur Main Quest und automatisch ins Logbuch gesetzt (Siegel-Moment). |
-| Zurücklegen | Side Quests können aus dem Logbuch zurückgelegt werden, Main Quests nicht. Die Regel wird aus der aktuellen Verbindlichkeit abgeleitet. |
+| Zurücklegen | Side Quests können aus dem Logbuch zurückgelegt werden, Main Quests nicht. Die Regel wird aus der aktuellen Verbindlichkeit abgeleitet. Was heute vom Board kam, liegt danach wieder dort. |
 | Verfallen | Nur Quests mit festem Turnus verfallen (am Ende ihrer Lebensspanne). Alles andere bleibt, bis es erledigt oder zurückgelegt wird. |
 | Überfällig | Nur Quests mit Frist können überfällig werden (absolutes Fälligkeitsdatum oder relative Frist bei Cooldown). Ohne Frist wird nur das Alter angezeigt. |
 | Übersprungen | Eine nicht erledigte Turnus-Quest zählt als übersprungen, egal ob sie angenommen wurde oder nicht. Der Zähler gilt seit der letzten Erledigung. |
@@ -264,12 +264,22 @@ Für alle Arten gilt: `size` ist immer gesetzt, Fun-Quests haben optional eine F
 |---|---|---|---|
 | **Side, Fixed** | erledigt bis zum nächsten Turnus | zurück aufs Board | verfällt, übersprungen +1 |
 | **Main, Fixed** | erledigt bis zum nächsten Turnus | nicht möglich | verfällt, als verpasst markiert |
-| **Side, Once** | verschwindet komplett | zurück in den Pool | – |
-| **Side, Cooldown** | zurück in den Pool mit Cooldown | zurück in den Pool | – |
+| **Side, Once** | verschwindet komplett | zurück aufs Board oder in den Pool (siehe unten) | – |
+| **Side, Cooldown** | zurück in den Pool mit Cooldown | zurück aufs Board oder in den Pool (siehe unten) | – |
 | **Main, Once** | erledigt | nicht möglich | – (bleibt, ggf. überfällig) |
 | **Main, Cooldown** | neue Instanz nach Cooldown | nicht möglich | – (bleibt, ggf. überfällig) |
 
 Beim Zurücklegen einer Turnus-Quest geht dieselbe Instanz zurück aufs Board, sie zählt also höchstens einmal als übersprungen. Während eines Cooldowns lässt sich eine Quest nicht annehmen, wohl aber nachtragen.
+
+Wohin eine **Pool-Quest** (Once oder Cooldown) beim Zurücklegen geht, hängt davon ab, woher sie kam:
+
+| Angenommen | Zurücklegen |
+|---|---|
+| heute, und sie lag im heutigen Angebot | zurück auf ihren Platz im Angebot. Bleibt sie dort bis zum Tagesende, zählt sie als angeboten, als wäre sie nie angenommen worden. |
+| an einem früheren logischen Tag | zurück in den Pool, das heutige Angebot ist schon gezogen |
+| aus der Übersicht, ohne im Angebot zu liegen | zurück in den Pool |
+
+Geht sie in den Pool, sagt der Hinweis, dass man sie in der Übersicht findet.
 
 ### Rückgängig machen
 
@@ -358,7 +368,7 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 - Mindestens 2 Slots pro Seite sind garantiert; die übrigen werden nach Balance verteilt (bei 6 Slots: ausgeglichen 3 Work / 3 Fun, Work-lastig 2 / 4, Fun-lastig 4 / 2).
 - Innerhalb einer Seite wird gewichtet zufällig aus allen passenden Quests gezogen; Once und Cooldown landen im selben Topf.
 - Hat eine Seite zu wenige Quests, wird mit der anderen aufgefüllt.
-- Angenommene Slots werden nicht neu gefüllt.
+- Angenommene Slots werden nicht neu gefüllt. Wird die Quest am selben Tag zurückgelegt, liegt sie wieder dort.
 - Neu angelegte Quests füllen sofort freie Slots, solange für den Tag noch nicht alle vergeben sind. So ist das Board auch am ersten Tag nicht leer. Hier zählt die Reihenfolge des Anlegens, nicht die Aufteilung auf Work und Fun.
 - Nicht angenommene Angebote gehen am Tagesende still zurück in den Pool.
 

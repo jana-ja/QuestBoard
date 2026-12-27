@@ -72,6 +72,8 @@ export const texts = {
   'logbook.reopen': 'Wieder öffnen',
   'logbook.completed': '„{{name}}“ ist erledigt.',
   'logbook.returned': '„{{name}}“ ist zurückgelegt.',
+  'logbook.returned_to_pool':
+    '„{{name}}“ ist zurück im Vorrat. Du findest sie unter „Alle Quests“.',
   'logbook.overdue_one': 'Überfällig seit gestern',
   'logbook.overdue_other': 'Überfällig seit {{count, number}} Tagen',
   'logbook.due_today': 'Frist: heute',

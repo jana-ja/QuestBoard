@@ -5,7 +5,7 @@ other, and the second one sees what the first one did.
 """
 
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import NamedTuple
 from uuid import UUID
 
@@ -17,8 +17,8 @@ from quest_board.db.mapping import read_quest
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
 from quest_board.domain.appearance import can_accept, due_at, is_main
 from quest_board.domain.errors import NotFoundError, RuleError
-from quest_board.domain.instances import Origin, Status
-from quest_board.domain.quests import From, Once, QuestDetails
+from quest_board.domain.instances import Origin, ReturnedTo, Status
+from quest_board.domain.quests import Fixed, From, Once, QuestDetails
 from quest_board.services.balance import fun_share, points_for
 from quest_board.services.quests import (
     accept,
@@ -123,20 +123,25 @@ async def complete_instance(
 
 async def return_instance(
     session: AsyncSession, user: UserRow, instance_id: UUID, now: datetime
-) -> None:
+) -> ReturnedTo:
     instance, row = await _lock_entry(session, user, instance_id)
     if instance.status is not Status.ACCEPTED:
         raise RuleError("instance.not_accepted")
-    if is_main(read_quest(row), calendar_of(user).day_of(now)):
+    quest = read_quest(row)
+    today = calendar_of(user).day_of(now)
+    if is_main(quest, today):
         raise RuleError("quest.cannot_return_main")
 
-    if instance.expires_at:
-        # Fixed schedule: back on the board until this occurrence is over.
+    if instance.expires_at or _is_offer_of(instance, quest, today):
+        # Until this occurrence, or the day of the offer, is over.
         _put_back_on_board(instance)
+        returned_to = ReturnedTo.BOARD
     else:
-        # Back in the pool, the next draw or acceptance creates a new instance.
+        # The next draw or acceptance creates a new instance.
         instance.status = Status.RETURNED
+        returned_to = ReturnedTo.POOL
     await session.commit()
+    return returned_to
 
 
 async def reopen_instance(
@@ -265,6 +270,18 @@ def _new_instance(user: UserRow, row: QuestRow, now: datetime) -> QuestInstanceR
         logical_day=today,
         shown_from=now,
         due_at=due_at(read_quest(row), today, calendar),
+    )
+
+
+def _is_offer_of(instance: QuestInstanceRow, quest: QuestDetails, day: date) -> bool:
+    """Whether an accepted quest was among the offers from the pool on this day."""
+    return (
+        instance.logical_day == day
+        and instance.accepted_at is not None
+        # Otherwise it went straight to the logbook, see slots_used.
+        and instance.accepted_at > instance.shown_from
+        # Edited in the meantime: its place is now on the other side of the board.
+        and not isinstance(quest.recurrence, Fixed)
     )
 
 

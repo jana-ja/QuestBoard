@@ -19,5 +19,12 @@ class Origin(StrEnum):
     LOGGED_AFTERWARDS = "logged_afterwards"
 
 
+class ReturnedTo(StrEnum):
+    """Where a quest is after it was returned from the logbook."""
+
+    BOARD = "board"
+    POOL = "pool"  # out of sight until it is drawn again
+
+
 # A quest has at most one open instance.
 OPEN = (Status.OFFERED, Status.ACCEPTED)
