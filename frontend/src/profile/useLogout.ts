@@ -1,15 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
 
 import { api } from '../api/client'
 import { request } from '../api/request'
 import { isSignedOut, setAccess } from '../auth/session'
+import { useGoToView } from '../layout/useGoToView'
 import { useSingleMutation } from '../state/useSingleMutation'
 
 /** Signs out here, or on every device. */
 export function useLogout() {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const goToView = useGoToView()
   return useSingleMutation({
     mutationKey: ['logout'],
     mutationFn: async (where: 'here' | 'everywhere') => {
@@ -29,7 +29,7 @@ export function useLogout() {
     onSuccess: async () => {
       await setAccess(queryClient, { user: null, reason: 'signed_out' })
       // Whoever signs in next starts with the board and not with the profile.
-      await navigate('/board', { replace: true })
+      goToView('/board')
     },
   })
 }

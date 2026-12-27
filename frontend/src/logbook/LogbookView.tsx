@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
@@ -11,6 +10,7 @@ import { Icon } from '../design/Icon'
 import { Seal } from '../design/Seal'
 import { formatDay } from '../i18n'
 import { View } from '../layout/View'
+import { ViewLink } from '../layout/ViewLink'
 import entryStyles from '../quest/entry.module.css'
 import { Fact, Facts, FunKindFact, SideFact, SizeBadge } from '../quest/facts'
 import { playFanfare, prepareSound } from '../sound/fanfare'
@@ -128,7 +128,7 @@ function NothingOpen({ dayIsDone }: { dayIsDone: boolean }) {
     <div className={styles.nothing}>
       <h3>{t(dayIsDone ? 'logbook.all_done' : 'logbook.empty')}</h3>
       <p>{t(dayIsDone ? 'logbook.all_done_hint' : 'logbook.empty_hint')}</p>
-      {!dayIsDone && <Link to="/board">{t('logbook.to_board')}</Link>}
+      {!dayIsDone && <ViewLink to="/board">{t('logbook.to_board')}</ViewLink>}
     </div>
   )
 }

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { Sheet } from '../design/Sheet'
 import { View } from './View'
+import { ViewLink } from './ViewLink'
 
 export function NotFound() {
   const { t } = useTranslation()
@@ -10,7 +10,7 @@ export function NotFound() {
     <View title={t('not_found.title')}>
       <Sheet>
         <p>{t('not_found.text')}</p>
-        <Link to="/board">{t('not_found.back')}</Link>
+        <ViewLink to="/board">{t('not_found.back')}</ViewLink>
       </Sheet>
     </View>
   )

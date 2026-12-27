@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
@@ -8,6 +7,7 @@ import { Note, NoteGrid } from '../design/Note'
 import { Sheet } from '../design/Sheet'
 import { formatDay } from '../i18n'
 import { View } from '../layout/View'
+import { ViewLink } from '../layout/ViewLink'
 import { Accepted } from '../quest/Accepted'
 import {
   AvailableFact,
@@ -65,7 +65,7 @@ function Offers({ board, actions }: { board: Schemas['BoardResponse']; actions: 
       <Sheet>
         <h2>{t('board.empty')}</h2>
         <p>{t('board.empty_hint')}</p>
-        <Link to="/logbook">{t('board.to_logbook')}</Link>
+        <ViewLink to="/logbook">{t('board.to_logbook')}</ViewLink>
       </Sheet>
     )
   }

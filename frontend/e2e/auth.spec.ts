@@ -130,10 +130,11 @@ test.describe('signing out', () => {
       await expect(page.getByText('Du bist abgemeldet.')).toBeVisible()
       expect(calls).toEqual([call])
 
-      await page.goBack()
-      await expect(page).toHaveURL('/logbook')
+      // Neither "forward" to the profile nor "back" to the board brings anything back.
+      await expect(page).toHaveURL('/board')
+      await page.goForward()
+      await expect(page).toHaveURL('/profile')
       await expect(login(page)).toBeVisible()
-      await expect(page.getByText('Steuer')).toHaveCount(0)
       await page.goBack()
       await expect(page).toHaveURL('/board')
       await expect(login(page)).toBeVisible()

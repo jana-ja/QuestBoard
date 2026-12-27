@@ -366,6 +366,9 @@ Der Vite-Dev-Server leitet Anfragen an `/api` an die lokal laufende API weiter. 
 **Guard (Route Guard)**
 Ein Baustein vor den Ansichten, der ohne Anmeldung die Login-Seite zeigt. Er ist nur Bedienkomfort, denn Code im Browser lässt sich umgehen: Schützen muss immer die API. Im Projekt: `frontend/src/auth/Gate.tsx`.
 
+**History (Verlauf des Browsers)**
+Der Stapel besuchter Adressen, durch den "Zurück" führt. Eine Web-App kann einen Eintrag hinzufügen (**push**) oder den aktuellen ersetzen (**replace**). Im Projekt liegt über dem Quest Board höchstens eine weitere Ansicht (`frontend/src/layout/useGoToView.ts`) und bei offenem Dialog ein Eintrag für ihn (`frontend/src/design/useBackCloses.ts`).
+
 **i18n (Internationalisierung)**
 Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen; „i18n“ steht für die 18 Buchstaben zwischen i und n. Im Projekt übersetzt das Frontend die Codes des Backends (`balance.work_heavy`); mit react-i18next, alle Texte in `frontend/src/i18n/de.ts`.
 
