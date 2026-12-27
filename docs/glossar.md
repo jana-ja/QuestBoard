@@ -157,6 +157,9 @@ Ein eigener Netzwerkbereich mit eigenen Schnittstellen, IP-Adressen und Ports; j
 **Non-root-User**
 Ein Prozess im Container läuft als normaler Benutzer statt als `root`. Gelingt ein Angriff auf die App, hat der Angreifer im Container weniger Rechte. Im Projekt: Benutzer `app` in `backend/Dockerfile`.
 
+**Objektspeicher und Bucket**
+Ein Speicher, der Dateien über eine Web-Schnittstelle annimmt und unter einem Namen ablegt; ein Bucket ist der Behälter dafür, mit eigenen Rechten und Regeln. Die Schnittstelle von Amazon S3 ist der gemeinsame Standard vieler Anbieter. Im Projekt: ein privater Bucket bei Backblaze B2 für die Backups (ADR-0005).
+
 **Port-Mapping**
 Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:5432:5432`. Die Bindung an `127.0.0.1` macht den Dienst nur lokal erreichbar.
 
@@ -211,7 +214,10 @@ Ein signiertes Token, in dem selbst steht, wer der Nutzer ist und wie lange es g
 Die Liste der Server-Schlüssel, die ein SSH-Client schon kennt; passt der Schlüssel nicht, bricht er ab, weil sich jemand als der Server ausgeben könnte. Im Projekt: `DEPLOY_KNOWN_HOSTS` für das Deployment aus GitHub Actions.
 
 **Least Privilege**
-Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff, API ohne Rechte am Schema.
+Jeder Nutzer und Prozess bekommt nur die Rechte, die er wirklich braucht. Im Projekt: Non-root-User im API-Container, Deploy Key nur mit Lesezugriff, API ohne Rechte am Schema, Backup-Schlüssel des Servers nur zum Hochladen.
+
+**Object Lock (Löschsperre)**
+Der Speicher verweigert das Löschen und Überschreiben einer Datei für eine festgelegte Zeit, egal wer es versucht. Im Projekt bewusst nicht, siehe ADR-0005.
 
 **Rate Limiting**
 Eine Grenze, wie oft jemand etwas in einer bestimmten Zeit tun darf; wer darüber liegt, bekommt 429. Im Projekt: nach zu vielen Fehlversuchen pro Name oder IP nimmt die API eine Weile keine Anmeldung an (`services/login_limit.py`).
