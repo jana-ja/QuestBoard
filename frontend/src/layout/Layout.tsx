@@ -3,16 +3,19 @@ import { NavLink, Outlet } from 'react-router'
 
 import { QuickActions } from '../create/QuickActions'
 import { Wood } from '../design/Wood'
+import { UpdateOffer } from '../pwa/UpdateOffer'
+import { useUpdate } from '../pwa/useUpdate'
 import { News } from '../state/News'
 import styles from './Layout.module.css'
 
 /** The frame around every view. */
 export function Layout() {
   const { t } = useTranslation()
+  const update = useUpdate()
   return (
     <Wood>
       <div className={styles.page}>
-        <News>
+        <News standing={update.isReady && <UpdateOffer onLoad={update.load} />}>
           <div className={styles.top}>
             <nav aria-label={t('nav.label')} className={styles.nav}>
               <NavLink to="/board">{t('nav.board')}</NavLink>

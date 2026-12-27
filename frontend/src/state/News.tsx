@@ -6,8 +6,14 @@ import { NewsContext } from './newsContext'
 
 const NEWS_MILLISECONDS = 8000
 
+interface NewsProps {
+  /** Shown while there is no news. */
+  standing?: ReactNode
+  children: ReactNode
+}
+
 /** Shows below its children what the last action did, for a few seconds. */
-export function News({ children }: { children: ReactNode }) {
+export function News({ standing, children }: NewsProps) {
   const { pathname } = useLocation()
   const [news, setNews] = useState<{ content: ReactNode; pathname: string } | null>(null)
 
@@ -28,7 +34,7 @@ export function News({ children }: { children: ReactNode }) {
     <NewsContext value={show}>
       {children}
       {/* What happened in one view is no longer news in the next one. */}
-      <Notice>{news?.pathname === pathname && news.content}</Notice>
+      <Notice>{news?.pathname === pathname ? news.content : standing}</Notice>
     </NewsContext>
   )
 }

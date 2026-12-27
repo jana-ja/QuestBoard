@@ -93,11 +93,35 @@ vorherige Version noch benutzt. Solche Änderungen verteilen sich auf mehrere De
 Ohne diese Aufteilung hilft ein Rollback der Images nicht: Der alte Code sucht eine Spalte, die es
 nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unkritisch.
 
+## App installieren
+
+| Gerät | Schritte |
+|---|---|
+| iPhone, iPad | In Safari öffnen, anmelden, Teilen-Menü → "Zum Home-Bildschirm" |
+| Android | In Chrome öffnen, anmelden, Menü → "App installieren" oder "Zum Startbildschirm hinzufügen" |
+| Desktop | In Chrome oder Edge öffnen, anmelden, Installieren-Symbol in der Adresszeile |
+
+**Mit dem vorläufigen Seitenpasswort:**
+
+- Manifest und Symbole sind ohne Passwort abrufbar, weil Geräte sie beim Installieren oft ohne
+  Anmeldung laden. Sie enthalten nur Name und Bild der App.
+- Die installierte App startet aus ihrem eigenen Speicher und fragt dabei nicht nach dem Passwort. Die
+  Daten bleiben geschützt: Jede Anfrage an `/api` braucht es weiterhin.
+- Kennt das Gerät das Passwort nicht mehr, fragt entweder der Browser direkt danach, oder die App zeigt
+  "Quest Board braucht noch einmal das Passwort" mit dem Link "Anmelden" (`/login`).
+- Geprüft mit Chromium. Auf iPhone und Android ist es noch offen (#81): ob dort das Passwort nach dem
+  Installieren oder nach jedem Start neu nötig ist.
+
+**Nach einem Deployment** sucht die App nach der neuen Version, sobald man zu ihr zurückkehrt, und bietet
+"Jetzt laden" an. Wer das übersieht, bekommt sie, nachdem die App ganz geschlossen war.
+
+**Wechselt die Adresse** (#52), muss die App neu installiert werden.
+
 ## Passwort für die Seite
 
 Bis zur Anmeldung in M3 schützt Caddy die ganze Seite mit einem Passwort, der Benutzername ist
-`quest`. Offen bleibt nur `/api/health`, damit `deploy.sh` und die Healthchecks ohne Passwort prüfen
-können. Auf dem Server liegt nur der **Hash**: Damit lässt sich ein Passwort prüfen, aber nicht
+`quest`. Offen bleiben nur `/api/health`, damit `deploy.sh` und die Healthchecks ohne Passwort prüfen
+können, sowie Manifest und App-Symbole (siehe "App installieren"). Auf dem Server liegt nur der **Hash**: Damit lässt sich ein Passwort prüfen, aber nicht
 zurückrechnen.
 
 ### Setzen (Server)

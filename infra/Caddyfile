@@ -6,8 +6,10 @@
 # "password" is the default, so forgetting a setting never opens the site:
 # without BASIC_AUTH_HASH Caddy refuses to start.
 (password) {
-	# Open for the healthchecks and deploy.sh, which have no password.
-	@protected not path /api/health
+	# Open for the healthchecks and deploy.sh, which have no password. The manifest and
+	# the icons as well: phones load them without the password when installing the app.
+	# They only contain the name and the picture.
+	@protected not path /api/health /manifest.webmanifest /icons/*
 	basic_auth @protected {
 		quest {$BASIC_AUTH_HASH}
 	}
@@ -37,7 +39,25 @@
 	# asset is a real 404.
 	handle /assets/* {
 		root * /srv
-		header Cache-Control "public, max-age=31536000, immutable"
+		# Only if it exists, or browsers would remember the 404 for a year.
+		@found file
+		header @found Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# For the installed app. It starts from its own storage, so the browser does not
+	# ask for the password. This address always comes from here and makes it ask.
+	handle /login {
+		# The * is needed: a path in the first place would be a filter.
+		redir * /board 302
+	}
+
+	# Always ask whether they are still the same: a new sw.js is how the browser
+	# notices a deployment. No SPA fallback either.
+	@app path /sw.js /manifest.webmanifest /icons/*
+	handle @app {
+		root * /srv
+		header Cache-Control "no-cache"
 		file_server
 	}
 

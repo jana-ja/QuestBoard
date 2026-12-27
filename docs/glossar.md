@@ -331,11 +331,20 @@ Sichtbare Texte stehen nicht im Code, sondern als Schlüssel mit Übersetzungen;
 **Invalidieren (Cache)**
 Zwischengespeicherte Daten als veraltet markieren, damit sie neu vom Server geholt werden. Im Projekt: Nach jeder Aktion im Logbuch lädt das Frontend Logbuch und Board neu (`frontend/src/logbook/useLogbookActions.ts`). Die Alternative ist ein **Optimistic Update**: das Ergebnis sofort anzeigen und zurücknehmen, falls der Server ablehnt.
 
+**Manifest (Web App Manifest)**
+Eine kleine JSON-Datei mit Name, Symbolen und Farben, die eine Website installierbar macht. Im Projekt: `frontend/public/manifest.webmanifest`.
+
+**PWA (Progressive Web App)**
+Eine Website, die sich wie eine App installieren lässt: eigenes Symbol, eigenes Fenster ohne Adresszeile, Start auch ohne Verbindung. Dafür braucht sie HTTPS, ein Manifest und für den Start ohne Verbindung einen Service Worker.
+
 **Routing (im Browser)**
 Welche Adresse welche Ansicht zeigt, entscheidet bei einer SPA das Frontend selbst, ohne neue Seite vom Server. Im Projekt: React Router, `/board` und `/logbook` in `frontend/src/App.tsx`.
 
 **Server State**
 Daten, die dem Server gehören und im Frontend nur zwischengespeichert werden, z. B. das Board. Eine Bibliothek wie TanStack Query kümmert sich um Laden, Ladezustand, Fehler und Neuladen. Im Projekt: `useQuery` in `frontend/src/board/BoardView.tsx`.
+
+**Service Worker**
+Ein Skript der Website, das der Browser neben der Seite laufen lässt und das deren Anfragen beantworten kann. Im Projekt speichert er nur die Dateien des Frontends, nie Antworten der API. Eine neue Version **wartet**, bis die alte nicht mehr benutzt wird oder jemand auf "Jetzt laden" klickt: `frontend/pwa/service-worker.js`.
 
 **SPA (Single Page Application)**
 Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten wechselt, ohne neue Seiten vom Server zu holen. Braucht beim Ausliefern einen **SPA-Fallback**: Unbekannte Pfade wie `/board` bekommen `index.html`, sonst gäbe es beim Neuladen einen 404. Im Projekt: `try_files {path} /index.html` in `infra/Caddyfile`.

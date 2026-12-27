@@ -1,8 +1,8 @@
 import { errors } from '../i18n/de'
 import type { ErrorCode, InvalidInput } from './client'
 
-/** A code from the API, or one of the two cases in which there is none. */
-export type Problem = ErrorCode | 'connection' | 'unexpected'
+/** A code from the API, or one of the cases in which there is none. */
+export type Problem = ErrorCode | 'connection' | 'signed_out' | 'unexpected'
 
 export class ApiError extends Error {
   readonly problem: Problem
@@ -20,6 +20,9 @@ export class ApiError extends Error {
 const GATEWAY_ERRORS = [502, 503, 504]
 
 function problemOf(error: unknown, status: number): Problem {
+  if (status === 401) {
+    return 'signed_out' // Caddy wants the password of the site
+  }
   if (typeof error === 'object' && error !== null && 'detail' in error) {
     const { detail } = error
     // The API can be newer than the page in the browser and send an unknown code.
