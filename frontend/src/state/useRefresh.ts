@@ -5,7 +5,7 @@ export function useRefresh() {
   const queryClient = useQueryClient()
   return () =>
     Promise.all(
-      ['logbook', 'board', 'quests'].map((key) =>
+      ['logbook', 'board', 'quests', 'loggable-days'].map((key) =>
         queryClient.invalidateQueries({ queryKey: [key] }),
       ),
     )

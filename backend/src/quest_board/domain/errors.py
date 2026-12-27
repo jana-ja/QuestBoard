@@ -7,7 +7,7 @@ compile while a code has no translation.
 from typing import Literal, LiteralString
 
 from pydantic import ValidationError
-from pydantic_core import PydanticCustomError
+from pydantic_core import ErrorDetails, PydanticCustomError
 
 type ErrorCode = Literal[
     "health.database_unavailable",
@@ -38,6 +38,10 @@ type QuestRuleCode = Literal[
 ]
 
 
+# What is wrong with a request to log something.
+type LogRuleCode = Literal["log.day_out_of_range"]
+
+
 def broken_rule(code: QuestRuleCode, message: LiteralString) -> PydanticCustomError:
     """For validators: Pydantic reports it like any other invalid input."""
     return PydanticCustomError(code, message)
@@ -49,6 +53,17 @@ class RuleError(Exception):
     def __init__(self, code: ErrorCode) -> None:
         super().__init__(code)
         self.code: ErrorCode = code
+
+
+class InvalidInputError(Exception):
+    """Input that turns out to be wrong only in the domain, for example because it
+    depends on what day it is. The answer looks like the one from Pydantic."""
+
+    def __init__(self, code: LogRuleCode, message: str, field: str) -> None:
+        super().__init__(message)
+        self.details: list[ErrorDetails] = [
+            {"type": code, "loc": (field,), "msg": message, "input": None}
+        ]
 
 
 class InvalidQuestError(Exception):

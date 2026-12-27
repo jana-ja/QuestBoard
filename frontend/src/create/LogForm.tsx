@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
 import { Button } from '../design/Button'
+import { SelectField } from '../design/SelectField'
 import { TextField } from '../design/TextField'
 import { Facts, FunKindFact, SideFact } from '../quest/facts'
 import { NAME_LENGTH } from '../quest/nameLength'
@@ -15,17 +16,19 @@ import { useRefresh } from '../state/useRefresh'
 import { useSingleMutation } from '../state/useSingleMutation'
 import styles from './create.module.css'
 import { Logged } from './Logged'
+import { isDayRefused, useLogDay } from './useLogDay'
 
 type LogRequest = Schemas['LogExistingQuest'] | Schemas['LogNewQuest']
 
 /** Something is already done: pick one of the quests or enter something new. */
 export function LogForm({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['texts', 'errors'])
   const refresh = useRefresh()
   const showNews = useShowNews()
   const [text, setText] = useState('')
   const name = text.trim()
   const quests = useQuests()
+  const day = useLogDay()
 
   const log = useSingleMutation({
     mutationKey: ['log'],
@@ -38,18 +41,27 @@ export function LogForm({ onClose }: { onClose: () => void }) {
     onSettled: refresh,
   })
 
+  const dayRefused = isDayRefused(log.error)
+
   const logNew = (side: 'work' | 'fun') =>
-    log.mutate({ type: 'new', quest: { name, side: { type: side } } })
+    log.mutate({ type: 'new', ...day.body, quest: { name, side: { type: side } } })
 
   return (
     <div className={styles.form}>
       <TextField label={t('log.name')} value={text} onChange={setText} maxLength={NAME_LENGTH} />
+      <SelectField
+        label={t('log.day')}
+        value={day.value}
+        options={day.options}
+        onChange={day.pick}
+        error={dayRefused ? t('errors:log.day_out_of_range') : undefined}
+      />
       <Loaded query={quests} loading={t('log.loading')}>
         {(all) => (
           <Existing
             quests={all.filter((quest) => contains(quest.name, name))}
             disabled={log.isPending}
-            onLog={(quest) => log.mutate({ type: 'existing', quest_id: quest.id })}
+            onLog={(quest) => log.mutate({ type: 'existing', ...day.body, quest_id: quest.id })}
           />
         )}
       </Loaded>
@@ -66,7 +78,7 @@ export function LogForm({ onClose }: { onClose: () => void }) {
           </div>
         </section>
       )}
-      <p role="status">{log.isError && <ProblemText error={log.error} />}</p>
+      <p role="status">{log.isError && !dayRefused && <ProblemText error={log.error} />}</p>
       <Button quiet onClick={onClose}>
         {t('log.close')}
       </Button>

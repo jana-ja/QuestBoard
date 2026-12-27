@@ -7,7 +7,7 @@ from typing import NamedTuple
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.config import PoolSettings
@@ -206,6 +206,11 @@ async def open_instance(
             QuestInstanceRow.quest_id == quest_id, QuestInstanceRow.status.in_(OPEN)
         )
     )
+
+
+def completed_or_logged_at() -> ColumnElement[datetime | None]:
+    """When the user said that it is done. This decides how long it can be undone."""
+    return func.coalesce(QuestInstanceRow.logged_at, QuestInstanceRow.completed_at)
 
 
 async def last_completion(session: AsyncSession, quest_id: UUID) -> datetime | None:

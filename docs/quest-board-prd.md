@@ -74,7 +74,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | B-4 | Main Quests erscheinen automatisch im Logbuch und können nicht zurückgelegt werden. | Muss |
 | B-5 | Side Quests können aus dem Logbuch zurückgelegt werden. Was heute im Angebot war, liegt danach wieder auf dem Board. | Muss |
 | B-6 | Quests im Logbuch können abgehakt werden; direkt danach ist "Rückgängig" möglich, bis zum Tageswechsel können sie wieder geöffnet werden. | Muss |
-| B-7 | Spontan erledigte Dinge können nachgetragen werden (aus dem Pool oder als freie Quest). | Muss |
+| B-7 | Spontan erledigte Dinge können nachgetragen werden (aus dem Pool oder als freie Quest), für heute oder einen der 7 Tage davor. | Muss |
 | B-8 | Work-Side-Quests zeigen Skip- bzw. Angebots-Badges; Fun-Quests nie. | Soll |
 | B-9 | Überfällige Main Quests werden markiert, das Alter von Quests im Logbuch wird dezent angezeigt. | Soll |
 | B-10 | Eskalierende Quests werden an ihrem Datum zur Main Quest (Siegel-Moment). | Muss (Inszenierung: Soll) |
@@ -223,7 +223,7 @@ Frontend und API laufen unter **derselben Domain** (Frontend unter `/`, API unte
   - `POST /api/quests`, `PATCH /api/quests/{id}`, `DELETE /api/quests/{id}`
   - `POST /api/instances/{id}/accept | complete | return | reopen`
   - `POST /api/quests/{id}/accept` (direkt aus dem Pool)
-  - `POST /api/log-afterwards` (nachtragen)
+  - `POST /api/log-afterwards` (nachtragen; `GET` liefert die wählbaren Tage)
 - Das Backend prüft bei jeder Aktion die Regeln. Fehler werden als Codes zurückgegeben (z. B. `quest.cannot_return_main`), das Frontend übersetzt.
 - Der Aufbau nach Aktionen erleichtert später Offline-Unterstützung: Aktionen können gesammelt und nachgeschickt werden.
 - Die OpenAPI-Beschreibung ist der Vertrag zwischen Backend und Frontend. Die Frontend-Typen werden daraus generiert, nie von Hand geschrieben. Die CI prüft, dass die generierten Typen aktuell sind.

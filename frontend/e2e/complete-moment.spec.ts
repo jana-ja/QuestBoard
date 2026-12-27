@@ -1,11 +1,17 @@
 import type { Page } from '@playwright/test'
 
-import { expect, logbookEntry, test, type FakeApi } from './fixtures'
+import { expect, logbookEntry, test, TODAY, type FakeApi } from './fixtures'
 
 const bath = logbookEntry({ name: 'Bad putzen' })
 const tea = logbookEntry({ name: 'Tee trinken', side: { type: 'fun', kind: 'rest' } })
 const walk = logbookEntry({ name: 'Spaziergang' })
-const teaDone = { ...tea, can_return: false, completed_at: '2026-12-27T10:00:00Z' }
+const teaDone = {
+  ...tea,
+  can_return: false,
+  completed_at: '2026-12-27T10:00:00Z',
+  done_on: TODAY,
+  undo: 'reopen' as const,
+}
 
 test.beforeEach(async ({ page, api }) => {
   // Counts the tones, nobody can hear them here.

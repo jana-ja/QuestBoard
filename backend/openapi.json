@@ -749,6 +749,36 @@
       }
     },
     "/api/log-afterwards": {
+      "get": {
+        "tags": [
+          "logbook"
+        ],
+        "summary": "Read Loggable Days",
+        "description": "The days for which something can be logged.",
+        "operationId": "read_loggable_days_api_log_afterwards_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoggableDaysResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`user.not_set_up`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "logbook"
@@ -1348,6 +1378,9 @@
                 "$ref": "#/components/schemas/QuestRuleCode"
               },
               {
+                "$ref": "#/components/schemas/LogRuleCode"
+              },
+              {
                 "type": "string"
               }
             ],
@@ -1381,6 +1414,18 @@
       },
       "LogExistingQuest": {
         "properties": {
+          "done_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
           "type": {
             "type": "string",
             "const": "existing",
@@ -1401,6 +1446,18 @@
       },
       "LogNewQuest": {
         "properties": {
+          "done_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
           "type": {
             "type": "string",
             "const": "new",
@@ -1416,6 +1473,10 @@
           "quest"
         ],
         "title": "LogNewQuest"
+      },
+      "LogRuleCode": {
+        "type": "string",
+        "const": "log.day_out_of_range"
       },
       "LogbookEntry": {
         "properties": {
@@ -1506,6 +1567,28 @@
               }
             ],
             "title": "Completed At"
+          },
+          "done_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Undo"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1521,7 +1604,9 @@
           "due_date",
           "is_overdue",
           "available_until",
-          "completed_at"
+          "completed_at",
+          "done_on",
+          "undo"
         ],
         "title": "LogbookEntry"
       },
@@ -1554,6 +1639,23 @@
           "done_today"
         ],
         "title": "LogbookResponse"
+      },
+      "LoggableDaysResponse": {
+        "properties": {
+          "days": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "days"
+        ],
+        "title": "LoggableDaysResponse"
       },
       "NotBinding": {
         "properties": {
@@ -1891,6 +1993,15 @@
           "unit"
         ],
         "title": "Timespan"
+      },
+      "Undo": {
+        "type": "string",
+        "enum": [
+          "reopen",
+          "undo_logging"
+        ],
+        "title": "Undo",
+        "description": "How to take back that a quest is done."
       },
       "ValidationError": {
         "properties": {

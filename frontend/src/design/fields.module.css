@@ -21,7 +21,7 @@
   border-radius: 3px;
 }
 
-.field input[aria-invalid='true'] {
+.field :is(input, select)[aria-invalid='true'] {
   border: 2px solid var(--field-error);
 }
 

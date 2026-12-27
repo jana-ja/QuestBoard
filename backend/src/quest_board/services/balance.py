@@ -25,7 +25,10 @@ def points_for(size: Size, settings: BalanceSettings) -> int:
 async def fun_share(
     session: AsyncSession, user_id: UUID, now: datetime, settings: BalanceSettings
 ) -> float:
-    """From 0 (only work) to 1 (only fun). Older quests count less and less."""
+    """From 0 (only work) to 1 (only fun). Older quests count less and less.
+
+    "now" can be a moment in the past: what was done later does not count then.
+    """
     done = QuestInstanceRow
     half_lives = func.extract("epoch", now - done.completed_at) / (
         settings.half_life_days * 24 * 60 * 60
@@ -36,6 +39,7 @@ async def fun_share(
         .where(
             done.user_id == user_id,
             done.status == Status.DONE,
+            done.completed_at <= now,
             # After 30 half-lives nothing measurable is left.
             done.completed_at > now - timedelta(days=30 * settings.half_life_days),
         )

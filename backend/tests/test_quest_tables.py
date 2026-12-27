@@ -223,6 +223,7 @@ def test_closed_instances_do_not_block_a_new_one(
         (Status.DONE, {"snapshot_points": None}, "done_columns"),
         (Status.ACCEPTED, {"completed_at": NOW}, "done_columns"),
         (Status.DONE, {"snapshot_fun_kind": "rest"}, "snapshot_fun_kind_only_fun"),
+        (Status.DONE, {"status_before_logging": Status.EXPIRED}, "logged_columns"),
         (Status.DONE, {"snapshot_points": 0}, "snapshot_points_positive"),
         (Status.DONE, {"snapshot_balance": 1.1}, "snapshot_balance_range"),
     ],

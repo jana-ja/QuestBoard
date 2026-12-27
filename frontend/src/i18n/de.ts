@@ -1,4 +1,4 @@
-import type { ErrorCode, QuestRuleCode } from '../api/client'
+import type { ErrorCode, LogRuleCode, QuestRuleCode } from '../api/client'
 
 // The keys are flat: the dots are only part of the name.
 export const texts = {
@@ -69,6 +69,7 @@ export const texts = {
   'logbook.done_empty': 'Heute noch nichts erledigt.',
   'logbook.complete': 'Abhaken',
   'logbook.return': 'Zurücklegen',
+  'logbook.done_on': 'Erledigt am {{day}}',
   'logbook.reopen': 'Wieder öffnen',
   'logbook.completed': '„{{name}}“ ist erledigt.',
   'logbook.returned': '„{{name}}“ ist zurückgelegt.',
@@ -157,6 +158,9 @@ export const texts = {
 
   'log.title': 'Nachtragen',
   'log.name': 'Was hast du erledigt?',
+  'log.day': 'Wann?',
+  'log.today': 'Heute',
+  'log.yesterday': 'Gestern',
   'log.loading': 'Deine Quests werden zusammengesucht …',
   'log.existing': 'Deine Quests',
   'log.nothing_found': 'Keine deiner Quests passt dazu.',
@@ -215,6 +219,8 @@ export const errors = {
   'instance.not_done': 'Diese Quest ist nicht erledigt.',
   'instance.done_on_another_day': 'Nur heute erledigte Quests lassen sich wieder öffnen.',
 
+  'log.day_out_of_range': 'Nachtragen geht für heute und die 7 Tage davor.',
+
   'quest.not_found': 'Diese Quest gibt es nicht mehr.',
   'quest.not_available': 'Diese Quest ist gerade nicht verfügbar.',
   'quest.already_accepted': 'Diese Quest liegt schon im Logbuch.',
@@ -230,4 +236,4 @@ export const errors = {
   'quest.from_requires_work': 'Nur Work-Quests können später zur Main Quest werden.',
   'quest.fun_cooldown_not_binding': 'Fun mit Pause kann keine Main Quest sein.',
   'quest.lifespan_too_long': 'Eine Quest kann nicht länger verfügbar sein als bis zum nächsten Mal.',
-} satisfies Record<ErrorCode | QuestRuleCode, string>
+} satisfies Record<ErrorCode | LogRuleCode | QuestRuleCode, string>

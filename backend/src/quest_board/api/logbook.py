@@ -14,11 +14,13 @@ from quest_board.api.errors import (
 )
 from quest_board.db.session import SessionDep
 from quest_board.domain.errors import ErrorCode
+from quest_board.domain.logging import loggable_days
 from quest_board.schemas.logbook import (
     LogAfterwardsRequest,
     LogbookEntry,
     LogbookResponse,
     LogExistingQuest,
+    LoggableDaysResponse,
     LogNewQuest,
     ReturnResponse,
 )
@@ -130,6 +132,12 @@ async def undo_logging(
     await logbook.undo_logging(session, user, instance_id, now)
 
 
+@router.get("/log-afterwards")
+async def read_loggable_days(user: CurrentUserDep, now: NowDep) -> LoggableDaysResponse:
+    """The days for which something can be logged."""
+    return LoggableDaysResponse(days=loggable_days(calendar_of(user).day_of(now)))
+
+
 @router.post(
     "/log-afterwards",
     status_code=status.HTTP_201_CREATED,
@@ -146,11 +154,11 @@ async def log_afterwards(
     match request:
         case LogExistingQuest(quest_id=quest_id):
             entry = await logbook.log_quest_afterwards(
-                session, user, quest_id, now, settings
+                session, user, quest_id, request.done_on, now, settings
             )
         case LogNewQuest(quest=quest):
             entry = await logbook.log_new_quest_afterwards(
-                session, user, quest, now, settings
+                session, user, quest, request.done_on, now, settings
             )
         case _ as unreachable:
             assert_never(unreachable)

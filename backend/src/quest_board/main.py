@@ -8,7 +8,12 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from quest_board.api.router import api_router
 from quest_board.config import ApiDatabaseSettings, BalanceSettings, PoolSettings
-from quest_board.domain.errors import InvalidQuestError, NotFoundError, RuleError
+from quest_board.domain.errors import (
+    InvalidInputError,
+    InvalidQuestError,
+    NotFoundError,
+    RuleError,
+)
 
 
 async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
@@ -24,7 +29,7 @@ async def answer_with_code(request: Request, error: Exception) -> JSONResponse:
 
 async def answer_like_invalid_input(request: Request, error: Exception) -> JSONResponse:
     """The same answer as for a new quest that breaks a rule."""
-    assert isinstance(error, InvalidQuestError)
+    assert isinstance(error, InvalidQuestError | InvalidInputError)
     details = [{**e, "loc": ("body", *e["loc"])} for e in error.details]
     return JSONResponse(
         {"detail": jsonable_encoder(details)}, status.HTTP_422_UNPROCESSABLE_CONTENT
@@ -53,6 +58,7 @@ def create_app(database: ApiDatabaseSettings | None = None) -> FastAPI:
     app.add_exception_handler(NotFoundError, answer_with_code)
     app.add_exception_handler(RuleError, answer_with_code)
     app.add_exception_handler(InvalidQuestError, answer_like_invalid_input)
+    app.add_exception_handler(InvalidInputError, answer_like_invalid_input)
     app.include_router(api_router, prefix="/api")
 
     return app

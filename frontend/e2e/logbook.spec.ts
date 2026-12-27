@@ -1,10 +1,16 @@
 import type { Page } from '@playwright/test'
 
-import { expect, logbookEntry, test } from './fixtures'
+import { expect, logbookEntry, test, TODAY } from './fixtures'
 
 const tax = logbookEntry({ name: 'Steuer', is_main: true, can_return: false })
 const tea = logbookEntry({ name: 'Tee trinken', side: { type: 'fun', kind: 'rest' } })
-const teaDone = { ...tea, can_return: false, completed_at: '2026-12-27T10:00:00Z' }
+const teaDone = {
+  ...tea,
+  can_return: false,
+  completed_at: '2026-12-27T10:00:00Z',
+  done_on: TODAY,
+  undo: 'reopen' as const,
+}
 
 function part(page: Page, name: 'Offen' | 'Heute erledigt') {
   return page.locator('section').filter({ has: page.getByRole('heading', { name }) })

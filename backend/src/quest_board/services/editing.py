@@ -7,7 +7,7 @@ module never touches a snapshot.
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import delete, func, or_, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.db.mapping import read_quest, write_details
@@ -26,6 +26,7 @@ from quest_board.services.quests import (
     accept,
     build_instance,
     calendar_of,
+    completed_or_logged_at,
     last_completion,
     lock_quest,
     open_instance,
@@ -54,13 +55,20 @@ async def update_quest(
     new = move_anchor(old, apply_changes(old, changes), last_shown)
     write_details(row, new)
 
-    # What was completed today can still be reopened, so its dates have to follow too.
+    # What was completed or logged today can still be undone, so its dates have to
+    # follow too.
     current = await session.scalars(
         select(QuestInstanceRow).where(
             QuestInstanceRow.quest_id == quest_id,
             or_(
                 QuestInstanceRow.status.in_(OPEN),
-                QuestInstanceRow.completed_at >= calendar.start_of(today),
+                and_(
+                    completed_or_logged_at() >= calendar.start_of(today),
+                    # That occurrence was over, undoing does not open it again.
+                    QuestInstanceRow.status_before_logging.is_distinct_from(
+                        Status.EXPIRED
+                    ),
+                ),
             ),
         )
     )

@@ -196,6 +196,12 @@ class QuestInstanceRow(Base):
     due_at: Mapped[datetime | None] = mapped_column(Timestamp)
     accepted_at: Mapped[datetime | None] = mapped_column(Timestamp)
     completed_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    # Only if it was logged afterwards: when that was, and the status before. Without
+    # a status, logging has created the instance.
+    logged_at: Mapped[datetime | None] = mapped_column(Timestamp)
+    status_before_logging: Mapped[Status | None] = mapped_column(
+        one_of(Status, "status_before_logging")
+    )
 
     snapshot_name: Mapped[str | None]
     snapshot_side: Mapped[SideType | None] = mapped_column(
@@ -239,6 +245,10 @@ class QuestInstanceRow(Base):
             "snapshot_fun_kind IS NULL OR (snapshot_side IS NOT NULL"
             " AND snapshot_side = 'fun')",
             name="snapshot_fun_kind_only_fun",
+        ),
+        CheckConstraint(
+            "status_before_logging IS NULL OR logged_at IS NOT NULL",
+            name="logged_columns",
         ),
         CheckConstraint("snapshot_points > 0", name="snapshot_points_positive"),
         CheckConstraint(

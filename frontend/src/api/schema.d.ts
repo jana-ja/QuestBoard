@@ -230,7 +230,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read Loggable Days
+         * @description The days for which something can be logged.
+         */
+        get: operations["read_loggable_days_api_log_afterwards_get"];
         put?: never;
         /**
          * Log Afterwards
@@ -432,7 +436,7 @@ export interface components {
             /** Msg */
             msg: string;
             /** Type */
-            type: components["schemas"]["QuestRuleCode"] | string;
+            type: components["schemas"]["QuestRuleCode"] | components["schemas"]["LogRuleCode"] | string;
         };
         /**
          * InvalidQuestResponse
@@ -445,6 +449,8 @@ export interface components {
         };
         /** LogExistingQuest */
         LogExistingQuest: {
+            /** Done On */
+            done_on?: string | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -458,6 +464,8 @@ export interface components {
         };
         /** LogNewQuest */
         LogNewQuest: {
+            /** Done On */
+            done_on?: string | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -465,6 +473,8 @@ export interface components {
             type: "new";
             quest: components["schemas"]["CreateQuestRequest"];
         };
+        /** @constant */
+        LogRuleCode: "log.day_out_of_range";
         /** LogbookEntry */
         LogbookEntry: {
             /**
@@ -499,6 +509,9 @@ export interface components {
             available_until: string | null;
             /** Completed At */
             completed_at: string | null;
+            /** Done On */
+            done_on: string | null;
+            undo: components["schemas"]["Undo"] | null;
         };
         /** LogbookResponse */
         LogbookResponse: {
@@ -511,6 +524,11 @@ export interface components {
             open: components["schemas"]["LogbookEntry"][];
             /** Done Today */
             done_today: components["schemas"]["LogbookEntry"][];
+        };
+        /** LoggableDaysResponse */
+        LoggableDaysResponse: {
+            /** Days */
+            days: string[];
         };
         /** NotBinding */
         NotBinding: {
@@ -602,6 +620,12 @@ export interface components {
             amount: number;
             unit: components["schemas"]["TimeUnit"];
         };
+        /**
+         * Undo
+         * @description How to take back that a quest is done.
+         * @enum {string}
+         */
+        Undo: "reopen" | "undo_logging";
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1223,6 +1247,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description `user.not_set_up` */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_loggable_days_api_log_afterwards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoggableDaysResponse"];
                 };
             };
             /** @description `user.not_set_up` */
