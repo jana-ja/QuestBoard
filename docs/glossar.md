@@ -343,6 +343,9 @@ Eine Web-App, die einmal geladen wird und danach im Browser zwischen Ansichten w
 **Tree Shaking**
 Beim Bündeln fliegt Code raus, der nirgends importiert wird – auch ungenutzte Teile von Bibliotheken. Hält `frontend/dist/` klein.
 
+**Web Audio API**
+Schnittstelle des Browsers, mit der sich Töne berechnen und abspielen lassen, ohne eine Audiodatei zu laden. Browser erlauben Ton erst nach einem Klick, daher wird er beim Abhaken vorbereitet. Im Projekt: die Fanfare in `frontend/src/sound/fanfare.ts`.
+
 ## Arbeiten mit KI-Agenten
 
 **Auto Mode**

@@ -17,10 +17,19 @@ const calls = {
 export interface Action {
   type: keyof typeof calls
   entry: LogbookEntry
+  /** Where it was in the list. */
+  place?: number
 }
 
-/** What can be done with the quests in the logbook. */
-export function useLogbookActions() {
+/**
+ * What can be done with the quests in the logbook. `onDone` runs when the server has
+ * confirmed an action, before the logbook is loaded again.
+ */
+export function useLogbookActions(onDone: (action: Action) => void) {
+  async function run(action: Action): Promise<void> {
+    await calls[action.type]({ instance_id: action.entry.instance_id })
+    onDone(action)
+  }
   const { act, isBusy } = useActions(run, (action: Action) => (
     <Told action={action} onUndo={undo} />
   ))
@@ -28,8 +37,4 @@ export function useLogbookActions() {
     act({ type: 'reopen', entry })
   }
   return { act, isBusy }
-}
-
-function run({ type, entry }: Action): Promise<unknown> {
-  return calls[type]({ instance_id: entry.instance_id })
 }

@@ -9,3 +9,11 @@
   border-radius: 48% 52% 46% 54% / 53% 47% 54% 46%;
   box-shadow: var(--seal-rim);
 }
+
+.done {
+  width: 4rem;
+  height: 4rem;
+  font-size: 1.9rem;
+  background: var(--seal-done-color) var(--seal-done-image) center / cover;
+  box-shadow: var(--seal-done-rim);
+}

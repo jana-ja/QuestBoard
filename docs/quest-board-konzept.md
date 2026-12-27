@@ -384,6 +384,7 @@ Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für 
 | Main Quest | Rotes Wachssiegel mit Krone; vor der Eskalation nur eine kleine Krone mit "Main ab …" |
 | Badges | Gestrichelt umrandeter Text, z. B. "2× übersprungen", nur bei Work |
 | Überfällig | Fahne und Text in Siegelrot |
+| Abhak-Moment | Braunes Wachssiegel mit Haken wird auf den Eintrag gedrückt, dazu eine kurze Fanfare. Der Ton lässt sich im Logbuch abschalten. |
 
 Kein Symbol und keine Farbe steht allein: Die Bedeutung steht immer auch als Text da (sichtbar oder für Screenreader). Text erreicht den Kontrast nach WCAG AA.
 

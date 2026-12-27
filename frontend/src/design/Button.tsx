@@ -17,6 +17,8 @@ interface ButtonProps {
   /** Sends the form it is in. */
   submit?: boolean
   disabled?: boolean
+  /** Makes it a switch that is on or off. */
+  checked?: boolean
 }
 
 /** A button, large enough for a thumb. */
@@ -29,6 +31,7 @@ export function Button({
   onWood = false,
   submit = false,
   disabled = false,
+  checked,
 }: ButtonProps) {
   const classes = [styles.button, quiet && styles.quiet, wide && styles.wide, onWood && styles.onWood]
   return (
@@ -36,6 +39,8 @@ export function Button({
       type={submit ? 'submit' : 'button'}
       className={classes.filter(Boolean).join(' ')}
       disabled={disabled}
+      role={checked === undefined ? undefined : 'switch'}
+      aria-checked={checked}
       onClick={onClick}
     >
       {icon && <Icon name={icon} />}
