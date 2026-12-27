@@ -247,16 +247,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -296,16 +286,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -356,16 +336,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -448,16 +418,6 @@
               }
             }
           },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`quest.not_found`",
             "content": {
@@ -515,16 +475,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -594,16 +544,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -650,16 +590,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -751,16 +681,6 @@
               }
             }
           },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`instance.not_found`",
             "content": {
@@ -836,16 +756,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -938,16 +848,6 @@
               }
             }
           },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`instance.not_found`",
             "content": {
@@ -1023,16 +923,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1118,16 +1008,6 @@
               }
             }
           },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
             "description": "`instance.not_found`",
             "content": {
@@ -1199,16 +1079,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       },
@@ -1267,16 +1137,6 @@
           },
           "403": {
             "description": "`auth.foreign_origin`",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "`user.not_set_up`",
             "content": {
               "application/json": {
                 "schema": {
@@ -1676,8 +1536,7 @@
           "quest.cannot_return_main",
           "quest.deleted",
           "quest.not_available",
-          "quest.not_found",
-          "user.not_set_up"
+          "quest.not_found"
         ]
       },
       "ErrorResponse": {

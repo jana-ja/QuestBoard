@@ -101,76 +101,13 @@ nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unk
 | Android | In Chrome öffnen, anmelden, Menü → "App installieren" oder "Zum Startbildschirm hinzufügen" |
 | Desktop | In Chrome oder Edge öffnen, anmelden, Installieren-Symbol in der Adresszeile |
 
-**Mit dem vorläufigen Seitenpasswort:**
-
-- Manifest und Symbole sind ohne Passwort abrufbar, weil Geräte sie beim Installieren oft ohne
-  Anmeldung laden. Sie enthalten nur Name und Bild der App.
-- Die installierte App startet aus ihrem eigenen Speicher und fragt dabei nicht nach dem Passwort. Die
-  Daten bleiben geschützt: Jede Anfrage an `/api` braucht es weiterhin.
-- Kennt das Gerät das Passwort nicht mehr, fragt entweder der Browser direkt danach, oder die App zeigt
-  "Quest Board braucht noch einmal das Passwort" mit dem Link "Anmelden" (`/login`).
-- Auf Android ist das Passwort jedes Mal neu nötig, nachdem die App aus den Hintergrund-Apps entfernt
-  wurde (beobachtet in #81). Das fällt weg, sobald das Seitenpasswort entfernt ist (#104). Auf dem iPhone
-  nicht geprüft.
-- Die Anmeldung in der App ist davon getrennt: Bis dahin braucht man beides.
+Die installierte App startet aus ihrem eigenen Speicher, auch ohne Verbindung. Quests speichert sie nicht:
+Die kommen immer von der API, und die verlangt eine Anmeldung.
 
 **Nach einem Deployment** sucht die App nach der neuen Version, sobald man zu ihr zurückkehrt, und bietet
 "Jetzt laden" an. Wer das übersieht, bekommt sie, nachdem die App ganz geschlossen war.
 
 **Wechselt die Adresse** (#52), muss die App neu installiert werden.
-
-## Passwort für die Seite
-
-Bis zur Anmeldung in M3 schützt Caddy die ganze Seite mit einem Passwort, der Benutzername ist
-`quest`. Offen bleiben nur `/api/health`, damit `deploy.sh` und die Healthchecks ohne Passwort prüfen
-können, sowie Manifest und App-Symbole (siehe "App installieren"). Auf dem Server liegt nur der **Hash**: Damit lässt sich ein Passwort prüfen, aber nicht
-zurückrechnen.
-
-### Setzen (Server)
-
-Lass dir vom Passwortmanager ein zufälliges Passwort mit mindestens 20 Zeichen erzeugen.
-
-```bash
-sudo docker run --rm -it caddy:2.11.9-alpine caddy hash-password
-```
-
-Fragt zweimal nach dem Passwort (die Eingabe bleibt unsichtbar) und gibt den Hash aus. Als Option
-übergeben würde es in der Shell-History landen.
-
-```bash
-sudo nano /opt/quest-board/infra/.env
-```
-
-Diese Zeile ergänzen, die **einfachen Anführungszeichen** gehören dazu:
-
-```
-BASIC_AUTH_HASH='<hash>'
-```
-
-Ohne sie hält Compose die `$` im Hash für Variablen, und kein Passwort passt mehr. Prüfen:
-
-```bash
-sudo grep -c "^BASIC_AUTH_HASH='\$2a\$.*'$" /opt/quest-board/infra/.env
-```
-
-Erwartet: `1`. Wirksam wird die Zeile mit dem nächsten Deployment. Fehlt sie, bricht das Deployment
-ab, und die vorherige Version läuft weiter.
-
-### Prüfen (Mac)
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://quest.217-154-117-3.sslip.io/
-```
-
-Erwartet: `401`. Im Browser erscheint ein Anmeldefenster.
-
-### Ändern (Server)
-
-Neuen Hash erzeugen und in der `.env` ersetzen wie oben, dann den Container neu erstellen:
-
-```bash
-cd /opt/quest-board/infra && sudo docker compose up -d --wait
-```
 
 ## Datenbanknutzer
 
@@ -222,28 +159,34 @@ cd /opt/quest-board/infra && sudo docker compose up -d --wait
 
 ## Konten (Server)
 
-Konten gibt es nur über die Kommandozeile. Mit dem Passwort der Seite haben sie nichts zu tun.
-
-**Übergang (#104):** Die App verlangt schon eine Anmeldung, die API noch nicht: Anfragen ohne Sitzung
-ordnet sie dem einzigen Nutzer zu (`AUTH_SINGLE_USER_WITHOUT_LOGIN` in `compose.yaml`). Darum schützt das
-Passwort der Seite weiter alles. Beides fällt zusammen weg, sobald die Anmeldung online geprüft ist.
-Solange das gilt, **kein zweites Konto anlegen**: Die API wüsste nicht, wessen Quests sie zeigen soll, und
-antwortet ohne Sitzung mit 503 und `user.not_set_up`.
+Konten gibt es nur über die Kommandozeile, eine Registrierung gibt es nicht. Ohne Anmeldung sind nur die
+Dateien der App, `/api/health` und das Anmelden selbst erreichbar. Alles andere beantwortet die API mit
+`401`, dafür sorgt für jeden Endpunkt ein Test (`backend/tests/test_access.py`).
 
 Groß- und Kleinschreibung ist beim Namen egal, beim Passwort nicht.
 
 ### Anmeldung online prüfen
 
-Einmal nach dem Deployment der Login-Seite, am besten mit Handy und Computer. Die App fragt
-`/api/auth/me`, wer angemeldet ist, und das verlangt auch im Übergang eine echte Sitzung.
+Nach Änderungen an der Anmeldung, am besten mit Handy und Computer. Zuerst auf dem Mac, ob die API ohne
+Anmeldung wirklich nichts herausgibt:
 
-1. App öffnen, falls angeboten "Jetzt laden". Erwartet: die Login-Seite.
+```bash
+curl -s -w '\n%{http_code}\n' https://quest.217-154-117-3.sslip.io/api/board
+```
+
+Erwartet: `{"detail":"auth.signed_out"}` und `401`. Dann in der App, falls angeboten nach "Jetzt laden":
+
+1. Abmelden. Erwartet: die Login-Seite.
 2. Mit falschem Passwort anmelden. Erwartet: "Name oder Passwort stimmt nicht."
-3. Richtig anmelden, den Namen einmal kleingeschrieben. Erwartet: das Board, und unter "Profil" dein Name.
-4. Am Handy die App aus den Hintergrund-Apps entfernen und neu öffnen. Das Passwort der **Seite** darf
-   noch einmal kommen, die Login-Seite nicht.
+3. Richtig anmelden. Erwartet: das Board, und unter "Profil" dein Name.
+4. Am Handy die App aus den Hintergrund-Apps entfernen und neu öffnen. Erwartet: gleich das Board, ohne
+   Frage nach einem Passwort.
 5. Am Computer ebenfalls anmelden und dort "Von allen Geräten abmelden". Dann am Handy zur App
    zurückkehren. Erwartet: die Login-Seite mit "Du bist nicht mehr angemeldet."
+
+Das Abmelden selbst wirkt sofort. Ein anderes Gerät merkt es, sobald es die API das nächste Mal etwas
+fragt: beim Zurückkehren zur App, beim Wechsel der Ansicht oder beim Speichern. Bis dahin kann dort noch
+stehen, was schon geladen war.
 
 ### Passwort setzen oder neu setzen
 
@@ -263,11 +206,10 @@ cd /opt/quest-board/infra && sudo docker compose exec db psql -U postgres -d que
 ### Prüfen, ob die API die echte IP sieht
 
 Einmal nach dem ersten Deployment mit Anmeldung. Die API begrenzt Fehlversuche pro IP. Sähe sie nur die
-Adresse eines Proxys, würden sich alle einen Zähler teilen. Auf dem Mac absichtlich falsch anmelden, `curl`
-fragt nach dem Passwort der **Seite**:
+Adresse eines Proxys, würden sich alle einen Zähler teilen. Auf dem Mac absichtlich falsch anmelden:
 
 ```bash
-curl -u quest -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://quest.217-154-117-3.sslip.io' -H 'Content-Type: application/json' -d '{"username":"test","password":"test"}' https://quest.217-154-117-3.sslip.io/api/auth/login
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://quest.217-154-117-3.sslip.io' -H 'Content-Type: application/json' -d '{"username":"test","password":"test"}' https://quest.217-154-117-3.sslip.io/api/auth/login
 ```
 
 Erwartet: `401`. Dann auf dem Server:
@@ -281,8 +223,8 @@ nicht an.
 
 ### Neues Konto anlegen
 
-Erst, wenn der Übergang vorbei ist (siehe oben), außer es gibt noch gar keinen Nutzer. Den Namen kannst du
-frei wählen, nur nicht zwei, die sich allein in der Groß- und Kleinschreibung unterscheiden:
+Den Namen kannst du frei wählen. Nur zwei, die sich allein in der Groß- und Kleinschreibung unterscheiden,
+gehen nicht:
 
 ```bash
 cd /opt/quest-board/infra && sudo docker compose exec api python -m quest_board.create_user <name>
@@ -470,7 +412,7 @@ sudo sh -c 'umask 077; printf "COMPOSE_FILE=compose.yaml:compose.prod.yaml\nIMAG
 
 **Nicht noch einmal ausführen:** Das neue Passwort würde nicht zur bestehenden Datenbank passen.
 
-Danach die Passwörter setzen, wie unter "Datenbanknutzer" und "Passwort für die Seite" beschrieben.
+Danach die Passwörter setzen, wie unter "Datenbanknutzer" beschrieben.
 
 ### 4. Konfiguration prüfen
 
@@ -508,7 +450,7 @@ sudo docker compose up -d --wait
 curl -i https://quest.217-154-117-3.sslip.io/api/health
 ```
 
-Erwartet: `200` und `{"status":"ok"}`. Im Browser erscheint nach der Passwortabfrage das Quest Board, oder der Hinweis, dass noch kein Nutzer eingerichtet ist.
+Erwartet: `200` und `{"status":"ok"}`. Im Browser erscheint die Login-Seite. Das erste Konto anlegen: Abschnitt "Konten".
 
 ```bash
 curl -i https://217-154-117-3.sslip.io/healthz
@@ -529,10 +471,8 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | `502` im Browser | `sudo docker compose ps`: Läuft `caddy`? Hängt er am Netz? `sudo docker network inspect edge` |
 | Seite lädt, meldet aber "Der Server ist nicht erreichbar" | `sudo docker compose logs api` |
 | `the migration failed` | Der Grund steht darüber im Log. Bei `lock timeout` war eine Tabelle gerade in Benutzung: Lauf wiederholen |
-| `missing BASIC_AUTH_HASH` beim Deployment | Zeile fehlt in `.env`: "Passwort für die Seite" |
-| `401` trotz richtigem Passwort | Benutzername ist `quest`? Hash in `.env` in einfachen Anführungszeichen? |
+| "Name oder Passwort stimmt nicht" trotz richtigem Passwort | Stimmt der Name? Abfrage unter "Konten". Sonst das Passwort neu setzen |
 | Lesen geht, jede Änderung scheitert mit `403` und `auth.foreign_origin` | `AUTH_ALLOWED_ORIGINS` in `compose.prod.yaml` passt nicht zur Adresse im Browser |
-| `503` und `user.not_set_up` | Kein Nutzer oder mehrere: "Konten" |
 | `429` beim Anmelden | Zu viele Fehlversuche. 15 Minuten warten, oder `sudo docker compose restart api` |
 | `503` von `/api/health` | Die API erreicht die Datenbank nicht. Grund: `sudo docker compose logs api`. Bei `password authentication failed` passt ein Passwort nicht: `sudo docker compose up -d` setzt die von API und Migrationen neu |
 | `service "db-roles" didn't complete successfully` | `sudo docker compose logs db-roles`. Meist passt `POSTGRES_PASSWORD` in `.env` nicht zum Passwort in der Datenbank |

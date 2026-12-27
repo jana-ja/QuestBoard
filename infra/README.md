@@ -87,8 +87,8 @@ weil Änderungen ohne Neubau sichtbar sind. Beides kann gleichzeitig laufen.
 **Datenbank-Port:** `db` behält lokal das Mapping auf `127.0.0.1:5432`, damit `psql` und
 Werkzeuge vom Mac aus funktionieren. Es ist nur lokal erreichbar. Auf dem Server gibt es das Mapping nicht.
 
-**Passwort:** Auf dem Server fragt Caddy nach einem Passwort, lokal nicht (`SITE_ACCESS: open` in
-`compose.override.yaml`). Einrichten und ändern: [DEPLOYMENT.md](DEPLOYMENT.md).
+**Anmeldung:** Wie auf dem Server braucht man auch lokal ein Konto: `docker compose exec api python -m quest_board.create_user <name>`.
+Für einen Nutzer von früher ohne Passwort: `docker compose exec api python -m quest_board.set_password <name>`.
 
 **Datenbanknutzer:** Die API darf nur Zeilen lesen und schreiben, das Schema ändert ein eigener Nutzer.
 Beide legt der Dienst `db-roles` bei jedem Start an und beendet sich dann. Mehr dazu:

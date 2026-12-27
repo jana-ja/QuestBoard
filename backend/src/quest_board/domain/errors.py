@@ -28,7 +28,6 @@ type ErrorCode = Literal[
     "quest.deleted",
     "quest.not_available",
     "quest.not_found",
-    "user.not_set_up",
 ]
 
 # Combinations that a quest must not have.

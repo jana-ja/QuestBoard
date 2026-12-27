@@ -2,7 +2,7 @@ import { errors } from '../i18n/de'
 import type { ErrorCode, InvalidInput } from './client'
 
 /** A code from the API, or one of the cases in which there is none. */
-export type Problem = ErrorCode | 'connection' | 'site_password' | 'unexpected'
+export type Problem = ErrorCode | 'connection' | 'unexpected'
 
 export class ApiError extends Error {
   readonly problem: Problem
@@ -35,10 +35,6 @@ function problemOf(error: unknown, status: number): Problem {
       return detail as ErrorCode
     }
     return 'unexpected'
-  }
-  if (status === 401) {
-    // Without a code it comes from Caddy, which wants the password of the site.
-    return 'site_password'
   }
   return GATEWAY_ERRORS.includes(status) ? 'connection' : 'unexpected'
 }

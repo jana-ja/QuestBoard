@@ -13,7 +13,7 @@ services:
       api:
         condition: service_healthy
     healthcheck:
-      # The only path without a password in production (see Caddyfile).
+      # Asks the API as well, through the same path as a browser.
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:80/api/health"]
       interval: 10s
       timeout: 5s
@@ -29,9 +29,6 @@ services:
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-quest_board}
       POSTGRES_API_PASSWORD: ${POSTGRES_API_PASSWORD:?missing, must be set in infra/.env}
-      # Temporary until the login page is online (#104): without a session the API works
-      # for the only user. On the server the password of the site protects it.
-      AUTH_SINGLE_USER_WITHOUT_LOGIN: "true"
       # Uvicorn believes X-Forwarded-For only from these addresses: the private ones that
       # Docker uses. Only our Caddy can reach the API, nobody else is in this network.
       FORWARDED_ALLOW_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16

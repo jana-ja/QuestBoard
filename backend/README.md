@@ -26,16 +26,13 @@ Die API braucht die Datenbank aus `infra/` (`cd ../infra && docker compose up -d
 startet auch `db`). Die Passwörter liest sie lokal aus `infra/.env`; Umgebungsvariablen wie `POSTGRES_HOST` haben Vorrang.
 
 ```bash
-AUTH_SINGLE_USER_WITHOUT_LOGIN=true uv run uvicorn --factory quest_board.main:create_app
+uv run uvicorn --factory quest_board.main:create_app
 ```
-
-Mit der Einstellung davor geht es ohne Anmeldung, solange es genau einen Nutzer gibt. Das ist nötig, bis das
-Frontend eine Login-Seite hat (#104). Ohne sie antworten die Endpunkte für Quests mit 401 und `auth.signed_out`.
 
 Startet einen Server lokal auf `http://127.0.0.1:8000` auf dem die API läuft.
 Interaktive API Dokumentation läuft unter http://127.0.0.1:8000/docs. 
 
-Die Endpunkte für Quests brauchen einen Nutzer. Er wird angelegt, nachdem die Migrationen gelaufen sind,
+Die Endpunkte für Quests brauchen eine Anmeldung, sonst antworten sie mit 401 und `auth.signed_out`. Der Nutzer dafür wird angelegt, nachdem die Migrationen gelaufen sind,
 der Befehl fragt nach einem Passwort (Zeitzone und Tagesbeginn: siehe `--help`):
 
 ```bash

@@ -439,7 +439,7 @@ export interface components {
             due_date?: string | null;
         };
         /** @enum {string} */
-        ErrorCode: "auth.foreign_origin" | "auth.signed_out" | "auth.too_many_attempts" | "auth.wrong_credentials" | "health.database_unavailable" | "instance.done_on_another_day" | "instance.not_accepted" | "instance.not_done" | "instance.not_found" | "instance.not_offered" | "quest.already_accepted" | "quest.already_done" | "quest.already_open" | "quest.cannot_return_main" | "quest.deleted" | "quest.not_available" | "quest.not_found" | "user.not_set_up";
+        ErrorCode: "auth.foreign_origin" | "auth.signed_out" | "auth.too_many_attempts" | "auth.wrong_credentials" | "health.database_unavailable" | "instance.done_on_another_day" | "instance.not_accepted" | "instance.not_done" | "instance.not_found" | "instance.not_offered" | "quest.already_accepted" | "quest.already_done" | "quest.already_open" | "quest.cannot_return_main" | "quest.deleted" | "quest.not_available" | "quest.not_found";
         /**
          * ErrorResponse
          * @description Same shape as FastAPI's HTTPException: detail holds a code, not a sentence.
@@ -976,15 +976,6 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     list_quests_api_quests_get: {
@@ -1016,15 +1007,6 @@ export interface operations {
             };
             /** @description `auth.foreign_origin` */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1083,15 +1065,6 @@ export interface operations {
                     "application/json": components["schemas"]["InvalidQuestResponse"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     delete_quest_api_quests__quest_id__delete: {
@@ -1146,15 +1119,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1219,15 +1183,6 @@ export interface operations {
                     "application/json": components["schemas"]["InvalidQuestResponse"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     read_logbook_api_logbook_get: {
@@ -1259,15 +1214,6 @@ export interface operations {
             };
             /** @description `auth.foreign_origin` */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1342,15 +1288,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     accept_instance_api_instances__instance_id__accept_post: {
@@ -1416,15 +1353,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1494,15 +1422,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     return_instance_api_instances__instance_id__return_post: {
@@ -1568,15 +1487,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -1646,15 +1556,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     undo_logging_api_instances__instance_id__undo_logging_post: {
@@ -1720,15 +1621,6 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
     read_loggable_days_api_log_afterwards_get: {
@@ -1760,15 +1652,6 @@ export interface operations {
             };
             /** @description `auth.foreign_origin` */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1843,15 +1726,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvalidQuestResponse"];
-                };
-            };
-            /** @description `user.not_set_up` */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

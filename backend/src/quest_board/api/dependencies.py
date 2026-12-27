@@ -5,9 +5,8 @@ from random import Random
 from typing import Annotated
 
 from fastapi import Depends, Request, Response, status
-from sqlalchemy import select
 
-from quest_board.api.errors import refused, unavailable
+from quest_board.api.errors import refused
 from quest_board.config import AuthSettings, BalanceSettings, PoolSettings
 from quest_board.db.models import UserRow
 from quest_board.db.session import SessionDep
@@ -74,44 +73,26 @@ def check_origin(
         raise refused(status.HTTP_403_FORBIDDEN, "auth.foreign_origin")
 
 
-async def find_session(
+async def get_signed_in(
     request: Request,
     response: Response,
     session: SessionDep,
     now: Annotated[datetime, Depends(get_now)],
     settings: Annotated[AuthSettings, Depends(get_auth_settings)],
-) -> SignedIn | None:
+) -> SignedIn:
     token = request.cookies.get(SESSION_COOKIE)
-    if not token:
-        return None
-    signed_in = await find_signed_in(session, token, now, settings)
-    if signed_in and signed_in.renewed:
+    signed_in = await find_signed_in(session, token, now, settings) if token else None
+    if token is None or signed_in is None:
+        raise refused(status.HTTP_401_UNAUTHORIZED, "auth.signed_out")
+    if signed_in.renewed:
         set_session_cookie(response, token, settings)
     return signed_in
 
 
-async def get_signed_in(
-    signed_in: Annotated[SignedIn | None, Depends(find_session)],
-) -> SignedIn:
-    if signed_in is None:
-        raise refused(status.HTTP_401_UNAUTHORIZED, "auth.signed_out")
-    return signed_in
-
-
 async def get_current_user(
-    session: SessionDep,
-    signed_in: Annotated[SignedIn | None, Depends(find_session)],
-    settings: Annotated[AuthSettings, Depends(get_auth_settings)],
+    signed_in: Annotated[SignedIn, Depends(get_signed_in)],
 ) -> UserRow:
-    if signed_in:
-        return signed_in.user
-    if not settings.single_user_without_login:
-        raise refused(status.HTTP_401_UNAUTHORIZED, "auth.signed_out")
-    # With several users it would be a guess whose quests to show, so refuse.
-    users = (await session.scalars(select(UserRow).limit(2))).all()
-    if len(users) != 1:
-        raise unavailable("user.not_set_up")
-    return users[0]
+    return signed_in.user
 
 
 async def get_user_of_today(
