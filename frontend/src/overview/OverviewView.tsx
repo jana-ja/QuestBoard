@@ -11,7 +11,6 @@ import { View } from '../layout/View'
 import { Accepted } from '../quest/Accepted'
 import styles from '../quest/entry.module.css'
 import {
-  Badge,
   Fact,
   Facts,
   FunKindFact,
@@ -96,11 +95,14 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
             <Button quiet disabled={isBusy(quest)} onClick={() => onEdit(quest)}>
               {t('edit.open')}
             </Button>
-            {quest.can_accept && (
-              <Button disabled={isBusy(quest)} onClick={() => act({ entry: quest })}>
-                {t('board.accept')}
-              </Button>
-            )}
+            <div className={styles.accept}>
+              {quest.can_accept && (
+                <Button wide disabled={isBusy(quest)} onClick={() => act({ entry: quest })}>
+                  {t('board.accept')}
+                </Button>
+              )}
+              {quest.blocked && <Reason blocked={quest.blocked} />}
+            </div>
           </div>
         </li>
       ))}
@@ -108,9 +110,16 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
   )
 }
 
+/** Stands where the button to accept would be. */
+function Reason({ blocked }: { blocked: NonNullable<Quest['blocked']> }) {
+  const { t } = useTranslation()
+  const day = blocked.until ? formatDate(blocked.until) : ''
+  return <p className={styles.reason}>{t(`blocked.${blocked.reason}`, { day })}</p>
+}
+
 function QuestFacts({ quest }: { quest: Quest }) {
   const { t } = useTranslation()
-  const { side, binding, blocked, due_date } = quest
+  const { side, binding, due_date } = quest
   return (
     <Facts>
       <Fact>{t(quest.is_main ? 'quest.main' : 'quest.side')}</Fact>
@@ -120,11 +129,6 @@ function QuestFacts({ quest }: { quest: Quest }) {
       {binding.type === 'from' && !quest.is_main && <MainFromFact day={binding.date} />}
       {due_date !== null && (
         <Fact tone="soft">{t('quest.due', { day: formatDate(due_date) })}</Fact>
-      )}
-      {blocked && (
-        <Badge>
-          {t(`blocked.${blocked.reason}`, { day: blocked.until ? formatDate(blocked.until) : '' })}
-        </Badge>
       )}
     </Facts>
   )

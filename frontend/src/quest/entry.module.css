@@ -29,13 +29,33 @@
   margin-left: auto;
 }
 
+/* The button to accept or the reason why there is none, always equally wide */
+.accept {
+  width: 6.9rem;
+}
+
+/* As big as the button it replaces, but clearly not a button */
+.reason {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0 0.3rem;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--paper-text);
+  border: 1px dashed currentColor;
+}
+
 /* Three buttons next to each other on a phone */
 @media (max-width: 47.99rem) {
   .actions {
     gap: 0.4rem;
   }
 
-  .actions > button {
+  .actions button {
     padding-inline: 0.7rem;
   }
 }

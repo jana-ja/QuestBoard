@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { boardEntry, expect, logbookEntry, quest, test, type Quest } from './fixtures'
 
@@ -274,11 +274,14 @@ test('nothing sticks out on a small screen', async ({ page, api }) => {
   const overflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(await overflow()).toBe(0)
-  const tops = await row(page, 'Keller')
-    .getByRole('button')
-    .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().top))
-  expect(tops).toHaveLength(3)
-  expect(new Set(tops).size).toBe(1) // all in one row
+  // The button to accept, or the reason why there is none, is in one row with the others.
+  const top = (element: Locator) =>
+    element.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  const reason = row(page, 'Spaziergang').getByText('Nächstes Mal am 3. Januar')
+  expect(await top(button(page, 'Keller', 'Annehmen'))).toBe(
+    await top(button(page, 'Keller', 'Löschen')),
+  )
+  expect(await top(reason)).toBe(await top(button(page, 'Spaziergang', 'Löschen')))
   await button(page, 'Steuer', 'Bearbeiten').click()
   expect(await editor(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
 })
