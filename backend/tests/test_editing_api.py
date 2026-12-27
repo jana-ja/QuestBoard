@@ -438,7 +438,7 @@ def test_there_are_never_two_open_instances(api: TestClient, session: Session) -
     edit(api, quest, recurrence=WEEKLY, binding=MAIN)
 
     row = shown(session, quest)
-    assert (str(row.id), row.expires_at) == (instance, None)
+    assert (str(row.id), row.expires_at) == (instance, four_o_clock(11))
 
 
 def test_waiting_quest_appears_with_its_new_schedule(
@@ -590,3 +590,165 @@ def test_completing_while_it_is_being_deleted(
 
     assert waited
     assert click.result().json() == {"detail": "instance.not_found"}
+
+
+# --- First day ------------------------------------------------------------------------
+
+# Today is Tuesday. That occurrence ends on the 12th, the one from Friday on the 8th.
+TUESDAYS = WEEKLY | {"anchor": "2027-01-05"}
+FRIDAYS = WEEKLY | {"anchor": "2027-01-01"}
+FRIDAY = date(2027, 1, 1)
+
+
+@pytest.mark.parametrize("accepted", [False, True])
+@pytest.mark.parametrize(
+    "before",
+    [TUESDAYS, {"type": "once"}, THREE_DAYS],
+    ids=["fixed", "once", "cooldown"],
+)
+def test_open_instance_follows_a_new_first_day(
+    api: TestClient,
+    session: Session,
+    travel: Callable[[datetime], None],
+    before: dict[str, Any],
+    accepted: bool,
+) -> None:
+    quest = create(api, recurrence=before)
+    if accepted:
+        accept(api, quest)
+
+    edit(api, quest, recurrence=FRIDAYS)
+
+    instance = shown(session, quest)
+    assert (instance.logical_day, instance.expires_at) == (FRIDAY, four_o_clock(8))
+    assert instance.status is (Status.ACCEPTED if accepted else Status.OFFERED)
+
+    # Done on Friday: that is this occurrence, not an extra entry.
+    act(
+        api,
+        "log-afterwards",
+        type="existing",
+        quest_id=quest["id"],
+        done_on="2027-01-01",
+    )
+    assert shown(session, quest).status is Status.DONE
+    assert logbook(api) == {"open": [], "done_today": ["Quest"]}
+
+    travel(NOW + timedelta(days=2))
+    api.get("/api/board")
+    assert len(all_of(session, quest)) == 1
+    travel(NOW + timedelta(days=3))
+    assert [offer["name"] for offer in api.get("/api/board").json()["fixed"]] == [
+        "Quest"
+    ]
+
+
+def test_main_quest_follows_a_new_first_day(api: TestClient, session: Session) -> None:
+    quest = create(api, recurrence=THREE_DAYS | {"due_within": days(1)}, binding=MAIN)
+
+    edit(api, quest, recurrence=FRIDAYS)
+
+    instance = shown(session, quest)
+    assert (instance.logical_day, instance.expires_at) == (FRIDAY, four_o_clock(8))
+    assert instance.due_at is None
+    assert logbook(api)["open"] == ["Quest"]
+
+
+def test_occurrence_that_would_be_over_ends_with_today(
+    api: TestClient, session: Session
+) -> None:
+    quest = create(api, recurrence=TUESDAYS)
+
+    edit(api, quest, recurrence=FRIDAYS | {"lifespan": days(2)})
+
+    instance = shown(session, quest)
+    assert (instance.logical_day, instance.expires_at) == (FRIDAY, four_o_clock(6))
+
+
+@pytest.mark.parametrize(
+    ("before", "first_day", "end"),
+    [
+        (TUESDAYS, 8, 8),
+        (TUESDAYS, 20, 12),  # it is over before
+        ({"type": "once"}, 20, 20),
+    ],
+)
+def test_first_day_in_the_future_replaces_what_is_open(
+    api: TestClient,
+    session: Session,
+    travel: Callable[[datetime], None],
+    before: dict[str, Any],
+    first_day: int,
+    end: int,
+) -> None:
+    quest = create(api, recurrence=before)
+    accept(api, quest)
+    start = date(2027, 1, first_day)
+
+    edit(api, quest, recurrence=WEEKLY | {"anchor": start.isoformat()})
+
+    instance = shown(session, quest)
+    assert (instance.logical_day, instance.expires_at) == (
+        date(2027, 1, 5),
+        four_o_clock(end),
+    )
+
+    travel(NOW + timedelta(days=first_day - 5))
+    [offer] = api.get("/api/board").json()["fixed"]
+    assert offer["times_passed"] == 1
+    [old, new] = all_of(session, quest)
+    assert (old.status, new.status) == (Status.EXPIRED, Status.OFFERED)
+    assert new.logical_day == start
+
+
+def test_what_was_completed_today_follows_a_new_first_day(
+    api: TestClient, session: Session
+) -> None:
+    quest = create(api, recurrence=TUESDAYS)
+    instance = accept(api, quest)
+    complete(api, instance)
+
+    edit(api, quest, recurrence=FRIDAYS)
+    act(api, f"instances/{instance}/reopen")
+
+    reopened = shown(session, quest)
+    assert (reopened.logical_day, reopened.expires_at) == (FRIDAY, four_o_clock(8))
+
+
+def test_what_was_done_before_the_new_occurrence_stays_as_it_was(
+    api: TestClient, session: Session
+) -> None:
+    # Logged for Monday, but the occurrence now starts on Tuesday.
+    quest = create(api, recurrence=WEEKLY)
+    act(
+        api,
+        "log-afterwards",
+        type="existing",
+        quest_id=quest["id"],
+        done_on="2027-01-04",
+    )
+
+    edit(api, quest, recurrence=TUESDAYS)
+
+    [done, new] = all_of(session, quest)
+    assert (done.status, done.logical_day) == (Status.DONE, date(2027, 1, 4))
+    assert (new.status, new.logical_day) == (Status.OFFERED, date(2027, 1, 5))
+
+
+def test_extra_entry_does_not_become_an_occurrence(
+    api: TestClient, session: Session
+) -> None:
+    quest = create(api, recurrence=TUESDAYS)
+    act(
+        api,
+        "log-afterwards",
+        type="existing",
+        quest_id=quest["id"],
+        done_on="2027-01-02",
+    )
+
+    edit(api, quest, recurrence=FRIDAYS)
+
+    [open_one, extra] = all_of(session, quest)
+    assert (open_one.status, open_one.logical_day) == (Status.OFFERED, FRIDAY)
+    assert (extra.status, extra.expires_at) == (Status.DONE, None)
