@@ -8,7 +8,7 @@ paths:
 Hier implementierst du selbst (auf eigenem Branch, mit PR, Review durch dein Gegenüber).
 
 ## Stack
-TypeScript, React (SPA), React Router, Vite, vite-plugin-pwa, TanStack Query, openapi-typescript +
+TypeScript, React (SPA), React Router, Vite, eigener Service Worker (ADR-0003), TanStack Query, openapi-typescript +
 openapi-fetch, react-i18next, Playwright.
 
 ## Regeln

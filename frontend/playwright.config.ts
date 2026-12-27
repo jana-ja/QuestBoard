@@ -9,7 +9,8 @@ export default defineConfig({
   forbidOnly: inCi,
   retries: 0, // a test that only passes sometimes should be noticed
   reporter: inCi ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL, locale: 'de-DE', trace: 'retain-on-failure' },
+  // The service worker would answer before the fake API. It has its own tests in pwa.spec.ts.
+  use: { baseURL, locale: 'de-DE', trace: 'retain-on-failure', serviceWorkers: 'block' },
   projects: [
     // The smallest width we support, see the rules for the frontend.
     { name: 'phone', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } } },

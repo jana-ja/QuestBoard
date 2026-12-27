@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Wood, a pinned note and the wax seal of a main quest. Everything important is
+       within the inner 80 %: Android cuts the edges off. -->
+  <rect width="512" height="512" fill="#3b2619"/>
+  <path d="M100 0v512M206 0v512M312 0v512M418 0v512" stroke="#2a1a10" stroke-width="9"/>
+  <g transform="rotate(-5 256 256)">
+    <rect x="136" y="112" width="240" height="300" fill="#000" opacity=".35" transform="translate(6 12)"/>
+    <rect x="136" y="112" width="240" height="300" fill="#f5ebd3"/>
+    <path d="M172 184h168M172 226h168" stroke="#54422f" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="256" cy="124" r="21" fill="#2a1c12"/>
+    <circle cx="256" cy="120" r="19" fill="#a8a39b"/>
+    <circle cx="250" cy="113" r="6" fill="#fff" opacity=".7"/>
+  </g>
+  <g transform="translate(264 324)">
+    <path d="M0-88C32-94 72-68 84-32 94 2 84 50 50 74 18 94-36 90-64 62-92 36-96-14-78-46-62-74-32-84 0-88z" fill="#8f1d22"/>
+    <circle r="66" fill="none" stroke="#fff1e6" stroke-width="5"/>
+    <path d="M-38 30V-26l22 20L0-38l16 32 22-20v56z" fill="#fff1e6" stroke="#fff1e6" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+</svg>

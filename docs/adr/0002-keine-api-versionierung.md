@@ -24,8 +24,8 @@ Die Endpunkte liegen unter `/api/...` ohne Version. API und Frontend ändern sic
 
 - Einfacher: eine Adresse pro Endpunkt, kein doppelter Code für alte Versionen.
 - Schwieriger: Ein noch offener Tab, und ab M2 die installierte App, kann nach einem
-  Deployment kurz das alte Frontend mit der neuen API verbinden. Neu laden behebt das. Wie
-  sich die App selbst aktualisiert, klären wir mit dem Service Worker in M2.
+  Deployment kurz das alte Frontend mit der neuen API verbinden. Neu laden behebt das. Die
+  App bietet die neue Version selbst an (ADR-0003).
 - Neu prüfen, wenn es einen Client gibt, den wir nicht zusammen mit der API ausliefern: eine
   App aus dem Store, Zugriff für Dritte oder Offline-Nutzung, bei der alte Aktionen erst
   später ankommen.

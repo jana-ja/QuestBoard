@@ -187,6 +187,9 @@ export const texts = {
   'delete.confirm': 'Endgültig löschen',
   'delete.deleted': '„{{name}}“ ist gelöscht.',
 
+  'update.ready': 'Es gibt eine neue Version von Quest Board.',
+  'update.load': 'Jetzt laden',
+
   'not_found.title': 'Hier endet der Weg',
   'not_found.text': 'Diese Seite gibt es nicht.',
   'not_found.back': 'Zurück zum Quest Board',
@@ -194,6 +197,8 @@ export const texts = {
   'problem.title': 'Das hat nicht geklappt',
   'problem.retry': 'Erneut versuchen',
   'problem.connection': 'Der Server ist nicht erreichbar. Prüf deine Internetverbindung und versuch es noch einmal.',
+  'problem.signed_out': 'Quest Board braucht noch einmal das Passwort.',
+  'problem.sign_in': 'Anmelden',
   'problem.unexpected': 'Etwas Unerwartetes ist passiert. Versuch es in ein paar Minuten noch einmal.',
 }
 

@@ -64,6 +64,15 @@ Die Datei neben `src/design/tokens.css` legen und dort das passende Token setzen
 `--note-cool-image: url('./note-cool.webp');`. Die Farbe darunter bleibt stehen, sie muss auch ohne
 das Bild einen lesbaren Hintergrund ergeben.
 
+## Installierte App
+
+`npm run build` legt den Service Worker `dist/sw.js` mit der Liste aller Dateien an. Im Dev-Server läuft
+er nicht. Zum Ausprobieren: `npm run build && npm run preview`. In den Entwicklertools von Chrome steht
+er unter "Application", dort lässt er sich auch entfernen.
+
+Das App-Symbol steht in `tools/icons/icon.svg`. Nach einer Änderung `npm run icons` ausführen und die
+Dateien aus `public/icons/` mit committen.
+
 ## Struktur
 
 ```
@@ -73,10 +82,15 @@ src/api/             Typisierter API-Client, generierte Typen (schema.d.ts), Feh
 src/board/           Ansicht Quest Board
 src/logbook/         Ansicht Logbuch
 src/layout/          Rahmen um alle Ansichten, Navigation
+src/pwa/             Service Worker starten, neue Version anbieten
+src/sound/           Fanfare und Ton-Einstellung
 src/state/           Anzeige für Laden und Fehler
 src/design/          Design Tokens und Bausteine (Holz, Zettel, Bogen, Siegel, Symbole)
 src/i18n/            Alle Texte (de.ts), Datumsformat
 e2e/                 Browser-Tests
+public/              Manifest und App-Symbole, unverändert ausgeliefert
+pwa/                 Service Worker und das Vite-Plugin, das ihn baut
+tools/icons/         Erzeugt die App-Symbole aus icon.svg
 tools/api-types/     Generator für die API-Typen, eigene Abhängigkeiten
 index.html           Einstiegsseite
 vite.config.ts       Vite-Konfiguration

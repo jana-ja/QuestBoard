@@ -163,7 +163,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | Framework | React als Single-Page-App |
 | Build | Vite |
 | Adressen und Navigation | React Router |
-| PWA | vite-plugin-pwa (Manifest, Service Worker) |
+| PWA | Manifest und eigener Service Worker (ADR-0003) |
 | Datenabruf | TanStack Query |
 | API-Typen | openapi-typescript (generiert aus der OpenAPI-Beschreibung), dazu openapi-fetch |
 | Übersetzung | react-i18next |

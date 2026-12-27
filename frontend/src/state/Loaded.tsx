@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '../design/Button'
 import { Sheet } from '../design/Sheet'
-import { useProblemText } from './useProblemText'
+import { ProblemText } from './ProblemText'
 
 interface LoadedProps<T> {
   query: UseQueryResult<T>
@@ -26,13 +26,14 @@ export function Loaded<T>({ query, loading, children }: LoadedProps<T>) {
 
 function Problem({ error, onRetry }: { error: Error; onRetry: () => void }) {
   const { t } = useTranslation()
-  const problemText = useProblemText()
 
   return (
     <Sheet>
       <div role="alert">
         <h2>{t('problem.title')}</h2>
-        <p>{problemText(error)}</p>
+        <p>
+          <ProblemText error={error} />
+        </p>
       </div>
       <Button onClick={onRetry}>{t('problem.retry')}</Button>
     </Sheet>
