@@ -17,6 +17,8 @@ interface ButtonProps {
   /** Sends the form it is in. */
   submit?: boolean
   disabled?: boolean
+  /** For screen readers, if the text alone does not say enough. */
+  label?: string
   /** Makes it a switch that is on or off. */
   checked?: boolean
 }
@@ -31,6 +33,7 @@ export function Button({
   onWood = false,
   submit = false,
   disabled = false,
+  label,
   checked,
 }: ButtonProps) {
   const classes = [styles.button, quiet && styles.quiet, wide && styles.wide, onWood && styles.onWood]
@@ -40,6 +43,7 @@ export function Button({
       className={classes.filter(Boolean).join(' ')}
       disabled={disabled}
       role={checked === undefined ? undefined : 'switch'}
+      aria-label={label}
       aria-checked={checked}
       onClick={onClick}
     >

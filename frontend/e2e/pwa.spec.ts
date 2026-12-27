@@ -37,7 +37,8 @@ class Site {
       const path = new URL(request.url ?? '/', 'http://site').pathname
       if (path.startsWith('/api/')) {
         response.writeHead(this.signedOut ? 401 : 200, { 'Content-Type': 'application/json' })
-        response.end(this.signedOut ? '' : JSON.stringify(BOARD))
+        const answer = path === '/api/auth/me' ? ME : BOARD
+        response.end(this.signedOut ? '' : JSON.stringify(answer))
       } else if (path === '/login') {
         response.writeHead(200, { 'Content-Type': 'text/html' }).end('asks for the password')
       } else if (this.isBroken && path.startsWith('/assets/') && path.endsWith('.js')) {
@@ -70,6 +71,7 @@ class Site {
   }
 }
 
+const ME: Schemas['MeResponse'] = { username: 'Alrik' }
 const BOARD: Schemas['BoardResponse'] = { today: '2026-12-27', fixed: [], pool: [] }
 
 // Playwright reads the first parameter and only accepts a pattern there.

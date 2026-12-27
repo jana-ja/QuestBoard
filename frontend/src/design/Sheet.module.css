@@ -7,3 +7,20 @@
   background: var(--sheet-color) var(--sheet-image) center / 100% 100% no-repeat;
   box-shadow: var(--sheet-shadow);
 }
+
+.pinned {
+  position: relative;
+  padding: 2rem 1.25rem 1.25rem;
+}
+
+.pinned::before {
+  content: '';
+  position: absolute;
+  top: 0.6rem;
+  left: calc(50% - 0.45rem);
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--pin-color) var(--pin-image) center / cover;
+  box-shadow: var(--pin-shadow);
+}

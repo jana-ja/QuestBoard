@@ -30,6 +30,34 @@
   border-bottom: 4px solid transparent;
 }
 
+/* Four words do not fit on a phone: there it is a picture, the word is for screen readers. */
+@media (max-width: 47.99rem) {
+  .nav {
+    width: 100%;
+  }
+
+  .nav .profile {
+    position: relative;
+    justify-content: center;
+    min-width: 2.75rem;
+    margin-left: auto;
+  }
+
+  .profile > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 48rem) {
+  .profile > svg {
+    display: none;
+  }
+}
+
 /* Set by NavLink */
 .nav a[aria-current='page'] {
   border-bottom-color: currentColor;

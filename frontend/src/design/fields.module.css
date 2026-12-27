@@ -3,6 +3,15 @@
   gap: 0.3rem;
 }
 
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.row > button {
+  flex: none;
+}
+
 .field label,
 .options legend {
   font-weight: 600;
