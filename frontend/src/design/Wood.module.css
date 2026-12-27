@@ -2,6 +2,9 @@
   display: grid;
   min-height: 100dvh;
   padding: 1rem var(--wood-padding);
+  /* Nothing may stick out at the side, not even for a moment like the seal: browsers on
+     phones then enlarge the area that everything fixed to the window is placed in. */
+  overflow-x: clip;
   color: var(--wood-text);
   background: var(--wood-color) var(--wood-image) top left / var(--wood-size);
 }
