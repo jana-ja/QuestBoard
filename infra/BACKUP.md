@@ -30,13 +30,18 @@ brew install age
 ```
 
 ```bash
-age-keygen
+age-keygen -pq=false
 ```
 
 `age` verschlüsselt Dateien mit einem Schlüsselpaar. Der **öffentliche** Schlüssel (`age1…`) kann nur
 verschlüsseln und kommt auf den Server. Der **private** (`AGE-SECRET-KEY-1…`) entschlüsselt und kommt
 **nur in den Passwortmanager**. Am besten beide dort speichern und danach das Terminal-Fenster schließen.
 Der Befehl zeigt sie nur an und legt keine Datei ab.
+
+`-pq=false` erzeugt einen klassischen Schlüssel mit 62 Zeichen. Ohne die Option macht ein neues `age` einen
+fast 2.000 Zeichen langen, der auch künftigen Quantencomputern standhalten soll (`age1pq1…`). Den versteht
+das `age` von Ubuntu 24.04 (Version 1.1.1) nicht. Für unsere Backups, die nach 60 Tagen gelöscht werden, reicht
+der klassische. Beim Entschlüsseln auf dem Mac warnt `age` deshalb vor Quantencomputern, das ist in Ordnung.
 
 ### 2. Alarm einrichten (Browser)
 
@@ -158,6 +163,7 @@ Seite läuft, aber ohne Konto anzulegen. Dann hier einspielen. Die Passwörter i
 |---|---|
 | Mail von Healthchecks.io | `sudo journalctl -u quest-board-backup -n 50 --no-pager` |
 | `… is missing in infra/.env` | Der genannte Wert fehlt |
+| `couldn't start plugin … "age-plugin-pq"` | Der öffentliche Schlüssel beginnt mit `age1pq1`. Neues Paar mit `age-keygen -pq=false` erzeugen |
 | `StatusCode: 403` beim Hochladen | Schlüssel gilt nicht für diesen Bucket oder wurde gelöscht |
 | `service "db" is not running` | Die Datenbank läuft nicht: `sudo docker compose ps`. Nach zehn Minuten folgt der nächste Versuch, insgesamt drei |
 | `cannot decrypt` | Falscher Schlüssel oder unvollständig heruntergeladen |
