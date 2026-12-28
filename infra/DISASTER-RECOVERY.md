@@ -31,6 +31,7 @@ spart viel Arbeit. Deinen öffentlichen SSH-Schlüssel gleich mit hinterlegen, w
 - `QuestBoard`: `.github/workflows/deploy.yml` (zweimal), `infra/compose.prod.yaml`, `infra/scripts/deploy.sh`
 - `Server`: `edge/caddy/Caddyfile` (zweimal)
 - `ALLOWED_HOSTS` in der `.env` von Magic Personality
+- ohne PR: die URL des Monitors bei Better Stack
 
 Das Deployment nach dem Merge wird rot, weil der Server noch fehlt. Das Image baut es trotzdem. Die App muss
 danach auf den Geräten neu installiert werden.
