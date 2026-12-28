@@ -196,6 +196,20 @@ test('explains at the field why a change was refused', async ({ page, api }) => 
   )
 })
 
+test('explains at the deadline why a quest cannot be postponed', async ({ page, api }) => {
+  await api.quests([tax])
+  await api.answer(`quests/${tax.id}`, 422, {
+    detail: [{ loc: ['body'], type: 'quest.due_date_before_visible', msg: '' }],
+  })
+  await page.goto('/quests')
+  await button(page, tax.name, 'Bearbeiten').click()
+  await page.getByLabel('Erscheint ab (optional)').fill('2027-08-01')
+  await save(page)
+  await expect(page.getByLabel('Frist (optional)')).toHaveAccessibleDescription(
+    /Die Frist liegt vor dem Tag, an dem die Quest erscheint/,
+  )
+})
+
 test('deletes only after asking', async ({ page, api }) => {
   await api.quests([cellar, tax])
   const deleted = await api.deleteQuest(cellar.id)

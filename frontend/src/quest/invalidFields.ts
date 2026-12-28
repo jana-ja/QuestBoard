@@ -4,6 +4,8 @@ import type { Field } from './draft'
 
 /** The field that has to change so that the rule is kept again. */
 const fieldOfRule: Record<QuestRuleCode, Field | null> = {
+  'quest.due_date_before_binding': 'due_date',
+  'quest.due_date_before_visible': 'due_date',
   'quest.due_date_requires_binding': 'due_date',
   'quest.due_date_requires_once': 'due_date',
   'quest.due_within_requires_always': 'due_within',

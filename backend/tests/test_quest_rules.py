@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from quest_board.domain.quests import QuestDetails, Timespan, TimeUnit
+from quest_board.domain.quests import PlannedQuest, QuestDetails, Timespan, TimeUnit
 
 WORK = {"type": "work"}
 FUN = {"type": "fun"}
@@ -99,6 +99,45 @@ def test_only_one_time_quests_have_a_due_date(recurrence: dict[str, Any]) -> Non
     assert error_codes(recurrence=recurrence, binding=MAIN, due_date="2027-02-01") == [
         "quest.due_date_requires_once"
     ]
+
+
+BEFORE_VISIBLE = {
+    "binding": MAIN,
+    "visible_from": "2027-05-01",
+    "due_date": "2027-04-30",
+}
+BEFORE_BINDING = {"binding": LATER, "due_date": "2027-04-30"}
+
+
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        (BEFORE_VISIBLE, "quest.due_date_before_visible"),
+        (BEFORE_BINDING, "quest.due_date_before_binding"),
+    ],
+)
+def test_due_date_that_nobody_can_meet(changes: dict[str, Any], code: str) -> None:
+    # A quest that was saved before the rule existed can still be read.
+    saved = quest(**changes)
+
+    with pytest.raises(ValidationError) as error:
+        PlannedQuest.model_validate(saved.model_dump())
+    assert [e["type"] for e in error.value.errors()] == [code]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        BEFORE_VISIBLE | {"due_date": "2027-05-01"},
+        BEFORE_BINDING | {"due_date": "2027-05-01"},
+        {"binding": MAIN, "due_date": "2020-01-01"},
+        # It appears as a main quest right away, which is still in time.
+        {"binding": LATER, "visible_from": "2027-05-03", "due_date": "2027-05-03"},
+    ],
+    ids=["day it appears", "day it is binding", "in the past", "appears binding"],
+)
+def test_due_date_that_is_allowed(changes: dict[str, Any]) -> None:
+    PlannedQuest.model_validate(quest(**changes).model_dump())
 
 
 def test_due_within_only_for_main_quests() -> None:

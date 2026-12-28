@@ -277,6 +277,9 @@ export const errors = {
   'quest.cannot_return_main': 'Main Quests lassen sich nicht zurücklegen.',
   'quest.deleted': 'Diese Quest wurde gelöscht.',
 
+  'quest.due_date_before_binding':
+    'Die Frist liegt vor dem Tag, an dem die Quest zur Main Quest wird.',
+  'quest.due_date_before_visible': 'Die Frist liegt vor dem Tag, an dem die Quest erscheint.',
   'quest.due_date_requires_binding': 'Nur Main Quests haben eine Frist.',
   'quest.due_date_requires_once': 'Nur einmalige Quests haben ein festes Fristdatum.',
   'quest.due_within_requires_always': 'Nur Main Quests haben eine Frist.',

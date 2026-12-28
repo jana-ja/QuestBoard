@@ -9,7 +9,7 @@ from quest_board.domain.quests import (
     Binding,
     NotBinding,
     Once,
-    QuestDetails,
+    PlannedQuest,
     Recurrence,
     Side,
     Size,
@@ -18,7 +18,7 @@ from quest_board.domain.quests import (
 from quest_board.services.quests import QuestState
 
 
-class CreateQuestRequest(QuestDetails):
+class CreateQuestRequest(PlannedQuest):
     """With only a name it is a one-time, medium-sized side quest for work."""
 
     side: Side = Work()

@@ -32,6 +32,8 @@ type ErrorCode = Literal[
 
 # Combinations that a quest must not have.
 type QuestRuleCode = Literal[
+    "quest.due_date_before_binding",
+    "quest.due_date_before_visible",
     "quest.due_date_requires_binding",
     "quest.due_date_requires_once",
     "quest.due_within_requires_always",

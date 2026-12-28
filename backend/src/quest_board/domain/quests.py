@@ -213,6 +213,34 @@ class QuestDetails(Model):
                 return self
 
 
+class PlannedQuest(QuestDetails):
+    """What somebody wants to save, new or edited.
+
+    Stricter than what is read: a quest that was saved before this rule existed must
+    still load, or it would take the whole board with it. The database does not check
+    the rule either.
+    """
+
+    @model_validator(mode="after")
+    def _check_due_date(self) -> Self:
+        # On the same day is fine, and so is a due date in the past.
+        match self:
+            case QuestDetails(
+                due_date=date() as due, visible_from=date() as visible
+            ) if due < visible:
+                raise broken_rule(
+                    "quest.due_date_before_visible", "due before the quest appears"
+                )
+            case QuestDetails(
+                due_date=date() as due, binding=From(date=binding_from)
+            ) if due < binding_from:
+                raise broken_rule(
+                    "quest.due_date_before_binding", "due before the quest is binding"
+                )
+            case _:
+                return self
+
+
 @with_config(ConfigDict(extra="forbid"))
 class QuestChanges(TypedDict, total=False):
     """Only what changes. A dictionary, because a missing field ("leave it as it is")

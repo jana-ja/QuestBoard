@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 27.12.2026
+Stand: 29.12.2026
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -233,6 +233,7 @@ times_offered    = Anzahl nicht angenommener Angebote seit der letzten Annahme (
 - `From` nur bei `Work` und nur bei `Once`.
 - Bei `Fun` ist Verbindlichkeit nur als Termin (`Once` + `Always`) oder Ritual (`Fixed` + `Always`) erlaubt; `Cooldown` + `Always` nicht.
 - `due_date` nur mit `Always` oder `From` und nur bei `Once`. Wiederkehrende Quests haben stattdessen `due_within` (Cooldown) oder verfallen am Ende ihrer Lebensspanne (Fixed).
+- `due_date` nicht vor `visible_from` und bei `From` nicht vor dem Main-Datum: Sonst wäre die Quest schon überfällig, wenn sie erscheint oder verbindlich wird. Derselbe Tag ist erlaubt, eine Frist in der Vergangenheit auch (Liegengebliebenes eintragen). Geprüft wird nur beim Speichern, nicht beim Lesen: Ältere Quests bleiben nutzbar.
 - `due_within` nur bei `Cooldown` mit `Always`.
 - `lifespan ≤ every` bei `Fixed`.
 - Pro Quest gibt es höchstens eine offene Instanz (Status `OFFERED` oder `ACCEPTED`). In der Datenbank als partieller Unique-Index abgesichert.
@@ -349,7 +350,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - Liegt die neu berechnete Lebensspanne bereits in der Vergangenheit, endet die Instanz beim nächsten Tageswechsel statt sofort, damit sie heute noch erledigt werden kann.
 - Es gibt nie zwei offene Instanzen derselben Quest. Eine neue Instanz entsteht erst, wenn die vorherige beendet ist.
 - Gibt es keine offene Instanz und ist die Quest durch die Änderung jetzt fällig, erscheint sie sofort, nicht erst beim nächsten Tageswechsel. Eine schon erledigte oder verfallene Instanz kommt dadurch nicht zurück.
-- Passt eine Änderung nicht zum Rest der Quest (z. B. Frist bei einer Quest, die freiwillig wird), wird sie abgelehnt. Es fällt nie stillschweigend etwas weg.
+- Passt eine Änderung nicht zum Rest der Quest (z. B. Frist bei einer Quest, die freiwillig wird, oder Verschieben hinter die Frist), wird sie abgelehnt. Es fällt nie stillschweigend etwas weg, und eine Frist wandert nicht von selbst mit.
 
 **Löschen:**
 - Wurde die Quest nie erledigt, wird sie mitsamt offenen Instanzen gelöscht.
@@ -618,3 +619,4 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 - Höhe des Harmonie-Bonus und Levelkurve
 - Ab wann der Hinweis bei lange liegenden Quests erscheint
 - Inhalt des Startpakets
+- Ob es Fun-Main-Quests (Termin, Ritual) braucht oder ob sie wegfallen (nach dem Testzeitraum entscheiden)
