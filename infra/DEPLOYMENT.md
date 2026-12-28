@@ -497,8 +497,14 @@ Nicht geprüft wird, ob die Startseite lädt.
 | Confirmation period | 1 Minute | Ein Deployment unterbricht die Seite einige Sekunden, das soll keinen Alarm geben |
 | Recovery period | 3 Minuten | So lange muss die App laufen, bis der Ausfall als behoben gilt |
 
-**Probealarm am 28.12.2026** (#110, API gestoppt): Nach 1 Minute stand der Ausfall bei Better Stack, nach 8 Minuten
-war die Mail da.
+**Probealarm am 28.12.2026** (#110):
+
+| Zeit | Was |
+|---|---|
+| 22:52 | API gestoppt, Better Stack bemerkt den Ausfall noch in derselben Minute |
+| 23:00 | Mail zum Ausfall, nach 8 Minuten |
+| 23:01 | API gestartet |
+| 23:05 | Mail zur Rückkehr, nach 4 Minuten |
 
 Kommt eine Mail: zuerst `/api/health` im Browser öffnen, dann in der Tabelle "Wenn etwas nicht geht" nachsehen.
 Das Backup überwacht Healthchecks.io, siehe [BACKUP.md](BACKUP.md).
