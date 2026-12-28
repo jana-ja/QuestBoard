@@ -6,14 +6,14 @@ from pydantic import ValidationError
 
 from quest_board.domain.calendar import Occurrence, add, latest_occurrence
 from quest_board.domain.errors import InvalidQuestError
-from quest_board.domain.quests import Fixed, QuestChanges, QuestDetails
+from quest_board.domain.quests import Fixed, PlannedQuest, QuestChanges, QuestDetails
 
 
 def apply_changes(quest: QuestDetails, changes: QuestChanges) -> QuestDetails:
     """The rules apply to the result, not to the changes alone."""
     current = {name: getattr(quest, name) for name in QuestDetails.model_fields}
     try:
-        return QuestDetails.model_validate(current | changes)
+        return PlannedQuest.model_validate(current | changes)
     except ValidationError as error:
         raise InvalidQuestError(error) from error
 

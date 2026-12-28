@@ -238,6 +238,20 @@ for (const [what, answers, invalid, label, text] of [
     'Wird zur Main Quest am',
     'Gib ein Datum zwischen 2000 und 2999 ein.',
   ],
+  [
+    'a deadline before the quest appears',
+    ['Spaß', 'Einmalig', 'Main Quest'],
+    { loc: ['body'], type: 'quest.due_date_before_visible' },
+    'Frist (optional)',
+    'Die Frist liegt vor dem Tag, an dem die Quest erscheint.',
+  ],
+  [
+    'a deadline before it is a main quest',
+    ['Pflicht', 'Einmalig', 'Main Quest ab einem Datum'],
+    { loc: ['body'], type: 'quest.due_date_before_binding' },
+    'Frist (optional)',
+    'Die Frist liegt vor dem Tag, an dem die Quest zur Main Quest wird.',
+  ],
 ] as const) {
   test(`explains ${what} at the field`, async ({ page, api }) => {
     await api.answer('quests', 422, {

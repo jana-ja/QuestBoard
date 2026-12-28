@@ -88,6 +88,8 @@ def test_only_what_is_sent_changes(api: TestClient) -> None:
         # Allowed alone, but not together with what the quest already is.
         ({"side": FUN}, "quest.from_requires_work"),
         ({"binding": SIDE}, "quest.due_date_requires_binding"),
+        ({"visible_from": "2027-02-09"}, "quest.due_date_before_visible"),
+        ({"due_date": "2027-01-31"}, "quest.due_date_before_binding"),
         ({"name": None}, "string_type"),
         ({"name": " "}, "string_too_short"),
         ({"is_active": False}, "extra_forbidden"),
@@ -105,6 +107,30 @@ def test_forbidden_changes_are_refused(
     [error] = response.json()["detail"]
     assert (error["type"], error["loc"][0]) == (code, "body")
     assert api.get("/api/quests").json() == [quest]
+
+
+def test_due_date_can_move_together_with_the_quest(api: TestClient) -> None:
+    quest = create(api, binding=MAIN, due_date="2027-01-08")
+
+    changed = edit(api, quest, visible_from="2027-01-10", due_date="2027-01-10")
+
+    assert (changed["visible_from"], changed["due_date"]) == (("2027-01-10",) * 2)
+
+
+def test_quest_from_before_the_rule_is_still_usable(
+    api: TestClient, session: Session, travel: Callable[[datetime], None]
+) -> None:
+    quest = create(api, binding=MAIN, visible_from="2027-01-08")
+    session.execute(
+        text("UPDATE quests SET due_date = '2027-01-06' WHERE id = :id"),
+        {"id": quest["id"]},
+    )
+    session.commit()
+
+    assert api.get("/api/quests").json() == [quest | {"due_date": "2027-01-06"}]
+    travel(datetime(2027, 1, 8, 9, 0, tzinfo=UTC))
+    complete(api, open_id(api))
+    assert logbook(api)["done_today"] == ["Quest"]
 
 
 # --- Name, size, side, kind of fun ----------------------------------------------------

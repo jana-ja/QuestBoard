@@ -731,7 +731,7 @@ export interface components {
             due_date: string | null;
         };
         /** @enum {string} */
-        QuestRuleCode: "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
+        QuestRuleCode: "quest.due_date_before_binding" | "quest.due_date_before_visible" | "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
         /** ReturnResponse */
         ReturnResponse: {
             returned_to: components["schemas"]["ReturnedTo"];
