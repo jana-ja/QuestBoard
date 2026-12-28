@@ -139,6 +139,7 @@ compose.override.yaml    Lokal: bauen, Ports auf 127.0.0.1 – wird automatisch 
 compose.prod.yaml        Server: fertige Images, Netz "edge"
 DEPLOYMENT.md            Anleitung: Deployment, Update, Rollback
 BACKUP.md                Anleitung: Backup einrichten, wiederherstellen
+DISASTER-RECOVERY.md     Anleitung: alles neu aufsetzen, wenn der Server weg ist
 scripts/release.sh       Images bauen und hochladen (GitHub Actions oder Mac)
 scripts/deploy.sh        Server: auf eine Version umschalten, auch zurück
 scripts/backup.sh        Server: Datenbank verschlüsselt sichern

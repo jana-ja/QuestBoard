@@ -15,6 +15,7 @@ Notfall:             Bucket ──▶ herunterladen ──▶ age (privater Schl
 | | |
 |---|---|
 | Höchster Datenverlust (**RPO**) | etwa ein Tag |
+| Dauer (**RTO**), nur die Datenbank | etwa 4 Minuten, gemessen |
 | Aufbewahrung | 30 Tage, danach weitere 30 Tage ausgeblendet, dann gelöscht |
 | Enthalten | Konten mit Passwort-Hash, Quests, Logbuch |
 | Nicht enthalten | Sitzungen (nach dem Einspielen melden sich alle neu an), die `.env`, der Code |
@@ -154,8 +155,10 @@ Das Skript
 Die bisherige Datenbank bleibt unter anderem Namen liegen. Am Ende steht der Befehl, mit dem du sie löschst,
 sobald alles stimmt. Bricht etwas vorher ab, bleibt die aktuelle Datenbank unverändert.
 
-**Der Server ist ganz weg?** Zuerst [DEPLOYMENT.md](DEPLOYMENT.md), Abschnitt "Erstes Deployment", bis die
-Seite läuft, aber ohne Konto anzulegen. Dann hier einspielen. Die Passwörter in der neuen `.env` dürfen andere sein.
+**Der Server ist ganz weg?** Dann hilft [DISASTER-RECOVERY.md](DISASTER-RECOVERY.md).
+
+**Geübt am 28.12.2026** (#109, auf dem Mac, mit dem echten Backup aus dem Bucket): ohne Probleme, nach 3:29 Minuten
+waren die Quests wieder da. Das Backup war 1:40 Stunden alt.
 
 ## Wenn etwas nicht geht
 
