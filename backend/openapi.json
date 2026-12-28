@@ -1177,6 +1177,107 @@
           }
         }
       }
+    },
+    "/api/profile": {
+      "get": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Read Profile",
+        "operationId": "read_profile_api_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`auth.signed_out`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`auth.foreign_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Update Profile",
+        "description": "Applies at once. Today can get shorter or longer, but no day is repeated or\nskipped.",
+        "operationId": "update_profile_api_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`auth.signed_out`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`auth.foreign_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or a forbidden combination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidQuestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1697,6 +1798,9 @@
                 "$ref": "#/components/schemas/LogRuleCode"
               },
               {
+                "$ref": "#/components/schemas/ProfileRuleCode"
+              },
+              {
                 "type": "string"
               }
             ],
@@ -2036,6 +2140,51 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Once"
+      },
+      "ProfileRequest": {
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "day_start": {
+            "type": "string",
+            "format": "time",
+            "title": "Day Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_zone",
+          "day_start"
+        ],
+        "title": "ProfileRequest"
+      },
+      "ProfileResponse": {
+        "properties": {
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "day_start": {
+            "type": "string",
+            "format": "time",
+            "title": "Day Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_zone",
+          "day_start"
+        ],
+        "title": "ProfileResponse"
+      },
+      "ProfileRuleCode": {
+        "type": "string",
+        "enum": [
+          "profile.invalid_day_start",
+          "profile.unknown_time_zone"
+        ]
       },
       "QuestChanges": {
         "properties": {

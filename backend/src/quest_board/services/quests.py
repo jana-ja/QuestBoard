@@ -21,7 +21,7 @@ from quest_board.domain.appearance import (
     can_accept,
     due_at,
 )
-from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.calendar import Anchor, UserCalendar
 from quest_board.domain.errors import NotFoundError
 from quest_board.domain.instances import OPEN, Origin, Status
 from quest_board.domain.quests import Fixed, Once, Quest, QuestDetails
@@ -34,7 +34,12 @@ class QuestState(NamedTuple):
 
 
 def calendar_of(user: UserRow) -> UserCalendar:
-    return UserCalendar(ZoneInfo(user.time_zone), user.day_start)
+    anchor = (
+        Anchor(user.anchor_day, user.anchor_start)
+        if user.anchor_day and user.anchor_start
+        else None
+    )
+    return UserCalendar(ZoneInfo(user.time_zone), user.day_start, anchor)
 
 
 async def create_quest(

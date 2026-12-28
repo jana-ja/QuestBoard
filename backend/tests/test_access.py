@@ -154,6 +154,8 @@ OWN_VIEWS: set[Endpoint] = {
     ("GET", "/api/quests"),
     ("POST", "/api/quests"),
     ("GET", "/api/log-afterwards"),  # only days, they depend on the own time zone
+    ("GET", "/api/profile"),
+    ("PUT", "/api/profile"),
 }
 
 
@@ -201,3 +203,13 @@ def test_everybody_sees_only_their_own(owner: Player, stranger: Player) -> None:
             f"{prefix} in the logbook",
         }
         assert player.get("log-afterwards")["days"]
+
+
+def test_settings_belong_to_one_user(owner: Player, stranger: Player) -> None:
+    before = stranger.get("profile")
+    settings = {"time_zone": "Asia/Tokyo", "day_start": "06:00"}
+
+    assert owner.api.put("/api/profile", json=settings).is_success
+
+    assert owner.get("profile")["time_zone"] == "Asia/Tokyo"
+    assert stranger.get("profile") == before

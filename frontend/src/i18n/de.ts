@@ -1,4 +1,4 @@
-import type { ErrorCode, LogRuleCode, QuestRuleCode } from '../api/client'
+import type { ErrorCode, LogRuleCode, ProfileRuleCode, QuestRuleCode } from '../api/client'
 
 // The keys are flat: the dots are only part of the name.
 export const texts = {
@@ -31,6 +31,19 @@ export const texts = {
     'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter.',
   'login.reason.not_saved':
     'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter. Deine letzte Änderung wurde nicht gespeichert.',
+
+  'profile.loading': 'Dein Profil wird geholt …',
+  'profile.day': 'Dein Tag',
+  'profile.time_zone': 'Zeitzone',
+  'profile.device_zone': 'Dein Gerät ist gerade in der Zeitzone {{zone}}.',
+  'profile.use_device_zone': 'Diese auswählen',
+  'profile.day_start': 'Ein neuer Tag beginnt um',
+  'profile.day_start_hint':
+    'Was du davor abhakst, zählt noch zum Tag davor. So gehört die Nacht noch zum Abend.',
+  'profile.day_change_hint':
+    'Eine Änderung gilt sofort. Heute kann dadurch einmal kürzer oder länger werden.',
+  'profile.save': 'Speichern',
+  'profile.saved': 'Dein Profil ist gespeichert.',
 
   'profile.signed_in_as': 'Angemeldet als {{name}}',
   'profile.logout_hint': 'Auf diesem Gerät brauchst du danach wieder dein Passwort.',
@@ -253,6 +266,9 @@ export const errors = {
 
   'log.day_out_of_range': 'Nachtragen geht für heute und die 7 Tage davor.',
 
+  'profile.unknown_time_zone': 'Diese Zeitzone kennt Quest Board nicht. Wähl eine andere.',
+  'profile.invalid_day_start': 'Gib eine Uhrzeit zwischen 0:00 und 12:00 Uhr ein.',
+
   'quest.not_found': 'Diese Quest gibt es nicht mehr.',
   'quest.not_available': 'Diese Quest ist gerade nicht verfügbar.',
   'quest.already_accepted': 'Diese Quest liegt schon im Logbuch.',
@@ -268,4 +284,4 @@ export const errors = {
   'quest.from_requires_work': 'Nur Work-Quests können später zur Main Quest werden.',
   'quest.fun_cooldown_not_binding': 'Fun mit Pause kann keine Main Quest sein.',
   'quest.lifespan_too_long': 'Eine Quest kann nicht länger verfügbar sein als bis zum nächsten Mal.',
-} satisfies Record<ErrorCode | LogRuleCode | QuestRuleCode, string>
+} satisfies Record<ErrorCode | LogRuleCode | ProfileRuleCode | QuestRuleCode, string>

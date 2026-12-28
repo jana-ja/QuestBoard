@@ -38,7 +38,8 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Löschen | Nie erledigte Quests werden gelöscht, sonst archiviert (`is_active = false`). Für den Nutzer sieht beides gleich aus. |
 | Überbuchung | Man darf mehr annehmen als geplant, mit Hinweis (relevant ab Einführung des Tages-Manas). |
 | Gestaltung | Das Board ist ein Holzbrett mit angepinnten Zetteln, ein Aushang für Abenteurer: mittelalterlich, ritterlich, magisch. Grafiken sind austauschbar. Details in Abschnitt 7. |
-| Tages- und Wochenbeginn | Default 4:00 Uhr und Montag, im Profil einstellbar. |
+| Tagesbeginn | Default 4:00 Uhr, im Profil einstellbar (0:00 bis 12:00 Uhr), ebenso die Zeitzone. Details in Abschnitt 8. |
+| Wochenbeginn | Montag. Einstellbar wird er erst mit der ersten Funktion, die ihn braucht (z. B. Wochenrückblick). Turnus-Quests richten sich nach ihrem Anker, die Balance kennt keine Wochen. |
 | Tageswechsel | Eine idempotente, nachholfähige Funktion, in v1 "faul" bei der ersten Anfrage des Tages aufgerufen, abgesichert durch eine Sperre pro Nutzer. Details in Abschnitt 8. |
 | Bauplan und Instanz | Der **Bauplan** ist das, was man anlegt und bearbeitet. Daraus entstehen **Instanzen**, die auf dem Board oder im Logbuch liegen und bei Erledigung einen Snapshot bekommen. Zähler, Balance und Punkte werden aus den Instanzen abgeleitet. "Quest" steht allein, wo der Unterschied egal ist. |
 | Turnus und Zeitraum | Der **Turnus** ist der Rhythmus im Bauplan (z. B. jede Woche). Der **Zeitraum** ist die Spanne, für die eine Instanz davon steht: von einem Beginn bis zum nächsten (z. B. Freitag bis Donnerstag). Mit kürzerer Lebensspanne verfällt sie schon vorher. |
@@ -468,6 +469,14 @@ Beim Nachholen bekommt jede Instanz den Tag, an dem sie eigentlich erschienen w�
 ### Gleichzeitige Anfragen
 
 Schicken zwei Geräte gleichzeitig die erste Anfrage des Tages, darf der Tageswechsel nicht doppelt laufen. Lösung: eine **Sperre pro Nutzer in PostgreSQL** (transaktionsgebundener Advisory Lock oder `SELECT … FOR UPDATE` auf der Nutzerzeile), danach erneute Prüfung von `last_rollover_day`. Erklärung im Lernleitfaden.
+
+### Zeitzone oder Tagesbeginn ändern
+
+Eine Änderung gilt sofort. Der heutige logische Tag wird dadurch einmal kürzer oder länger, aber er wird weder wiederholt noch übersprungen:
+
+- **Der Tag springt vor** (z. B. Reise nach Osten): Der neue Tag beginnt im Moment der Änderung, der Tageswechsel läuft wie sonst auch. Was vorher erledigt wurde, zählt noch zum alten Tag.
+- **Der Tag springt zurück** (z. B. Reise nach Westen): Es bleibt so lange heute, bis nach der neuen Einstellung morgen ist.
+- Fristen und Lebensspannen behalten ihren Tag und enden zum neuen Tagesbeginn.
 
 ### Offener Punkt für später
 

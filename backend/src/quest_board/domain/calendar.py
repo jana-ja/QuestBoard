@@ -8,23 +8,63 @@ from zoneinfo import ZoneInfo
 from quest_board.domain.quests import Fixed, Timespan, TimeUnit
 
 
+class Anchor(NamedTuple):
+    """The day on which the user changed the settings, and when it really began."""
+
+    day: date
+    start: datetime
+
+
 class UserCalendar(NamedTuple):
-    """A user's logical day: it starts at 4:00, for example, not at midnight."""
+    """A user's logical day: it starts at 4:00, for example, not at midnight.
+
+    After a change of the settings the clock alone would repeat or skip a day. The
+    anchor prevents that: what was before it stays before that day, and what comes
+    after it is never earlier than that day.
+    """
 
     time_zone: ZoneInfo
     day_start: time
+    anchor: Anchor | None = None
 
     def day_of(self, moment: datetime) -> date:
         """The logical day: at 2 in the morning it is still yesterday."""
         local = moment.astimezone(self.time_zone).replace(tzinfo=None)
         start = timedelta(hours=self.day_start.hour, minutes=self.day_start.minute)
-        return (local - start).date()
+        day = (local - start).date()
+        if self.anchor is None:
+            return day
+        if moment >= self.anchor.start:
+            return max(day, self.anchor.day)
+        return min(day, self.anchor.day - timedelta(days=1))
 
     def start_of(self, day: date) -> datetime:
-        return datetime.combine(day, self.day_start, self.time_zone).astimezone(UTC)
+        start = datetime.combine(day, self.day_start, self.time_zone).astimezone(UTC)
+        if self.anchor is None or day > self.anchor.day:
+            return start
+        if day == self.anchor.day:
+            return self.anchor.start
+        return min(start, self.anchor.start)
 
     def end_of(self, day: date) -> datetime:
         return self.start_of(day + timedelta(days=1))
+
+    def changed(
+        self, time_zone: ZoneInfo, day_start: time, now: datetime
+    ) -> "UserCalendar":
+        """The calendar with other settings from now on.
+
+        If that makes it tomorrow, the new day begins now. If it makes it yesterday, it
+        stays today until it is tomorrow with the new settings as well.
+        """
+        today = self.day_of(now)
+        new_day = UserCalendar(time_zone, day_start).day_of(now)
+        anchor = (
+            Anchor(new_day, now)
+            if new_day > today
+            else Anchor(today, self.start_of(today))
+        )
+        return UserCalendar(time_zone, day_start, anchor)
 
 
 def add(day: date, span: Timespan, times: int = 1) -> date:

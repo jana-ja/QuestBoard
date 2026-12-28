@@ -46,7 +46,13 @@ type QuestRuleCode = Literal[
 type LogRuleCode = Literal["log.day_out_of_range"]
 
 
-def broken_rule(code: QuestRuleCode, message: LiteralString) -> PydanticCustomError:
+# What is wrong with the settings in the profile.
+type ProfileRuleCode = Literal["profile.invalid_day_start", "profile.unknown_time_zone"]
+
+
+def broken_rule(
+    code: QuestRuleCode | ProfileRuleCode, message: LiteralString
+) -> PydanticCustomError:
     """For validators: Pydantic reports it like any other invalid input."""
     return PydanticCustomError(code, message)
 

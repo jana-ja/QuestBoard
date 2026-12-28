@@ -8,6 +8,7 @@ import { Sheet } from '../design/Sheet'
 import { View } from '../layout/View'
 import { Loaded } from '../state/Loaded'
 import { ProblemText } from '../state/ProblemText'
+import { DaySettings } from './DaySettings'
 import styles from './ProfileView.module.css'
 import { useLogout } from './useLogout'
 
@@ -16,9 +17,12 @@ export function ProfileView() {
   const access = useAccess()
   return (
     <View title={t('nav.profile')}>
-      <Loaded query={access} loading={t('login.loading')}>
-        {({ user }) => user && <Account username={user.username} />}
-      </Loaded>
+      <div className={styles.view}>
+        <DaySettings />
+        <Loaded query={access} loading={t('login.loading')}>
+          {({ user }) => user && <Account username={user.username} />}
+        </Loaded>
+      </div>
     </View>
   )
 }
