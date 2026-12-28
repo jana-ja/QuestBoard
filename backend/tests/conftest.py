@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -66,11 +67,19 @@ class Server:
         )
 
 
+def postgres_image() -> str:
+    """The image from infra/compose.yaml, so the tests run against what we deploy."""
+    compose = (REPOSITORY / "infra" / "compose.yaml").read_text()
+    images = set(re.findall(r"^\s+image: (postgres:\S+)$", compose, re.MULTILINE))
+    assert len(images) == 1, f"db and db-roles need the same image, found: {images}"
+    return images.pop()
+
+
 @pytest.fixture(scope="session")
 def server() -> Iterator[Server]:
-    # Same image as in infra/compose.yaml, started once per test run.
+    # Started once per test run.
     container = (
-        PostgresContainer("postgres:18.7")
+        PostgresContainer(postgres_image())
         .with_volume_mapping(str(REPOSITORY / "infra" / "db"), "/db", "ro")
         .with_env("POSTGRES_OWNER_PASSWORD", "owner")
         .with_env("POSTGRES_API_PASSWORD", "api")

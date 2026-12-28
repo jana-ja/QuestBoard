@@ -93,6 +93,32 @@ vorherige Version noch benutzt. Solche Änderungen verteilen sich auf mehrere De
 Ohne diese Aufteilung hilft ein Rollback der Images nicht: Der alte Code sucht eine Spalte, die es
 nicht mehr gibt. Neue Tabellen und neue Spalten, die leer sein dürfen, sind unkritisch.
 
+## PostgreSQL aktualisieren
+
+Die Version steht nur in `infra/compose.yaml`, die Tests lesen sie von dort. **Dependabot** schaut wöchentlich nach
+neuen Unterversionen (18.7 → 18.8) und öffnet einen PR. Er merged nichts, denn ein Merge startet das Deployment.
+
+Vor dem Merge:
+
+1. Ist `check-backend` grün? Dann laufen Migrationen und Tests mit der neuen Version.
+2. Die [Release Notes](https://www.postgresql.org/docs/release/) lesen, Abschnitt "Migration to Version 18.x".
+   Meist steht dort, dass kein Dump und Restore nötig ist. Manchmal müssen Indizes neu gebaut werden, dann nennen
+   sie den passenden `REINDEX`-Befehl. Er läuft nach dem Deployment.
+3. Lief das letzte Backup? Healthchecks.io muss grün sein.
+
+Beim Deployment startet die Datenbank neu, die Seite ist dabei kurz weg.
+
+Danach Magic Personality im eigenen Repo auf dieselbe Version bringen. Bis dahin liegen beide Images auf dem Server
+und kosten Platz, sonst nichts. Benutzt keiner mehr das alte, auf dem Server löschen. Docker weigert sich, solange
+ein Container es noch braucht:
+
+```bash
+sudo docker image rm postgres:<alte-version>
+```
+
+**Hauptversionen (18 → 19)** schlägt Dependabot nicht vor. Das Datenformat ändert sich, PostgreSQL 19 startet mit den
+Daten von 18 nicht. Das braucht einen geplanten Umzug.
+
 ## App installieren
 
 | Gerät | Schritte |
