@@ -138,8 +138,12 @@ compose.yaml             Gemeinsame Basis: Dienste, Volumes, Healthchecks
 compose.override.yaml    Lokal: bauen, Ports auf 127.0.0.1 – wird automatisch geladen
 compose.prod.yaml        Server: fertige Images, Netz "edge"
 DEPLOYMENT.md            Anleitung: Deployment, Update, Rollback
+BACKUP.md                Anleitung: Backup einrichten, wiederherstellen
 scripts/release.sh       Images bauen und hochladen (GitHub Actions oder Mac)
 scripts/deploy.sh        Server: auf eine Version umschalten, auch zurück
+scripts/backup.sh        Server: Datenbank verschlüsselt sichern
+scripts/restore.sh       Backup einspielen, auf dem Server oder lokal
+systemd/                 Zeitgeber für das nächtliche Backup
 db/roles.sql             Datenbanknutzer und ihre Rechte
 Caddyfile                Routing von Caddy: /api → API, sonst Frontend
 ../backend/Dockerfile    Bauanleitung für das API-Image

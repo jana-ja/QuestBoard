@@ -484,7 +484,6 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | Actions: `Permission denied (publickey)` | Schlüssel in `authorized_keys` oder `DEPLOY_SSH_KEY` prüfen |
 | Compose will bauen | `COMPOSE_FILE` fehlt in `.env` |
 
-## Noch offen
+## Backup
 
-Die Datenbank ist noch leer und wird nicht gesichert. Bevor echte Daten hineinkommen,
-braucht sie ein Backup, auch außerhalb dieses Servers.
+Einrichten, prüfen und wiederherstellen: [BACKUP.md](BACKUP.md).

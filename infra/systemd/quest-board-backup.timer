@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up the Quest Board database every night
+
+[Timer]
+# Shortly before the day of the app changes (4:00).
+OnCalendar=*-*-* 03:15:00 Europe/Berlin
+# Catch up after a reboot if the server was off at that time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

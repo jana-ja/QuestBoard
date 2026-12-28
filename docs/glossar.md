@@ -115,6 +115,9 @@ Ein Speicher für Images, aus dem Server sie herunterladen – was GitHub für C
 **Cross-Build**
 Ein Image für eine andere Prozessor-Architektur bauen als die des eigenen Rechners. Im Projekt: `--platform linux/amd64`, weil der Mac einen ARM- und der Server einen x86-Prozessor hat.
 
+**Dead Man's Switch**
+Ein Alarm, der auslöst, wenn eine erwartete Meldung ausbleibt, statt bei einem Fehler. So fällt auch auf, wenn das überwachte System gar nicht mehr läuft. Im Projekt: `backup.sh` meldet jeden Erfolg an Healthchecks.io.
+
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
 
@@ -145,6 +148,9 @@ Eine unveränderliche Vorlage (Dateisystem plus Startbefehl), aus der Container 
 **Layer (Schicht)**
 Die Änderung am Dateisystem, die eine Anweisung im Dockerfile bewirkt; ein Image ist ein Stapel solcher Schichten. `RUN`, `COPY` und `ADD` erzeugen je einen Layer (`RUN a && b` ist einer), `ENV`, `USER`, `EXPOSE` und `CMD` ändern nur Metadaten; beim Multi-Stage-Build landen nur die Layer der letzten Stufe im Image – ansehen mit `docker history quest_board-api`.
 
+**Lifecycle-Regel**
+Eine Regel im Objektspeicher, nach der er Dateien ab einem bestimmten Alter selbst ausblendet oder löscht. Im Projekt: räumt alte Backups weg, weil der Server das nicht darf.
+
 **Loopback**
 Eine virtuelle Netzwerkschnittstelle (`lo`, Adresse `127.0.0.1`), über die ein System nur mit sich selbst spricht. Jeder Container hat sein eigenes Loopback – lauscht die API dort, ist sie von außen nicht erreichbar (Kaputt-mach-Übung zu #19: `--host 0.0.0.0` in `backend/Dockerfile`).
 
@@ -166,8 +172,14 @@ Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:543
 **Reverse Proxy**
 Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinter weiterleitet – oft auch für HTTPS zuständig. Er steht vor dem Server und handelt in dessen Namen; ein **Forward Proxy** steht dagegen vor dem Client und handelt in dessen Namen, z. B. ein Firmen-Proxy fürs Surfen. Im Projekt: Caddy (`/` → Frontend, `/api` → API) und lokal der Vite-Dev-Server-Proxy.
 
+**RPO und RTO**
+RPO (Recovery Point Objective) sagt, wie viele Daten höchstens verloren gehen dürfen, RTO (Recovery Time Objective), wie lange die Wiederherstellung dauern darf. Im Projekt: RPO etwa ein Tag, weil das Backup täglich läuft; die Dauer messen wir in #109.
+
 **Secret**
 Ein vertraulicher Wert wie ein Passwort oder Schlüssel. Gehört nie ins Repository; im Projekt in `infra/.env`, später in GitHub Actions Secrets und auf dem Server.
+
+**systemd-Timer**
+Startet auf Linux Programme nach Zeitplan, wie Cron, kann aber verpasste Läufe nachholen und schreibt ins System-Log. Im Projekt: `infra/systemd/quest-board-backup.timer`.
 
 **TLS-Terminierung**
 Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahinter unverschlüsseltes HTTP mit den Diensten. Im Projekt sobald Server und Domain da sind: Caddy hält das Zertifikat; die API im internen Docker-Netz braucht keins.
@@ -176,6 +188,9 @@ Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahi
 Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
 
 ## Sicherheit
+
+**Asymmetrische Verschlüsselung (Schlüsselpaar)**
+Zwei zusammengehörige Schlüssel: Der öffentliche verschlüsselt nur, der private entschlüsselt. Im Projekt: Der Server verschlüsselt Backups mit dem öffentlichen (`age`), der private liegt nur im Passwortmanager.
 
 **Authentifizierung und Autorisierung**
 Authentifizierung klärt, wer jemand ist (Passwort, Schlüssel); Autorisierung klärt, was diese Person darf. Im Projekt auf dem Server: Passwort bei `sudo` und die Regeln in `/etc/sudoers`; später in der App: Anmeldung und die Prüfung nach Besitzer.
