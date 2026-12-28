@@ -36,6 +36,7 @@ jobs:
             backend:
               - 'backend/**'
               - 'infra/db/**' # the tests run roles.sql
+              - 'infra/compose.yaml' # the tests use its PostgreSQL image
               - '.github/workflows/backend.yml'
 
   check-backend:

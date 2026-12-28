@@ -1,0 +1,18 @@
+# Opens a pull request when there is a new minor version of PostgreSQL. Nothing is
+# merged automatically: a merge deploys at once (see infra/DEPLOYMENT.md).
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /infra
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-name: postgres
+    ignore:
+      # 18 -> 19 changes the format of the data, a new image alone would not start.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: build(infra) # Dependabot adds the colon; has to pass pr-title.yml
+    labels:
+      - infra
