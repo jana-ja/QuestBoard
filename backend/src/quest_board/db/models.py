@@ -80,11 +80,17 @@ class UserRow(Base):
     day_start: Mapped[time] = mapped_column(server_default=text("'04:00'"))
     # The logical day the last rollover ran for, NULL before the first one.
     last_rollover_day: Mapped[date | None]
+    # Set when the user changes the time zone or the start of the day, see UserCalendar.
+    anchor_day: Mapped[date | None]
+    anchor_start: Mapped[datetime | None] = mapped_column(Timestamp)
     created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
 
     # Phones like to start a word with a capital letter, so "hero" is also "Hero".
     __table_args__ = (
         Index("uq_users_username_lower", text("lower(username)"), unique=True),
+        CheckConstraint(
+            "(anchor_day IS NULL) = (anchor_start IS NULL)", name="anchor_columns"
+        ),
     )
 
     @classmethod

@@ -14,6 +14,11 @@ export const PASSWORD = 'correct horse battery'
 
 const SIGNED_OUT = { detail: 'auth.signed_out' } satisfies Schemas['ErrorResponse']
 
+const PROFILE = {
+  time_zone: 'Europe/Berlin',
+  day_start: '04:00:00',
+} satisfies Schemas['ProfileResponse']
+
 const DAYS = [27, 26, 25, 24, 23, 22, 21, 20].map((day) => `2026-12-${day}`)
 
 /** Answers in place of the API. The types make sure that it answers like the real one. */
@@ -53,6 +58,24 @@ export class FakeApi {
       return route.fulfill({ status: 204 })
     })
     return calls
+  }
+
+  /** The settings in the profile. Accepts changes and returns what was sent. */
+  async profile(saved: Schemas['ProfileResponse'] = PROFILE) {
+    const sent: unknown[] = []
+    let profile = saved
+    await this.page.route('**/api/profile', async (route) => {
+      if (!this.isSignedIn) {
+        return route.fulfill({ status: 401, json: SIGNED_OUT })
+      }
+      if (route.request().method() === 'PUT') {
+        const { time_zone, day_start } = route.request().postDataJSON() as typeof saved
+        sent.push({ time_zone, day_start })
+        profile = { time_zone, day_start: `${day_start}:00` }
+      }
+      await route.fulfill({ json: profile })
+    })
+    return sent
   }
 
   async board(board: Partial<Schemas['BoardResponse']>) {
@@ -188,6 +211,7 @@ export const test = base.extend<{ api: FakeApi }>({
       const api = new FakeApi(page)
       await api.auth()
       await api.loggableDays(DAYS)
+      await api.profile()
       await use(api)
     },
     { auto: true },

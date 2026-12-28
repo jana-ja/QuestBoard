@@ -12,7 +12,7 @@ interface TextFieldProps extends Pick<
   label: string
   value: string
   onChange: (value: string) => void
-  type?: 'text' | 'date' | 'password'
+  type?: 'text' | 'date' | 'time' | 'password'
   hint?: string
   error?: string
   /** Stands next to the field, like a button that belongs to it. */
@@ -22,7 +22,7 @@ interface TextFieldProps extends Pick<
   ref?: Ref<HTMLInputElement>
 }
 
-/** One line of text or a date on paper. */
+/** One line of text, a date or a time on paper. */
 export function TextField({
   label,
   value,

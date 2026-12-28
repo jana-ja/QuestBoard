@@ -111,7 +111,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 |---|---|---|
 | O-1 | Anmeldung mit Benutzername und Passwort; Abmelden, auch "von allen Geräten". | Muss |
 | O-2 | Konten werden per Kommandozeilenbefehl auf dem Server angelegt; Passwort-Reset ebenfalls per Kommandozeile. | Muss |
-| O-3 | Profil mit Zeitzone, Tagesbeginn und Wochenbeginn. | Soll (Zeitzone: Muss) |
+| O-3 | Profil mit Zeitzone und Tagesbeginn. Der Wochenbeginn kommt mit der ersten Funktion, die ihn braucht. | Soll (Zeitzone: Muss) |
 | O-4 | Onboarding als kleine Quests, mit Auswahl aus einem Startpaket. | Soll |
 | O-5 | Export aller eigenen Daten als JSON. | Kann |
 

@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -43,6 +43,35 @@ def test_start_and_end_of_a_day(day: date) -> None:
     assert start.astimezone(BERLIN.time_zone).time() == time(4, 0)
     assert BERLIN.day_of(start) == day
     assert BERLIN.day_of(end) == add(day, span(1, "days"))
+
+
+@pytest.mark.parametrize("hour", range(24))
+@pytest.mark.parametrize(
+    ("time_zone", "day_start"),
+    [
+        ("Pacific/Kiritimati", time(0, 0)),
+        ("Asia/Tokyo", time(4, 0)),
+        ("Europe/Berlin", time(12, 0)),
+        ("Europe/Berlin", time(0, 0)),
+        ("America/Los_Angeles", time(4, 0)),
+    ],
+)
+def test_changed_calendar_has_no_gaps(
+    hour: int, time_zone: str, day_start: time
+) -> None:
+    now = datetime(2027, 1, 5, hour, 30, tzinfo=UTC)
+    calendar = BERLIN.changed(ZoneInfo(time_zone), day_start, now)
+    today = calendar.day_of(now)
+
+    assert today - BERLIN.day_of(now) in (timedelta(0), timedelta(days=1))
+    # What was done just before keeps its day.
+    earlier = now - timedelta(seconds=1)
+    assert calendar.day_of(earlier) == BERLIN.day_of(earlier)
+    for day in (today + timedelta(days=n) for n in range(4)):
+        start, end = calendar.start_of(day), calendar.end_of(day)
+        assert start < end
+        assert calendar.day_of(start) == day
+        assert calendar.day_of(end - timedelta(microseconds=1)) == day
 
 
 @pytest.mark.parametrize(
