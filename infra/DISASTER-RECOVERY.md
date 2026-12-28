@@ -6,7 +6,7 @@ Vom leeren Ubuntu 24.04 bis zur laufenden App mit deinen Quests. Ist nur die Dat
 **Ruhe bewahren:** Die Backups liegen nicht auf dem Server. Der Bucket löscht sie erst nach Wochen, du hast also Zeit.
 
 Stand 28.12.2026: Die Grundeinrichtung (Schritt 2) ist in einem Ubuntu-Container ausprobiert, soweit das dort
-geht (nicht: Firewall, Swap einschalten, Neustart). Die Wiederherstellung der Datenbank ist geübt. Am Stück auf
+geht (nicht: Firewall, Swap einschalten, Neustart), und mit dem echten Server abgeglichen. Die Wiederherstellung der Datenbank ist geübt. Am Stück auf
 einem echten neuen Server lief diese Anleitung noch nicht.
 
 ## Was woher kommt
@@ -49,6 +49,9 @@ ssh-keygen -R 217.154.117.3
 apt update && apt upgrade -y && apt install -y docker.io docker-compose-v2 git age ufw unattended-upgrades
 ```
 
+Auf dem Server von 2026 läuft ein neueres Docker, vermutlich aus den Paketquellen von Docker selbst. Das aus Ubuntu
+reicht auch und bekommt seine Updates automatisch mit.
+
 **Swap**, weil der Server nur etwa 850 MB Arbeitsspeicher hat:
 
 ```bash
@@ -77,10 +80,11 @@ printf 'PermitRootLogin no\nPasswordAuthentication no\n' > /etc/ssh/sshd_config.
 **Firewall**
 
 ```bash
-ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443 && ufw enable
+ufw allow 22/tcp && ufw enable
 ```
 
-Hat der Anbieter eine eigene Firewall, dort dieselben Ports öffnen. Ab hier als `jana` weiterarbeiten.
+Für 80 und 443 braucht `ufw` keine Regel: Ports, die Docker veröffentlicht, gehen an `ufw` vorbei. Hat der
+Anbieter eine eigene Firewall, dort 22, 80 und 443 öffnen. Ab hier als `jana` weiterarbeiten.
 
 ## 3. Edge-Proxy
 
