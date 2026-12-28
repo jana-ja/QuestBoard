@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import { request } from '../api/request'
 import { useBoard } from '../board/useBoard'
-import { Button } from '../design/Button'
 import { Options } from '../design/Options'
 import {
   bindingsFor,
@@ -56,6 +55,7 @@ export function EditQuest({ quest, onClose }: { quest: Quest; onClose: () => voi
       draft={draft}
       onChange={change}
       onSubmit={() => save.mutate(draft)}
+      onCancel={onClose}
       submitLabel={t('edit.save')}
       busy={save.isPending}
       error={save.error}
@@ -87,10 +87,6 @@ export function EditQuest({ quest, onClose }: { quest: Quest; onClose: () => voi
           />
         </>
       }
-    >
-      <Button quiet onClick={onClose}>
-        {t('create.cancel')}
-      </Button>
-    </QuestForm>
+    />
   )
 }

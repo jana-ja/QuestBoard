@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api } from '../api/client'
 import { request } from '../api/request'
 import { useBoard } from '../board/useBoard'
+import { Actions } from '../design/Actions'
 import { Button } from '../design/Button'
 import { Question } from '../design/Question'
 import {
@@ -57,17 +58,10 @@ export function QuestWizard({ onClose }: { onClose: () => void }) {
     setSteps(steps.slice(0, -1))
   }
 
-  const buttons = (
-    <>
-      {steps.length > 1 && (
-        <Button quiet icon="back" disabled={create.isPending} onClick={back}>
-          {t('create.back')}
-        </Button>
-      )}
-      <Button quiet onClick={onClose}>
-        {t('create.cancel')}
-      </Button>
-    </>
+  const backButton = steps.length > 1 && (
+    <Button bare icon="previous" disabled={create.isPending} onClick={back}>
+      {t('create.back')}
+    </Button>
   )
 
   if (step === 'details') {
@@ -84,12 +78,12 @@ export function QuestWizard({ onClose }: { onClose: () => void }) {
           draft={draft}
           onChange={change}
           onSubmit={() => create.mutate(draft)}
+          onCancel={onClose}
           submitLabel={t('create.save')}
           busy={create.isPending}
           error={create.error}
-        >
-          {buttons}
-        </QuestForm>
+          back={backButton}
+        />
       </>
     )
   }
@@ -140,7 +134,14 @@ export function QuestWizard({ onClose }: { onClose: () => void }) {
           onAnswer={(binding) => next({ binding }, 'details')}
         />
       )}
-      <div className={styles.actions}>{buttons}</div>
+      {backButton}
+      <Actions>
+        <Button quiet onClick={onClose}>
+          {t('create.cancel')}
+        </Button>
+        {/* Already there, so that nothing moves later and the goal is in sight. */}
+        <Button disabled>{t('create.save')}</Button>
+      </Actions>
     </>
   )
 }

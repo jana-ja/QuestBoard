@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../api/request'
+import { Actions } from '../design/Actions'
 import { AmountField } from '../design/AmountField'
 import { Button } from '../design/Button'
 import { Notice } from '../design/Notice'
@@ -22,13 +23,14 @@ interface QuestFormProps {
   draft: Draft
   onChange: (changes: Partial<Draft>) => void
   onSubmit: () => void
+  onCancel: () => void
   submitLabel: string
   busy: boolean
   error: Error | null
   /** Fields for the answers, if they were not asked before. */
   answers?: ReactNode
-  /** More buttons next to the one that saves. */
-  children?: ReactNode
+  /** The button that leads one step back, if there is one. */
+  back?: ReactNode
 }
 
 /** All details of a quest, as far as they fit to its side, recurrence and binding. */
@@ -36,11 +38,12 @@ export function QuestForm({
   draft,
   onChange,
   onSubmit,
+  onCancel,
   submitLabel,
   busy,
   error,
   answers,
-  children,
+  back,
 }: QuestFormProps) {
   const { t } = useTranslation(['texts', 'errors'])
   const form = useRef<HTMLFormElement>(null)
@@ -132,13 +135,16 @@ export function QuestForm({
       {date('binding_from')}
       {date('due_date', t('form.due_date_hint'))}
       {date('visible_from', t('form.visible_from_hint'))}
+      {back}
       <Notice inPlace>{elsewhere}</Notice>
-      <div className={styles.actions}>
+      <Actions>
+        <Button quiet onClick={onCancel}>
+          {t('create.cancel')}
+        </Button>
         <Button submit disabled={busy}>
           {submitLabel}
         </Button>
-        {children}
-      </div>
+      </Actions>
     </form>
   )
 }

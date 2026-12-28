@@ -24,7 +24,7 @@ export function Notice({ inPlace = false, children }: NoticeProps) {
   }, [inPlace, isShown])
 
   return (
-    <div role="status" className={inPlace ? undefined : styles.overlay}>
+    <div role="status" className={inPlace ? styles.inPlace : styles.overlay}>
       {isShown && (
         <div ref={strip} className={styles.notice}>
           {children}

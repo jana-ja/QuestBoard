@@ -10,6 +10,8 @@ interface ButtonProps {
   icon?: IconName
   /** For everything that is not the main thing to do. */
   quiet?: boolean
+  /** Only text, even quieter. For moving around inside of a dialog. */
+  bare?: boolean
   /** As wide as the paper it is on. */
   wide?: boolean
   /** Not on paper, but directly on the wood. */
@@ -29,6 +31,7 @@ export function Button({
   children,
   icon,
   quiet = false,
+  bare = false,
   wide = false,
   onWood = false,
   submit = false,
@@ -36,7 +39,13 @@ export function Button({
   label,
   checked,
 }: ButtonProps) {
-  const classes = [styles.button, quiet && styles.quiet, wide && styles.wide, onWood && styles.onWood]
+  const classes = [
+    styles.button,
+    quiet && styles.quiet,
+    bare && styles.bare,
+    wide && styles.wide,
+    onWood && styles.onWood,
+  ]
   return (
     <button
       type={submit ? 'submit' : 'button'}
