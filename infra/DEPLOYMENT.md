@@ -484,6 +484,31 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 | Actions: `Permission denied (publickey)` | Schlüssel in `authorized_keys` oder `DEPLOY_SSH_KEY` prüfen |
 | Compose will bauen | `COMPOSE_FILE` fehlt in `.env` |
 
+## Uptime-Check
+
+Better Stack ruft alle 3 Minuten von außen `/api/health` auf und schickt eine Mail, wenn keine 2XX-Antwort kommt,
+und noch eine, wenn die App zurück ist. Geprüft wird der ganze Weg: DNS, HTTPS, Edge-Proxy, Caddy, API, Datenbank.
+Nicht geprüft wird, ob die Startseite lädt.
+
+| Einstellung | Wert | Warum |
+|---|---|---|
+| Alert us when | URL becomes unavailable | Alarm bei `502` (API weg) und `503` (Datenbank weg) |
+| HTTP method | `GET` | `HEAD` lehnt der Endpunkt ab |
+| Confirmation period | 1 Minute | Ein Deployment unterbricht die Seite einige Sekunden, das soll keinen Alarm geben |
+| Recovery period | 3 Minuten | So lange muss die App laufen, bis der Ausfall als behoben gilt |
+
+**Probealarm am 28.12.2026** (#110):
+
+| Zeit | Was |
+|---|---|
+| 22:52 | API gestoppt, Better Stack bemerkt den Ausfall noch in derselben Minute |
+| 23:00 | Mail zum Ausfall, nach 8 Minuten |
+| 23:01 | API gestartet |
+| 23:05 | Mail zur Rückkehr, nach 4 Minuten |
+
+Kommt eine Mail: zuerst `/api/health` im Browser öffnen, dann in der Tabelle "Wenn etwas nicht geht" nachsehen.
+Das Backup überwacht Healthchecks.io, siehe [BACKUP.md](BACKUP.md).
+
 ## Backup
 
 Einrichten, prüfen und wiederherstellen: [BACKUP.md](BACKUP.md).

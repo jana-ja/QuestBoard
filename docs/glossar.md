@@ -154,6 +154,9 @@ Die Änderung am Dateisystem, die eine Anweisung im Dockerfile bewirkt; ein Imag
 **Lifecycle-Regel**
 Eine Regel im Objektspeicher, nach der er Dateien ab einem bestimmten Alter selbst ausblendet oder löscht. Im Projekt: räumt alte Backups weg, weil der Server das nicht darf.
 
+**Liveness und Readiness**
+Zwei Fragen an einen Dienst: Läuft der Prozess (Liveness), und kann er wirklich arbeiten (Readiness)? Im Projekt: `/api/health` fragt auch die Datenbank ab, prüft also Readiness, und antwortet ohne Datenbank mit `503`.
+
 **Loopback**
 Eine virtuelle Netzwerkschnittstelle (`lo`, Adresse `127.0.0.1`), über die ein System nur mit sich selbst spricht. Jeder Container hat sein eigenes Loopback – lauscht die API dort, ist sie von außen nicht erreichbar (Kaputt-mach-Übung zu #19: `--host 0.0.0.0` in `backend/Dockerfile`).
 
@@ -186,6 +189,9 @@ Startet auf Linux Programme nach Zeitplan, wie Cron, kann aber verpasste Läufe 
 
 **TLS-Terminierung**
 Der Reverse Proxy nimmt die verschlüsselte HTTPS-Verbindung an und spricht dahinter unverschlüsseltes HTTP mit den Diensten. Im Projekt sobald Server und Domain da sind: Caddy hält das Zertifikat; die API im internen Docker-Netz braucht keins.
+
+**Uptime-Check**
+Ein Dienst außerhalb des eigenen Servers ruft regelmäßig eine Adresse auf und alarmiert, wenn keine gute Antwort kommt. Von außen, weil ein ausgefallener Server sich nicht selbst melden kann. Im Projekt: Better Stack prüft `/api/health` und wartet nach einem Fehler eine Minute (**Confirmation Period**), damit ein Deployment keinen Alarm auslöst.
 
 **Volume**
 Ein von Docker verwalteter Speicherort, der Daten über das Löschen eines Containers hinaus erhält. Im Projekt: `quest_board_db_data` für die Datenbank; `docker compose down -v` löscht ihn.
