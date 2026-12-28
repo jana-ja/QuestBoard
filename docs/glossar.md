@@ -118,6 +118,9 @@ Ein Image für eine andere Prozessor-Architektur bauen als die des eigenen Rechn
 **Dead Man's Switch**
 Ein Alarm, der auslöst, wenn eine erwartete Meldung ausbleibt, statt bei einem Fehler. So fällt auch auf, wenn das überwachte System gar nicht mehr läuft. Im Projekt: `backup.sh` meldet jeden Erfolg an Healthchecks.io.
 
+**Disaster Recovery**
+Der Plan, wie man nach einem Totalausfall wieder zu einem laufenden System kommt: was woher kommt und in welcher Reihenfolge. Im Projekt: `infra/DISASTER-RECOVERY.md`.
+
 **Docker Compose**
 Beschreibt mehrere Container, ihre Netzwerke und Volumes in einer Datei und startet sie gemeinsam. Im Projekt: `infra/compose.yaml`.
 
@@ -173,7 +176,7 @@ Verbindet einen Port des Hosts mit einem Port im Container, z. B. `127.0.0.1:543
 Ein Server, der Anfragen von außen annimmt und an die passenden Dienste dahinter weiterleitet – oft auch für HTTPS zuständig. Er steht vor dem Server und handelt in dessen Namen; ein **Forward Proxy** steht dagegen vor dem Client und handelt in dessen Namen, z. B. ein Firmen-Proxy fürs Surfen. Im Projekt: Caddy (`/` → Frontend, `/api` → API) und lokal der Vite-Dev-Server-Proxy.
 
 **RPO und RTO**
-RPO (Recovery Point Objective) sagt, wie viele Daten höchstens verloren gehen dürfen, RTO (Recovery Time Objective), wie lange die Wiederherstellung dauern darf. Im Projekt: RPO etwa ein Tag, weil das Backup täglich läuft; die Dauer messen wir in #109.
+RPO (Recovery Point Objective) sagt, wie viele Daten höchstens verloren gehen dürfen, RTO (Recovery Time Objective), wie lange die Wiederherstellung dauern darf. Im Projekt: RPO etwa ein Tag, weil das Backup täglich läuft; RTO für die Datenbank etwa 4 Minuten, gemessen in #109.
 
 **Secret**
 Ein vertraulicher Wert wie ein Passwort oder Schlüssel. Gehört nie ins Repository; im Projekt in `infra/.env`, später in GitHub Actions Secrets und auf dem Server.

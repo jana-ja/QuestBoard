@@ -487,3 +487,4 @@ Die Spalte `available` zeigt, wie viel Arbeitsspeicher noch Luft ist.
 ## Backup
 
 Einrichten, prüfen und wiederherstellen: [BACKUP.md](BACKUP.md).
+Der ganze Server ist weg: [DISASTER-RECOVERY.md](DISASTER-RECOVERY.md).
