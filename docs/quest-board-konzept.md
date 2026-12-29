@@ -328,6 +328,8 @@ Danach folgt ein Formular mit den vorausgefüllten Antworten und den restlichen 
 
 Nur der Name wird eingegeben. Default: **Side Quest, Work, einmalig, nicht verbindlich, Größe M**. Details können später ergänzt werden.
 
+Mit dem Haken **"Direkt ins Logbuch"** ist die Quest sofort angenommen. Sie bleibt eine Side Quest, belegt keinen Platz auf dem Board und geht beim Zurücklegen in den Pool. Der Haken ist beim Öffnen aus und bleibt danach so, wie man ihn setzt, bis der Dialog geschlossen wird: So lassen sich mehrere Ideen nacheinander ins Logbuch legen.
+
 Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 
 ---

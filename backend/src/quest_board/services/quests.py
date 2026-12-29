@@ -22,7 +22,7 @@ from quest_board.domain.appearance import (
     due_at,
 )
 from quest_board.domain.calendar import Anchor, UserCalendar
-from quest_board.domain.errors import NotFoundError
+from quest_board.domain.errors import NotFoundError, RuleError
 from quest_board.domain.instances import OPEN, Origin, Status
 from quest_board.domain.quests import Fixed, Once, Quest, QuestDetails
 from quest_board.services.pool import slots_used
@@ -48,10 +48,13 @@ async def create_quest(
     details: QuestDetails,
     now: datetime,
     settings: PoolSettings,
+    *,
+    into_logbook: bool = False,
 ) -> QuestState:
     """Saves the quest and, if it is due right away, its first instance.
 
-    A quest for the pool goes on the board at once as long as there is room today.
+    A quest for the pool goes on the board at once as long as there is room today, or
+    straight into the logbook, where it needs no room on the board.
     """
     # One after the other, so two new quests never take the same last slot.
     await session.execute(
@@ -60,7 +63,9 @@ async def create_quest(
     row, instance = await add_quest(session, user, details, now)
     quest = read_quest(row)
     today = calendar_of(user).day_of(now)
-    if (
+    if into_logbook:
+        instance = _accept_new(session, row, instance, now, calendar_of(user))
+    elif (
         instance is None
         and is_in_pool(quest, None, today)
         and await slots_used(session, user, today) < settings.slots
@@ -72,6 +77,26 @@ async def create_quest(
     # Both or none: quest and instance are one transaction.
     await session.commit()
     return state
+
+
+def _accept_new(
+    session: AsyncSession,
+    row: QuestRow,
+    instance: QuestInstanceRow | None,
+    now: datetime,
+    calendar: UserCalendar,
+) -> QuestInstanceRow:
+    if instance and instance.status is Status.ACCEPTED:
+        return instance  # a main quest is there by itself
+    open_status = instance.status if instance else None
+    if not can_accept(read_quest(row), open_status, None, calendar.day_of(now)):
+        raise RuleError("quest.not_available")
+    if instance is None:
+        instance = build_offer(row, now, calendar)
+        session.add(instance)
+    # Shown and accepted in the same moment: that way it uses no slot, see slots_used.
+    accept(instance, now, Origin.BOARD)
+    return instance
 
 
 async def add_quest(

@@ -301,7 +301,7 @@
           "quests"
         ],
         "summary": "Create Quest",
-        "description": "Forbidden combinations are answered with 422, `type` holds the code, for example\n`quest.from_requires_work`.",
+        "description": "Forbidden combinations are answered with 422, `type` holds the code, for example\n`quest.from_requires_work`. With `accept` the quest is in the logbook right away. If\nthat is not possible today, nothing is created.",
         "operationId": "create_quest_api_quests_post",
         "requestBody": {
           "content": {
@@ -350,6 +350,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvalidQuestResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`quest.not_available`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1608,6 +1618,11 @@
               }
             ],
             "title": "Due Date"
+          },
+          "accept": {
+            "type": "boolean",
+            "title": "Accept",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -1615,8 +1630,7 @@
         "required": [
           "name"
         ],
-        "title": "CreateQuestRequest",
-        "description": "With only a name it is a one-time, medium-sized side quest for work."
+        "title": "CreateQuestRequest"
       },
       "ErrorCode": {
         "type": "string",
@@ -1884,7 +1898,7 @@
             "title": "Type"
           },
           "quest": {
-            "$ref": "#/components/schemas/CreateQuestRequest"
+            "$ref": "#/components/schemas/NewQuest"
           }
         },
         "type": "object",
@@ -2114,6 +2128,123 @@
           "username"
         ],
         "title": "MeResponse"
+      },
+      "NewQuest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "default": {
+              "type": "work"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "recurrence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Once"
+              },
+              {
+                "$ref": "#/components/schemas/Cooldown"
+              },
+              {
+                "$ref": "#/components/schemas/Fixed"
+              }
+            ],
+            "title": "Recurrence",
+            "default": {
+              "type": "once"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "cooldown": "#/components/schemas/Cooldown",
+                "fixed": "#/components/schemas/Fixed",
+                "once": "#/components/schemas/Once"
+              }
+            }
+          },
+          "binding": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotBinding"
+              },
+              {
+                "$ref": "#/components/schemas/Always"
+              },
+              {
+                "$ref": "#/components/schemas/From"
+              }
+            ],
+            "title": "Binding",
+            "default": {
+              "type": "none"
+            },
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "always": "#/components/schemas/Always",
+                "from": "#/components/schemas/From",
+                "none": "#/components/schemas/NotBinding"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size",
+            "default": "m"
+          },
+          "visible_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visible From"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "NewQuest",
+        "description": "With only a name it is a one-time, medium-sized side quest for work."
       },
       "NotBinding": {
         "properties": {

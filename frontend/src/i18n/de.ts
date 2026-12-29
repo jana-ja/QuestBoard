@@ -196,6 +196,7 @@ export const texts = {
   'idea.title': 'Neue Idee',
   'idea.name': 'Was hast du im Kopf?',
   'idea.hint': 'Wird eine einmalige Side Quest für Work, Größe M.',
+  'idea.accept': 'Direkt ins Logbuch',
   'idea.save': 'Festhalten',
   'idea.saved': '„{{name}}“ ist festgehalten.',
   'idea.close': 'Fertig',

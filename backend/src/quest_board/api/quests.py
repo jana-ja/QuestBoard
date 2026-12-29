@@ -18,7 +18,12 @@ router = APIRouter(
 )
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, responses=INVALID_QUEST)
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    responses=INVALID_QUEST
+    | documented(status.HTTP_409_CONFLICT, "quest.not_available"),
+)
 async def create_quest(
     request: CreateQuestRequest,
     session: SessionDep,
@@ -27,8 +32,11 @@ async def create_quest(
     settings: PoolSettingsDep,
 ) -> QuestResponse:
     """Forbidden combinations are answered with 422, `type` holds the code, for example
-    `quest.from_requires_work`."""
-    state = await quests.create_quest(session, user, request, now, settings)
+    `quest.from_requires_work`. With `accept` the quest is in the logbook right away. If
+    that is not possible today, nothing is created."""
+    state = await quests.create_quest(
+        session, user, request, now, settings, into_logbook=request.accept
+    )
     return QuestResponse.of(state, quests.calendar_of(user).day_of(now))
 
 
