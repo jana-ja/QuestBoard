@@ -7,6 +7,7 @@ import { useBoard } from '../board/useBoard'
 import { Actions } from '../design/Actions'
 import { Button } from '../design/Button'
 import { Question } from '../design/Question'
+import { useUnsavedInput } from '../design/unsavedInput'
 import {
   bindingsFor,
   EMPTY_DRAFT,
@@ -36,6 +37,8 @@ export function QuestWizard({ onClose }: { onClose: () => void }) {
   // A fixed schedule usually starts today, and only the API knows which day that is.
   const today = useBoard().data?.today ?? ''
   const draft: Draft = { ...EMPTY_DRAFT, anchor: today, ...changes }
+
+  useUnsavedInput(Object.keys(changes).length > 0)
 
   const change = (more: Partial<Draft>) => setChanges((before) => ({ ...before, ...more }))
   const next = (answer: Partial<Draft>, following: Step) => {

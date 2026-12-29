@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import { request } from '../api/request'
 import { useBoard } from '../board/useBoard'
 import { Options } from '../design/Options'
+import { useUnsavedInput } from '../design/unsavedInput'
 import {
   bindingsFor,
   draftOf,
@@ -29,6 +30,8 @@ export function EditQuest({ quest, onClose }: { quest: Quest; onClose: () => voi
   const today = useBoard().data?.today ?? ''
   const [changes, setChanges] = useState<Partial<Draft>>({})
   const draft: Draft = { ...EMPTY_DRAFT, anchor: today, ...draftOf(quest), ...changes }
+
+  useUnsavedInput(Object.keys(changes).length > 0)
 
   const change = (more: Partial<Draft>) => setChanges((before) => ({ ...before, ...more }))
   const answer = (answers: Parameters<typeof withAnswers>[1]) =>

@@ -138,7 +138,8 @@ export interface paths {
         /**
          * Create Quest
          * @description Forbidden combinations are answered with 422, `type` holds the code, for example
-         *     `quest.from_requires_work`.
+         *     `quest.from_requires_work`. With `accept` the quest is in the logbook right away. If
+         *     that is not possible today, nothing is created.
          */
         post: operations["create_quest_api_quests_post"];
         delete?: never;
@@ -425,10 +426,7 @@ export interface components {
             after: components["schemas"]["Timespan"];
             due_within?: components["schemas"]["Timespan"] | null;
         };
-        /**
-         * CreateQuestRequest
-         * @description With only a name it is a one-time, medium-sized side quest for work.
-         */
+        /** CreateQuestRequest */
         CreateQuestRequest: {
             /** Name */
             name: string;
@@ -459,6 +457,11 @@ export interface components {
             visible_from?: string | null;
             /** Due Date */
             due_date?: string | null;
+            /**
+             * Accept
+             * @default false
+             */
+            accept?: boolean;
         };
         /** @enum {string} */
         ErrorCode: "auth.foreign_origin" | "auth.signed_out" | "auth.too_many_attempts" | "auth.wrong_credentials" | "health.database_unavailable" | "instance.done_on_another_day" | "instance.not_accepted" | "instance.not_done" | "instance.not_found" | "instance.not_offered" | "quest.already_accepted" | "quest.already_done" | "quest.already_open" | "quest.cannot_return_main" | "quest.deleted" | "quest.not_available" | "quest.not_found";
@@ -572,7 +575,7 @@ export interface components {
              * @enum {string}
              */
             type: "new";
-            quest: components["schemas"]["CreateQuestRequest"];
+            quest: components["schemas"]["NewQuest"];
         };
         /** @constant */
         LogRuleCode: "log.day_out_of_range";
@@ -645,6 +648,41 @@ export interface components {
         MeResponse: {
             /** Username */
             username: string;
+        };
+        /**
+         * NewQuest
+         * @description With only a name it is a one-time, medium-sized side quest for work.
+         */
+        NewQuest: {
+            /** Name */
+            name: string;
+            /**
+             * Side
+             * @default {
+             *       "type": "work"
+             *     }
+             */
+            side?: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            /**
+             * Recurrence
+             * @default {
+             *       "type": "once"
+             *     }
+             */
+            recurrence?: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /**
+             * Binding
+             * @default {
+             *       "type": "none"
+             *     }
+             */
+            binding?: components["schemas"]["NotBinding"] | components["schemas"]["Always"] | components["schemas"]["From"];
+            /** @default m */
+            size?: components["schemas"]["Size"];
+            /** Visible From */
+            visible_from?: string | null;
+            /** Due Date */
+            due_date?: string | null;
         };
         /** NotBinding */
         NotBinding: {
@@ -1093,6 +1131,15 @@ export interface operations {
             };
             /** @description `auth.foreign_origin` */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `quest.not_available` */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

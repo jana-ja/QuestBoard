@@ -61,7 +61,10 @@ for (const view of ['/board', '/logbook']) {
     await dialog(page, 'Neue Idee').getByRole('button', { name: 'Festhalten' }).click()
     await expect(dialog(page, 'Neue Idee')).toContainText('„Glas wegbringen“ ist festgehalten.')
     await expect(field).toBeFocused()
-    expect(created).toEqual([{ name: 'Keller aufräumen' }, { name: 'Glas wegbringen' }])
+    expect(created).toEqual([
+      { name: 'Keller aufräumen', accept: false },
+      { name: 'Glas wegbringen', accept: false },
+    ])
 
     await page.getByRole('button', { name: 'Fertig' }).click()
     await expect(dialog(page, 'Neue Idee')).toBeHidden()
@@ -83,6 +86,41 @@ test('a new idea shows up on the board at once', async ({ page, api }) => {
 
   await expect(dialog(page, 'Neue Idee')).toBeHidden()
   await expect(page.getByRole('listitem').filter({ hasText: 'Keller' })).toBeVisible()
+})
+
+test('ideas go straight into the logbook until the check mark is removed', async ({ page, api }) => {
+  const created = await api.quests([])
+  await page.goto('/logbook')
+  await page.getByRole('button', { name: 'Neue Idee' }).click()
+  const idea = dialog(page, 'Neue Idee')
+  const field = page.getByLabel('Was hast du im Kopf?')
+  const accept = page.getByRole('checkbox', { name: 'Direkt ins Logbuch' })
+  await expect(accept).not.toBeChecked()
+
+  await accept.check()
+  await api.logbook({ open: [logbookEntry({ name: 'Keller' })] })
+  for (const name of ['Keller', 'Glas']) {
+    await field.fill(name)
+    await page.keyboard.press('Enter')
+    await expect(idea).toContainText(`„${name}“ liegt jetzt im Logbuch.`)
+    await expect(accept).toBeChecked()
+  }
+  await accept.uncheck()
+  await expect(idea).toContainText('„Glas“ liegt jetzt im Logbuch.') // still true
+  await field.fill('Drachen')
+  await page.keyboard.press('Enter')
+  await expect(idea).toContainText('„Drachen“ ist festgehalten.')
+  expect(created).toEqual([
+    { name: 'Keller', accept: true },
+    { name: 'Glas', accept: true },
+    { name: 'Drachen', accept: false },
+  ])
+
+  await accept.check()
+  await page.getByRole('button', { name: 'Fertig' }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Keller' })).toBeVisible()
+  await page.getByRole('button', { name: 'Neue Idee' }).click()
+  await expect(accept).not.toBeChecked()
 })
 
 test('an idea is not lost if saving fails, and an empty one is not sent', async ({ page, api }) => {

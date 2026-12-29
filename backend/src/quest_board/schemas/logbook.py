@@ -9,7 +9,7 @@ from quest_board.domain.appearance import is_main
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.instances import ReturnedTo, Undo
 from quest_board.domain.quests import Side, Size
-from quest_board.schemas.quest import CreateQuestRequest
+from quest_board.schemas.quest import NewQuest
 from quest_board.services.logbook import Entry, Logbook, undo_for
 
 
@@ -106,7 +106,7 @@ class LogExistingQuest(_LogRequest):
 
 class LogNewQuest(_LogRequest):
     type: Literal["new"]
-    quest: CreateQuestRequest
+    quest: NewQuest
 
 
 LogAfterwardsRequest = Annotated[

@@ -328,6 +328,8 @@ Danach folgt ein Formular mit den vorausgefüllten Antworten und den restlichen 
 
 Nur der Name wird eingegeben. Default: **Side Quest, Work, einmalig, nicht verbindlich, Größe M**. Details können später ergänzt werden.
 
+Mit dem Haken **"Direkt ins Logbuch"** ist die Quest sofort angenommen. Sie bleibt eine Side Quest, belegt keinen Platz auf dem Board und geht beim Zurücklegen in den Pool. Der Haken ist beim Öffnen aus und bleibt danach so, wie man ihn setzt, bis der Dialog geschlossen wird: So lassen sich mehrere Ideen nacheinander ins Logbuch legen.
+
 Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 
 ---
@@ -418,6 +420,8 @@ Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für 
 - Ganz rechts steht die Hauptaktion, direkt links daneben der Knopf, der den Dialog ohne sie verlässt ("Abbrechen", "Fertig", "Behalten").
 - Ist die Hauptaktion noch nicht möglich, ist sie ausgegraut statt versteckt. So springt nichts, und man sieht, worauf der Dialog hinausläuft.
 - In die Reihe gehört nur, was speichert oder den Dialog schließt. "Zurück" führt nur einen Schritt zurück und steht deshalb darüber, als Text ohne Rahmen.
+
+**Ein Tipp neben den Dialog** schließt ihn nur, solange nichts verloren geht. Ist etwas eingegeben, gewählt oder geändert, passiert nichts, dann führt der Knopf hinaus. Beim Löschen bedeutet der Tipp daneben "Behalten". Es zählt nur ein Tipp oder Klick, der außerhalb beginnt und endet: Wer Text markiert und dabei über den Rand gerät, schließt nichts.
 
 **Login-Seite:** ein angepinnter Bogen auf dem Holz, darüber der Name der App. Die Begrüßung ist verspielt ("Halt! Wer da?"), Knöpfe und Fehlermeldungen sind sachlich. Sie erscheint anstelle der gewünschten Ansicht, danach geht es dort weiter. Endet die Sitzung, sagt sie das, und auch, wenn dadurch eine Änderung nicht gespeichert wurde. Groß- und Kleinschreibung ist beim Namen egal.
 
