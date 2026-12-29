@@ -23,6 +23,14 @@ html {
   scroll-padding-bottom: var(--notice-space);
   color-scheme: light;
   background: var(--wood-color);
+  /* Keeps the room of the scrollbar, so nothing moves when a dialog hides it. */
+  scrollbar-gutter: stable;
+}
+
+/* While a dialog is open, the page behind it stays where it is. Some iPhones ignore this,
+   for them see also Dialog.module.css. */
+html:has(dialog:modal) {
+  overflow: hidden;
 }
 
 body {
