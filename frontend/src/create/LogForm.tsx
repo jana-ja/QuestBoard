@@ -9,6 +9,7 @@ import { Choice } from '../design/Choice'
 import { Notice } from '../design/Notice'
 import { SelectField } from '../design/SelectField'
 import { TextField } from '../design/TextField'
+import { useUnsavedInput } from '../design/unsavedInput'
 import { Facts, FunKindFact, SideFact } from '../quest/facts'
 import { NAME_LENGTH } from '../quest/nameLength'
 import { useQuests, type Quest } from '../quest/useQuests'
@@ -63,6 +64,7 @@ export function LogForm({ onClose }: { onClose: () => void }) {
   const name = text.trim()
   const picked = inView(lastPicked, text)
   const canLog = picked !== null && day.value !== '' && !log.isPending
+  useUnsavedInput(name !== '' || picked !== null || day.isPicked)
   const dayRefused = isDayRefused(log.error)
 
   const submit = () => {

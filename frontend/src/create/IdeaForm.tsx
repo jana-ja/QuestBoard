@@ -8,6 +8,7 @@ import { Button } from '../design/Button'
 import { Checkbox } from '../design/Checkbox'
 import { Notice } from '../design/Notice'
 import { TextField } from '../design/TextField'
+import { useUnsavedInput } from '../design/unsavedInput'
 import { NAME_LENGTH } from '../quest/nameLength'
 import { ProblemText } from '../state/ProblemText'
 import { useRefresh } from '../state/useRefresh'
@@ -32,6 +33,9 @@ export function IdeaForm({ onClose }: { onClose: () => void }) {
       void refresh() // the next idea does not have to wait for this
     },
   })
+
+  // The check mark counts until an idea was saved with it.
+  useUnsavedInput(name.trim() !== '' || accept !== (save.variables?.accept ?? false))
 
   return (
     <form

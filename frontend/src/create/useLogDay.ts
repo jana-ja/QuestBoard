@@ -30,6 +30,8 @@ export function useLogDay() {
     /** Empty until the server has answered. */
     value,
     pick,
+    /** By the user, and not just the default. */
+    isPicked: picked !== null,
     options: days.map((day, daysAgo) => ({ value: day, label: label(day, daysAgo) })),
     /** The chosen day in the middle of a sentence. */
     inText: value && (inText[days.indexOf(value)] ?? formatDay(value)),
