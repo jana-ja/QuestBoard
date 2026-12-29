@@ -20,6 +20,13 @@
   background: transparent;
 }
 
+.bare {
+  padding: 0;
+  color: var(--button-color);
+  background: transparent;
+  border-color: transparent;
+}
+
 .wide {
   width: 100%;
 }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { api } from '../api/client'
 import { request } from '../api/request'
+import { Actions } from '../design/Actions'
 import { Button } from '../design/Button'
 import { Notice } from '../design/Notice'
 import { TextField } from '../design/TextField'
@@ -48,14 +49,14 @@ export function IdeaForm({ onClose }: { onClose: () => void }) {
         readOnly={save.isPending}
       />
       <p className={styles.soft}>{t('idea.hint')}</p>
-      <div className={styles.actions}>
-        <Button submit disabled={!name.trim() || save.isPending}>
-          {t('idea.save')}
-        </Button>
+      <Actions>
         <Button quiet onClick={onClose}>
           {t('idea.close')}
         </Button>
-      </div>
+        <Button submit disabled={!name.trim() || save.isPending}>
+          {t('idea.save')}
+        </Button>
+      </Actions>
       <Notice inPlace>
         {save.isError ? (
           <ProblemText error={save.error} />

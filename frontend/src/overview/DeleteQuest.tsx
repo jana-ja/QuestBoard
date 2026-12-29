@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next'
 
 import { api } from '../api/client'
 import { request } from '../api/request'
+import { Actions } from '../design/Actions'
 import { Button } from '../design/Button'
 import { Notice } from '../design/Notice'
-import styles from '../quest/entry.module.css'
 import type { Quest } from '../quest/useQuests'
 import { useShowNews } from '../state/newsContext'
 import { ProblemText } from '../state/ProblemText'
@@ -32,7 +32,7 @@ export function DeleteQuest({ quest, onClose }: { quest: Quest; onClose: () => v
     <>
       <p>{t('delete.text', { name: quest.name })}</p>
       <Notice inPlace>{remove.isError && <ProblemText error={remove.error} />}</Notice>
-      <div className={styles.actions}>
+      <Actions>
         {/* First, so that it has the focus and Enter does no harm. */}
         <Button quiet onClick={onClose}>
           {t('delete.keep')}
@@ -40,7 +40,7 @@ export function DeleteQuest({ quest, onClose }: { quest: Quest; onClose: () => v
         <Button disabled={remove.isPending} onClick={() => remove.mutate(quest)}>
           {t('delete.confirm')}
         </Button>
-      </div>
+      </Actions>
     </>
   )
 }

@@ -8,6 +8,11 @@
   margin: 0 auto;
 }
 
+/* Without a message it takes no room, not even a gap, but screen readers still know it. */
+.inPlace:empty {
+  position: absolute;
+}
+
 .notice {
   display: flex;
   flex-wrap: wrap;
