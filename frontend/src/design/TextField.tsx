@@ -7,7 +7,7 @@ type InputProps = InputHTMLAttributes<HTMLInputElement>
 
 interface TextFieldProps extends Pick<
   InputProps,
-  'name' | 'autoComplete' | 'autoCapitalize' | 'spellCheck'
+  'name' | 'placeholder' | 'autoComplete' | 'autoCapitalize' | 'spellCheck'
 > {
   label: string
   value: string

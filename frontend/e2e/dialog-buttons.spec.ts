@@ -60,6 +60,21 @@ test('writing down an idea', async ({ page }) => {
   await expectRow(page.getByRole('dialog', { name: 'Neue Idee' }), 'Fertig', 'Festhalten')
 })
 
+test('logging: nothing moves while typing', async ({ page }) => {
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Nachtragen' })
+  await expect(dialog.getByRole('listitem')).toHaveCount(1)
+  await expectRow(dialog, 'Abbrechen', 'Nachtragen')
+  const { y } = await boxOf(dialog, 'Nachtragen')
+
+  for (const text of ['Kel', 'Ein ziemlich langer Name, der nicht in die Zeile passt']) {
+    await page.getByLabel('Was hast du erledigt?').fill(text)
+    await expect(dialog).toContainText(`„${text}“`)
+    expect((await boxOf(dialog, 'Nachtragen')).y).toBe(y)
+  }
+})
+
 for (const [open, title, leave, main] of [
   ['Bearbeiten', 'Quest bearbeiten', 'Abbrechen', 'Speichern'],
   ['Löschen', 'Quest löschen?', 'Behalten', 'Endgültig löschen'],

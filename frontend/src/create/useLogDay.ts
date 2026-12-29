@@ -12,23 +12,27 @@ const OUT_OF_RANGE = 'log.day_out_of_range'
 export function useLogDay() {
   const { t } = useTranslation()
   const [picked, pick] = useState<string | null>(null)
-  const { data } = useQuery({
+  const query = useQuery({
     queryKey: ['loggable-days'],
     queryFn: () => request(api.GET('/api/log-afterwards')),
   })
-  // Without an answer there is still today, that needs no date.
-  const days = data?.days ?? ['']
-  const value = picked !== null && days.includes(picked) ? picked : days[0]
+  const days = query.data?.days ?? []
+  // Today comes first. Usually it was yesterday: what is done today is ticked off in the
+  // logbook.
+  const value = picked !== null && days.includes(picked) ? picked : (days[1] ?? '')
 
   const label = (day: string, daysAgo: number) =>
     daysAgo === 0 ? t('log.today') : daysAgo === 1 ? t('log.yesterday') : formatDay(day)
+  const inText = [t('log.today_in_text'), t('log.yesterday_in_text')]
 
   return {
+    query,
+    /** Empty until the server has answered. */
     value,
     pick,
     options: days.map((day, daysAgo) => ({ value: day, label: label(day, daysAgo) })),
-    /** For the request: today is the default. */
-    body: value === days[0] ? {} : { done_on: value },
+    /** The chosen day in the middle of a sentence. */
+    inText: value && (inText[days.indexOf(value)] ?? formatDay(value)),
   }
 }
 
