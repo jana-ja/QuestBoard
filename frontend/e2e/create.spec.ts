@@ -4,6 +4,7 @@ import { boardEntry, expect, logbookEntry, quest, test, TODAY } from './fixtures
 
 const car = quest({ name: 'Auto waschen', can_accept: false }) // still in its cooldown
 const tea = quest({ name: 'Tee trinken', side: { type: 'fun', kind: 'rest' } })
+const YESTERDAY = '2026-12-26'
 const done = {
   can_return: false,
   completed_at: '2026-12-27T10:00:00Z',
@@ -22,6 +23,15 @@ async function twice(button: Locator) {
     element.click()
   })
 }
+
+/** Picks what was done, and only then logs it. */
+async function log(page: Page, name: string | RegExp) {
+  await dialog(page, 'Nachtragen').getByRole('radio', { name, exact: true }).check()
+  await saveButton(page).click()
+}
+
+const saveButton = (page: Page) =>
+  dialog(page, 'Nachtragen').getByRole('button', { name: 'Nachtragen' })
 
 function doneToday(page: Page) {
   return page.locator('section').filter({ has: page.getByRole('heading', { name: 'Heute erledigt' }) })
@@ -102,12 +112,12 @@ test('logs an existing quest, even in its cooldown, and takes it back', async ({
   await page.getByLabel('Was hast du erledigt?').fill('auto')
   await expect(dialog(page, 'Nachtragen').getByRole('listitem')).toHaveCount(1)
   await api.logbook({ done_today: [entry] })
-  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erledigt' }).click()
+  await log(page, /^Auto waschen/)
 
   await expect(dialog(page, 'Nachtragen')).toBeHidden()
   await expect(doneToday(page)).toContainText('Auto waschen')
-  await expect(page.getByRole('status')).toContainText('„Auto waschen“ ist nachgetragen.')
-  expect(logged).toEqual([{ type: 'existing', quest_id: car.id }])
+  await expect(page.getByRole('status')).toContainText('„Auto waschen“ ist für gestern nachgetragen.')
+  expect(logged).toEqual([{ type: 'existing', done_on: YESTERDAY, quest_id: car.id }])
 
   await api.logbook({})
   await page.getByRole('button', { name: 'Rückgängig' }).click()
@@ -128,12 +138,12 @@ for (const [button, side] of [
     await page.getByRole('button', { name: 'Nachtragen' }).click()
     await page.getByLabel('Was hast du erledigt?').fill(' Eis essen ')
     await expect(page.getByText('Keine deiner Quests passt dazu.')).toBeVisible()
-    await page.getByRole('button', { name: button, exact: true }).click()
+    await log(page, button)
 
     await expect(dialog(page, 'Nachtragen')).toBeHidden()
-    await expect(page.getByRole('status')).toContainText('„Eis essen“ ist nachgetragen.')
+    await expect(page.getByRole('status')).toContainText('„Eis essen“ ist für gestern nachgetragen.')
     expect(logged).toEqual([
-      { type: 'new', quest: { name: 'Eis essen', side: { type: side } } },
+      { type: 'new', done_on: YESTERDAY, quest: { name: 'Eis essen', side: { type: side } } },
     ])
   })
 }
@@ -143,7 +153,8 @@ test('a double click logs and saves only once', async ({ page, api }) => {
   const logged = await api.logAfterwards(logbookEntry({ name: 'Auto waschen', ...done }))
   await page.goto('/board')
   await page.getByRole('button', { name: 'Nachtragen' }).click()
-  await twice(page.getByRole('button', { name: 'Erledigt' }))
+  await dialog(page, 'Nachtragen').getByRole('radio', { name: /^Auto waschen/ }).check()
+  await twice(saveButton(page))
   await expect(dialog(page, 'Nachtragen')).toBeHidden()
   expect(logged).toHaveLength(1)
 
@@ -156,10 +167,11 @@ test('a double click logs and saves only once', async ({ page, api }) => {
 
 test('says why logging was refused', async ({ page, api }) => {
   await api.quests([tea])
-  await api.error('log-afterwards', 409, 'quest.already_done')
   await page.goto('/board')
   await page.getByRole('button', { name: 'Nachtragen' }).click()
-  await page.getByRole('button', { name: 'Erledigt' }).click()
+  await expect(dialog(page, 'Nachtragen').getByRole('listitem')).toHaveCount(1)
+  await api.error('log-afterwards', 409, 'quest.already_done')
+  await log(page, /^Tee trinken/)
 
   await expect(dialog(page, 'Nachtragen')).toContainText('Diese Quest ist schon erledigt.')
 })
@@ -176,10 +188,10 @@ test('there is only one strip of news, about the last action', async ({ page, ap
   await page.getByRole('button', { name: 'Abhaken' }).click()
   await expect(page.getByRole('status')).toContainText('„Steuer“ ist erledigt.')
   await page.getByRole('button', { name: 'Nachtragen' }).click()
-  await page.getByRole('button', { name: 'Erledigt' }).click()
+  await log(page, /^Tee trinken/)
 
   await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(1)
-  await expect(page.getByRole('status')).toContainText('„Tee trinken“ ist nachgetragen.')
+  await expect(page.getByRole('status')).toContainText('„Tee trinken“ ist für gestern nachgetragen.')
 })
 
 test('logs something for a day in the past, and takes it back from the logbook', async ({
@@ -200,13 +212,14 @@ test('logs something for a day in the past, and takes it back from the logbook',
   await page.getByRole('button', { name: 'Nachtragen' }).click()
   const day = page.getByLabel('Wann?')
   await expect(day.getByRole('option')).toHaveCount(8)
-  await expect(day.locator('option:checked')).toHaveText('Heute')
+  await expect(day.locator('option:checked')).toHaveText('Gestern')
 
   await day.selectOption('Freitag, 25. Dezember')
   await api.logbook({ done_today: [friday] })
-  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erledigt' }).click()
+  await log(page, /^Auto waschen/)
 
   await expect(dialog(page, 'Nachtragen')).toBeHidden()
+  await expect(page.getByRole('status')).toContainText('ist für Freitag, 25.\u00a0Dezember nachgetragen.')
   await expect(doneToday(page)).toContainText('Erledigt am Freitag, 25. Dezember')
   expect(logged).toEqual([{ type: 'existing', quest_id: car.id, done_on: '2026-12-25' }])
 
@@ -217,18 +230,18 @@ test('logs something for a day in the past, and takes it back from the logbook',
   expect(undone()).toBe(1)
 })
 
-test('something new can be logged for yesterday', async ({ page, api }) => {
+test('something new can be logged for today', async ({ page, api }) => {
   await api.quests([])
   const logged = await api.logAfterwards(logbookEntry({ name: 'Eis essen', ...done }))
   await page.goto('/board')
   await page.getByRole('button', { name: 'Nachtragen' }).click()
   await page.getByLabel('Was hast du erledigt?').fill('Eis essen')
-  await page.getByLabel('Wann?').selectOption('Gestern')
-  await page.getByRole('button', { name: 'Fun', exact: true }).click()
+  await page.getByLabel('Wann?').selectOption('Heute')
+  await log(page, 'Fun')
 
   await expect(dialog(page, 'Nachtragen')).toBeHidden()
   expect(logged).toEqual([
-    { type: 'new', done_on: '2026-12-26', quest: { name: 'Eis essen', side: { type: 'fun' } } },
+    { type: 'new', done_on: TODAY, quest: { name: 'Eis essen', side: { type: 'fun' } } },
   ])
 })
 
@@ -241,10 +254,82 @@ test('a day that is too long ago is explained at the field', async ({ page, api 
   await api.answer('log-afterwards', 422, {
     detail: [{ type: 'log.day_out_of_range', loc: ['body', 'done_on'], msg: '' }],
   })
-  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erledigt' }).click()
+  await log(page, /^Auto waschen/)
 
   await expect(page.getByLabel('Wann?')).toHaveAccessibleDescription(
     'Nachtragen geht für heute und die 7 Tage davor.',
   )
   await expect(dialog(page, 'Nachtragen')).toBeVisible()
+})
+
+test('only one thing can be picked, and only what is in view', async ({ page, api }) => {
+  await api.quests([car, tea])
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  const radio = (name: string | RegExp) =>
+    dialog(page, 'Nachtragen').getByRole('radio', { name, exact: true })
+  const checked = dialog(page, 'Nachtragen').getByRole('radio', { checked: true })
+  const field = page.getByLabel('Was hast du erledigt?')
+
+  await expect(field).toBeFocused()
+  await expect(radio(/^Auto waschen/)).toBeEnabled()
+  await expect(radio('Work')).toBeDisabled()
+  await expect(dialog(page, 'Nachtragen')).toContainText('erst Namen eingeben')
+  await expect(saveButton(page)).toBeDisabled()
+
+  await radio(/^Auto waschen/).check()
+  await expect(saveButton(page)).toBeEnabled()
+  await field.fill('auto') // still in the list
+  await expect(radio(/^Auto waschen/)).toBeChecked()
+  await radio('Fun').check()
+  await expect(checked).toHaveCount(1)
+  await field.fill('auto putzen') // the new quest just gets another name
+  await expect(radio('Fun')).toBeChecked()
+
+  await field.fill('')
+  await expect(checked).toHaveCount(0)
+  await expect(saveButton(page)).toBeDisabled()
+
+  await radio(/^Auto waschen/).check()
+  await field.fill('tee')
+  await expect(saveButton(page)).toBeDisabled()
+  await field.fill('') // back in the list, but it has to be picked again
+  await expect(radio(/^Auto waschen/)).toBeVisible()
+  await expect(checked).toHaveCount(0)
+})
+
+test('logs with the keyboard alone', async ({ page, api }) => {
+  await api.quests([car])
+  const logged = await api.logAfterwards(logbookEntry({ name: 'Eis essen', ...done }))
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  await expect(dialog(page, 'Nachtragen').getByRole('listitem')).toHaveCount(1)
+  await page.keyboard.type('Eis essen')
+  await page.keyboard.press('Enter') // nothing is picked yet
+  await expect(dialog(page, 'Nachtragen')).toBeVisible()
+  expect(logged).toHaveLength(0)
+
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Space')
+  await page.keyboard.press('Enter')
+  await expect(dialog(page, 'Nachtragen')).toBeHidden()
+  expect(logged).toEqual([
+    { type: 'new', done_on: YESTERDAY, quest: { name: 'Eis essen', side: { type: 'work' } } },
+  ])
+})
+
+test('logs nothing as long as the days are not known', async ({ page, api }) => {
+  await api.quests([car])
+  await api.error('log-afterwards', 503, 'health.database_unavailable')
+  await page.goto('/board')
+  await page.getByRole('button', { name: 'Nachtragen' }).click()
+  await page.getByLabel('Was hast du erledigt?').fill('Eis essen')
+  await dialog(page, 'Nachtragen').getByRole('radio', { name: 'Work', exact: true }).check()
+  await expect(saveButton(page)).toBeDisabled()
+
+  await expect(dialog(page, 'Nachtragen').getByRole('alert')).toBeVisible({ timeout: 10_000 })
+  await api.loggableDays([TODAY, YESTERDAY])
+  await dialog(page, 'Nachtragen').getByRole('button', { name: 'Erneut versuchen' }).click()
+  await expect(page.getByLabel('Wann?').locator('option:checked')).toHaveText('Gestern')
+  await expect(saveButton(page)).toBeEnabled()
 })

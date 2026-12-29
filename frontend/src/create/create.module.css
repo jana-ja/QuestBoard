@@ -29,28 +29,56 @@
   color: var(--paper-text-soft);
 }
 
-.actions {
+/* One row that is always equally high, however long the name is. */
+.newQuest {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-/* Scrolls on its own, so that everything else stays in reach. */
+.newQuest > p {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.newQuest > p > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.newQuest strong,
+.quest strong {
+  font-weight: 600;
+}
+
+.existing {
+  display: grid;
+  gap: 0.3rem;
+}
+
+/* Always equally high, so that nothing below moves while typing. Scrolls on its own. */
 .quests {
-  max-height: 36dvh;
+  height: min(14rem, 32dvh);
   overflow-y: auto;
-  border-block: 1px solid var(--paper-line);
+  border-top: 1px solid var(--paper-line);
+}
+
+.quests > p {
+  padding: 0.5rem 0.25rem;
 }
 
 .quest {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.25rem;
+  cursor: pointer;
 }
 
-.quest + .quest {
+.quests li + li {
   border-top: 1px solid var(--paper-line);
 }
 
@@ -58,6 +86,10 @@
   min-width: 0;
 }
 
-.quest > button {
+.quest input {
   flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--button-color);
 }

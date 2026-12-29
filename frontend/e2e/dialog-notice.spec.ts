@@ -66,13 +66,14 @@ const DIALOGS: [string, (page: Page) => Promise<void>, (page: Page) => Promise<v
     async (page) => {
       await page.getByRole('button', { name: 'Nachtragen' }).click()
       await page.getByLabel('Was hast du erledigt?').fill('Kel')
-      await page.getByLabel('Wann?').selectOption('Gestern')
+      await page.getByLabel('Wann?').selectOption('Heute')
       await disconnect(page)
-      await dialog(page).getByRole('button', { name: 'Erledigt' }).click()
+      await dialog(page).getByRole('radio', { name: /^Keller/ }).check()
+      await dialog(page).getByRole('button', { name: 'Nachtragen' }).click()
     },
     async (page) => {
       await expect(page.getByLabel('Was hast du erledigt?')).toHaveValue('Kel')
-      await expect(page.getByLabel('Wann?')).toHaveValue('2026-12-26')
+      await expect(page.getByLabel('Wann?')).toHaveValue('2026-12-27')
     },
   ],
   [

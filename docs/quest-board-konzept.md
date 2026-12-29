@@ -288,7 +288,9 @@ Geht sie in den Pool, sagt der Hinweis, dass man sie in der Übersicht findet.
 
 ### Nachtragen
 
-Gewählt wird nur der Tag, keine Uhrzeit: heute (vorausgewählt) oder einer der 7 logischen Tage davor. Alles, was von der Erledigung abhängt, rechnet mit diesem Tag:
+Im Dialog wählt man zuerst den Tag und dann genau eine Quest: eine vorhandene aus der Liste oder den eingetippten Namen als neue Quest für Work oder Fun. Das Textfeld durchsucht zugleich die Liste. Eingetragen wird erst mit "Nachtragen", und die Bestätigung nennt den Tag.
+
+Gewählt wird nur der Tag, keine Uhrzeit: heute oder einer der 7 logischen Tage davor. Vorausgewählt ist gestern, denn was man heute erledigt hat, holt man besser ins Logbuch und hakt es dort ab. Alles, was von der Erledigung abhängt, rechnet mit diesem Tag:
 
 - **Cooldown** läuft ab dem gewählten Tag. Ist er schon vorbei, ist die Quest sofort wieder verfügbar, eine Main Quest liegt gleich wieder im Logbuch.
 - **Balance** und Fun-Mischung zählen den Eintrag an diesem Tag. Der Snapshot zeigt den Stand am Ende des Tages, später Erledigtes zählt nicht mit. Snapshots späterer Quests ändern sich nicht mehr.

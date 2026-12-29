@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { Choice } from './Choice'
 import styles from './fields.module.css'
 
 interface OptionsProps<Value extends string> {
@@ -21,15 +22,13 @@ export function Options<Value extends string>({
     <fieldset className={styles.options}>
       <legend>{label}</legend>
       {options.map((option) => (
-        <label key={option.value}>
-          <input
-            type="radio"
-            name={name}
-            checked={option.value === value}
-            onChange={() => onChange(option.value)}
-          />
-          {option.label}
-        </label>
+        <Choice
+          key={option.value}
+          name={name}
+          label={option.label}
+          checked={option.value === value}
+          onPick={() => onChange(option.value)}
+        />
       ))}
     </fieldset>
   )
