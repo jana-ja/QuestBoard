@@ -1,0 +1,17 @@
+/* The text belongs to it, so the whole line is large enough for a thumb. */
+.checkbox {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  flex: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+  accent-color: var(--button-color);
+}

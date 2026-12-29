@@ -258,6 +258,23 @@ def test_only_the_pool_uses_slots(api: TestClient) -> None:
     assert len(board(api)["pool"]) == 6
 
 
+def test_quest_straight_into_the_logbook_uses_no_slot(
+    api: TestClient, travel: Travel
+) -> None:
+    create(api, name="now", accept=True)
+    assert on_board(api)["pool"] == []
+    assert logbook(api)["open"] == ["now"]
+    for number in range(7):
+        create(api, name=str(number))
+    assert len(board(api)["pool"]) == 6
+
+    # It was never on the board, so it goes back to the pool.
+    travel(NOW + MINUTE)
+    answer = act(api, f"instances/{open_id(api)}/return")
+    assert answer == {"returned_to": "pool"}
+    assert "now" not in on_board(api)["pool"]
+
+
 def done_id(api: TestClient) -> str:
     return api.get("/api/logbook").json()["done_today"][0]["instance_id"]
 

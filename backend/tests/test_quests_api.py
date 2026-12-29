@@ -181,6 +181,45 @@ def test_other_quests_wait(
     assert instance_of(session, create(api, **details)) is None
 
 
+# --- Straight into the logbook --------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "details",
+    [{}, {"recurrence": COOLDOWN}, {"recurrence": WEEKLY}],
+    ids=["once", "cooldown", "on_the_board"],
+)
+def test_new_quest_can_go_straight_into_the_logbook(
+    api: TestClient, session: Session, details: dict[str, Any]
+) -> None:
+    quest = create(api, accept=True, **details)
+
+    assert (quest["is_main"], quest["can_accept"]) == (False, False)
+    assert quest["blocked"] == {"reason": "accepted", "until": None}
+    instance = instance_of(session, quest)
+    assert instance
+    assert (instance.status, instance.origin) == (Status.ACCEPTED, Origin.BOARD)
+    assert instance.accepted_at == NOW
+
+
+def test_main_quest_is_in_the_logbook_anyway(api: TestClient, session: Session) -> None:
+    instance = instance_of(session, create(api, accept=True, binding=MAIN))
+
+    assert instance
+    assert (instance.status, instance.origin) == (Status.ACCEPTED, Origin.AUTO_LOGBOOK)
+
+
+def test_nothing_is_created_if_it_cannot_be_accepted(api: TestClient) -> None:
+    response = api.post(
+        "/api/quests",
+        json={"name": "Quest", "visible_from": "2027-01-06", "accept": True},
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "quest.not_available"}
+    assert api.get("/api/quests").json() == []
+
+
 # --- Listing --------------------------------------------------------------------------
 
 

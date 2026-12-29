@@ -18,13 +18,17 @@ from quest_board.domain.quests import (
 from quest_board.services.quests import QuestState
 
 
-class CreateQuestRequest(PlannedQuest):
+class NewQuest(PlannedQuest):
     """With only a name it is a one-time, medium-sized side quest for work."""
 
     side: Side = Work()
     recurrence: Recurrence = Once()
     binding: Binding = NotBinding()
     size: Size = Size.M
+
+
+class CreateQuestRequest(NewQuest):
+    accept: bool = False  # put it into the logbook right away
 
 
 class BlockResponse(BaseModel):

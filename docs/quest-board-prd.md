@@ -58,7 +58,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | ID | Anforderung | Prio |
 |---|---|---|
 | Q-1 | Quests können über einen Dialog angelegt werden (Pflicht/Spaß → Wie oft → Main/Side), danach Formular mit Details. | Muss |
-| Q-2 | Schnellanlage nur mit Name; Default Side, Work, einmalig, nicht verbindlich, Größe M. | Muss |
+| Q-2 | Schnellanlage nur mit Name; Default Side, Work, einmalig, nicht verbindlich, Größe M. Auf Wunsch liegt die Quest sofort angenommen im Logbuch. | Muss |
 | Q-3 | Alle Kombinationen aus Seite (Work/Fun mit optionaler Fun-Art), Wiederholung (Einmalig/Cooldown/Turnus), Verbindlichkeit (Keine/Immer/Ab Datum), Größe, `visible_from` und Fristen werden unterstützt, inklusive der Validierungsregeln. | Muss |
 | Q-4 | Quests können bearbeitet werden; Änderungen wirken sofort auf Offenes und Zukünftiges, Vergangenes bleibt unverändert (Regeln siehe Konzept, Abschnitt 6). | Muss |
 | Q-5 | Quests können gelöscht werden; bereits erledigte werden archiviert statt gelöscht. | Muss |
