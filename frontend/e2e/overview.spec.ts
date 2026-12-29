@@ -287,7 +287,7 @@ test('nothing sticks out on a small screen', async ({ page, api }) => {
   await expect(row(page, 'Steuer')).toBeVisible()
   const overflow = () =>
     page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(await overflow()).toBe(0)
+  expect(await overflow()).toBeLessThanOrEqual(0) // less with a visible scrollbar
   // The button to accept, or the reason why there is none, is in one row with the others.
   const top = (element: Locator) =>
     element.evaluate((el) => Math.round(el.getBoundingClientRect().top))

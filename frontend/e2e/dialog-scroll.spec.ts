@@ -16,14 +16,20 @@ test.beforeEach(async ({ page, api }) => {
 
 /** With a finger on a phone and with the wheel on a desktop, like a user does it. */
 async function scrollAt(page: Page, x: number, y: number, isMobile: boolean) {
-  const client = await page.context().newCDPSession(page)
-  await client.send('Input.synthesizeScrollGesture', {
-    x,
-    y,
-    yDistance: -250,
-    speed: 1500,
-    gestureSourceType: isMobile ? 'touch' : 'mouse',
-  })
+  if (isMobile) {
+    const client = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number }[]) =>
+      client.send('Input.dispatchTouchEvent', { type, touchPoints })
+    await touch('touchStart', [{ x, y }])
+    for (let moved = 20; moved <= 240; moved += 20) {
+      await touch('touchMove', [{ x, y: y - moved }])
+    }
+    await touch('touchEnd', [])
+  } else {
+    await page.mouse.move(x, y)
+    await page.mouse.wheel(0, 250)
+  }
+  await page.waitForTimeout(300) // scrolling happens a moment later
 }
 
 /** Opens a dialog in the middle of the page. */
@@ -47,7 +53,8 @@ test('the page stays where it is', async ({ page, isMobile }) => {
   await expect(page.getByRole('dialog')).toBeHidden()
   expect(await scrolled(page)).toBe(before)
   await scrollAt(page, width / 2, height - 60, isMobile)
-  expect(await scrolled(page)).toBeGreaterThan(before)
+  // The same swipe works again, so the ones above were real.
+  await expect.poll(() => scrolled(page)).toBeGreaterThan(before)
 })
 
 test('a long dialog scrolls, but not the page after it', async ({ page, isMobile }) => {
@@ -61,7 +68,7 @@ test('a long dialog scrolls, but not the page after it', async ({ page, isMobile
     ])
 
   await scrollAt(page, 180, 300, isMobile)
-  expect((await dialogScrolled())[0]).toBeGreaterThan(0)
+  await expect.poll(async () => (await dialogScrolled())[0]).toBeGreaterThan(0)
   for (let swipe = 0; swipe < 5; swipe++) {
     await scrollAt(page, 180, 300, isMobile)
   }
