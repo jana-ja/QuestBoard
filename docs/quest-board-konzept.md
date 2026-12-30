@@ -48,7 +48,7 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Level fixieren | In der Testphase werden Level aus der Historie abgeleitet. Später werden erreichte Level fixiert, damit Formeländerungen niemanden zurückstufen. |
 | Startpaket und Onboarding | Ein Startpaket mit Beispiel-Quests wird beim Onboarding in den eigenen Pool **kopiert**. Das Onboarding selbst besteht aus kleinen Quests. Details in Abschnitt 11. |
 | Mehrere Nutzer | Jede Tabelle hat einen Besitzer (`user_id`), IDs sind UUIDs. Soziale Funktionen sind nicht geplant; falls doch, dann höchstens "sehen, was andere machen". |
-| Pfade und Fraktionen | Beide sind zusätzliche Punktetöpfe mit Rängen und werden später gemeinsam konzipiert, eventuell mit gemeinsamem Grundmodell. |
+| Pfade und Fraktionen | Beide sind zusätzliche Punktetöpfe mit Rängen. Fraktionen kommen in M4: zuerst die Zuordnung, dann Punkte und Ränge. Das Konzept dazu entsteht in #144, dort klärt sich auch, was aus den Pfaden wird. |
 | Event-Quests (später) | Einmalige Event-Quests, die zum Eventende offen sind, verschwinden. |
 | Questreihen (später) | Werden als Folge von Etappen modelliert; eine Etappe kann mehrere Quests enthalten. |
 

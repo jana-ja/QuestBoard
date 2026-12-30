@@ -21,7 +21,7 @@ Claude Code übernimmt die Rolle des Senior Developers und schreibt den Code. De
 ## 2. Kanban
 
 - **Keine Sprints, keine Punkte, keine Kapazitätsplanung.** Gearbeitet wird, wenn Zeit ist.
-- **Ziele:** die Meilensteine aus dem PRD (M0.5 Durchstich, M1 Kern-Backend, M2 Frontend, M3 Benutzbar, …). Erstes Ziel ist M3; danach testet der Product Owner die App im Alltag.
+- **Ziele:** die Meilensteine aus dem PRD (M0.5 Durchstich, M1 Kern-Backend, M2 Frontend, M3 Benutzbar, …). M3 ist erreicht; nach M4 beginnt die Testphase im Alltag.
 - **Höchstens zwei Tickets gleichzeitig in Arbeit** (offene PRs zählen mit). Erst fertig machen, dann Neues anfangen – sonst stapeln sich halbfertige PRs, die niemand mehr überblickt.
 - **Reihenfolge:** Der Senior schlägt sie vor, der Product Owner kann jederzeit umpriorisieren.
 
@@ -45,9 +45,9 @@ Der **Meilenstein-Rückblick** ersetzt Sprint Review, Retro und Planning: Ergebn
   - Typ: `story`, `task`, `spike`, `bug`, `learning`
   - Bereich: `backend`, `frontend`, `infra`, `docs`
   - Besitzer: `senior` (Claude), `junior` (Mensch: Arbeit an echten Systemen, Entscheidungs- und Kaputt-mach-Übungen)
-- **Tickets für den Senior** sind kurz: Ziel, Kontext, Akzeptanzkriterien. In der Aufbauphase bis M3 legt Claude sie selbst an; sie dienen der Übersicht und der Verknüpfung mit den PRs.
+- **Tickets für den Senior** sind kurz: Ziel, Kontext, Akzeptanzkriterien. In der Aufbauphase bis M4 legt Claude sie selbst an; sie dienen der Übersicht und der Verknüpfung mit den PRs.
 - **Tickets für den Junior** sind ausführlich: Ziel, Kontext, Akzeptanzkriterien, Anleitung oder Einstieg, Lernziel.
-- **Nach M3:** Feedback, Änderungswünsche und neue Features schreibt der Product Owner als Tickets. Das ist dann die Übung, einen Agenten über Spezifikationen zu steuern.
+- **Nach M4:** Feedback, Änderungswünsche und neue Features schreibt der Product Owner als Tickets. Das ist dann die Übung, einen Agenten über Spezifikationen zu steuern.
 - **Spikes** sind zeitlich begrenzt und enden mit einer Entscheidung oder einem ADR.
 - **Learning-Tickets** sind Übungen ohne Produktwert: Kaputt-mach-Übungen und Entscheidungsübungen.
 
@@ -58,7 +58,7 @@ Der **Meilenstein-Rückblick** ersetzt Sprint Review, Retro und Planning: Ergebn
 1. Branch vom aktuellen `main` anlegen (Präfixe in Abschnitt 8).
 2. Implementieren, kleine Commits nach Conventional Commits auf Englisch (Abschnitt 8).
 3. Lokal prüfen: Linting, Typen, Tests (Befehle in `CLAUDE.md`).
-4. Push, Pull Request mit der PR-Vorlage, `Closes #<nr>`.
+4. Push, Pull Request mit der PR-Vorlage, `Closes #<nr>`. Steht noch eine Prüfung am echten Gerät aus, stattdessen `Refs #<nr>`: Das Ticket schließt erst mit dem Ergebnis.
 5. CI muss grün sein.
 6. Review durch den Junior. Der PR-Text erklärt, was sich ändert, **wie es ineinandergreift** und worauf das Review achten soll. Fragen sind ausdrücklich erwünscht, auch reine Verständnisfragen.
 7. Wenn alles passt: **Squash Merge** durch den Junior, Branch löschen.
@@ -200,4 +200,4 @@ Ticket Nummer nicht in den Titel hinzufügen, sondern per Closes (siehe unten), 
 
 #### Ticket
 Closes #nr, wenn der PR das Ticket fertigstellt und schließen soll.
-Refs #nr, wenn der PR zum Ticket beiträgt, es aber nicht fertigstellt.
+Refs #nr, wenn der PR zum Ticket beiträgt, es aber nicht fertigstellt. Das gilt auch, wenn noch eine Prüfung am echten Gerät aussteht.

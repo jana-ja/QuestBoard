@@ -15,7 +15,7 @@ Dieses Dokument beschreibt, **was** und **wie** im Projekt gelernt wird. Die Zus
   3. **KI-Agenten steuern:** sinnvoll und effizient – mit Kontext, gutem Schnitt, Prüfungen, Grenzen und Kontrollpunkten.
   4. **DevOps:** die komplette Betriebskette (Container, Server, Domain, HTTPS, CI/CD, Secrets, Backups), mit Fokus auf das, was KI-gestützte Entwicklung absichert.
 - **Bewusst kein Lernziel mehr:** Backend- oder Frontend-Code selbst schreiben. Das macht Claude Code.
-- **Zeitmodell:** Zügig bis zur benutzbaren App (M3), dann im Alltag testen. Der Umfang bleibt v1 laut PRD.
+- **Zeitmodell:** Zügig bis M4 (Balance, Belohnungen, Fraktionen), dann im Alltag testen. Der Umfang ist v1 laut PRD.
 
 ---
 
@@ -89,7 +89,7 @@ Effizient steuern heißt, diese Hebel bewusst einzusetzen:
 Geübt wird das so:
 - **Steuerungs-Hinweise:** Hätte sich eine Anfrage effizienter steuern lassen, sagt Claude es in ein, zwei Sätzen – sparsam, nur bei echtem Gewinn.
 - **Meilenstein-Rückblick:** Wo hat eine kurze Anweisung gereicht, wo musste nachgebessert werden?
-- **Nach M3:** Feedback und Features als Tickets an Claude formulieren – Steuern über Spezifikationen.
+- **Nach M4:** Feedback und Features als Tickets an Claude formulieren – Steuern über Spezifikationen.
 
 ### DevOps: du machst, Claude erklärt
 - Erst manuell (du am echten System), dann Skript, dann Pipeline (Claude schreibt, du verstehst und prüfst).
@@ -142,7 +142,7 @@ Reihenfolge:
 **Selbst machen:** Die App auf dem eigenen Handy installieren.
 **Steuern:** Gestaltung und Texte sind Produktentscheidungen – mit Beispielen und Screenshots statt abstrakter Beschreibungen steuern.
 
-### M3 – Benutzbar
+### M3 – Benutzbar (erledigt)
 **Verstehen:** Sitzungen und Cookies (Abschnitt 5.1), Passwort-Hashing, Backups mit `pg_dump`, Verschlüsselung, externer Speicher, Uptime-Check.
 **Selbst machen:** Ein Backup von Hand erstellen und einspielen, Backup-Ziel und Uptime-Check einrichten, Secrets setzen, Wiederherstellung durchführen.
 **Kaputt machen:**
@@ -150,7 +150,13 @@ Reihenfolge:
 - Das Sitzungs-Cookie im Browser manipulieren oder löschen und das Verhalten beobachten.
 - Mit falschem Passwort mehrfach anmelden und die Begrenzung der Versuche prüfen.
 
-### Ab M4 – ohne Zeitdruck
+### M4 – Balance, Belohnungen und Fraktionen
+**Verstehen:** Snapshots und abgeleitete Werte (warum Level und Balance berechnet statt gespeichert werden), Datenmodell erweitern, Migrationen mit echten Daten.
+**Selbst machen:** Fraktionen als Product Owner konzipieren (#144).
+**Kaputt machen:** Einen Fehler in den Logs der API finden und ein Secret austauschen (#150).
+**Steuern:** Zu einem Wunsch den Grund mitgeben. Aus "damit ich das nicht später alles nachziehen muss" ergab sich, die Zuordnung der Fraktionen vorzuziehen.
+
+### DevOps Phase 2 – ohne Zeitdruck
 Mögliche Reihenfolge, jeweils mit eigenem Kaputt-mach-Teil:
 1. **Infrastructure as Code** (Terraform oder OpenTofu): den bestehenden Server samt Firewall und DNS als Code beschreiben. Übung: Server per Code abreißen und neu aufbauen, dann Daten aus dem Backup zurückspielen.
 2. **Monitoring:** Metriken (z. B. Prometheus und Grafana, oder ein schlanker Dienst), Alarme, zentrales Logging. Übung: Einen Alarm absichtlich auslösen.
@@ -267,13 +273,15 @@ Das Muster heißt **"prüfen – sperren – erneut prüfen"** (Double-Checked L
 
 ---
 
-## 6. Checkliste "Bin ich bereit für den Alltag?" (vor M3)
+## 6. Checkliste "Bin ich bereit für den Alltag?"
 
-- [ ] Ein Merge nach `main` bringt die neue Version ohne manuellen Schritt online.
-- [ ] Nach einem Neustart des Servers läuft alles von selbst wieder.
-- [ ] Ich weiß, wo ich die Logs der API finde und wie ich sie lese.
-- [ ] Es gibt ein tägliches, verschlüsseltes Backup an einem externen Ort.
-- [ ] Ich habe eine Wiederherstellung durchgeführt und die Schritte aufgeschrieben.
-- [ ] Ein externer Check meldet mir, wenn die App nicht erreichbar ist.
-- [ ] Keine Secrets im Repository, und ich weiß, wie ich ein Secret austausche.
-- [ ] Die Firewall lässt nur 22, 80 und 443 durch; SSH geht nur mit Schlüssel.
+Stand: Rückblick M3, 30.12.2026
+
+- [x] Ein Merge nach `main` bringt die neue Version ohne manuellen Schritt online.
+- [x] Nach einem Neustart des Servers läuft alles von selbst wieder.
+- [ ] Ich weiß, wo ich die Logs der API finde und wie ich sie lese. *(Übung #150)*
+- [x] Es gibt ein tägliches, verschlüsseltes Backup an einem externen Ort.
+- [x] Ich habe eine Wiederherstellung durchgeführt und die Schritte aufgeschrieben.
+- [x] Ein externer Check meldet mir, wenn die App nicht erreichbar ist.
+- [ ] Keine Secrets im Repository, und ich weiß, wie ich ein Secret austausche. *(Übung #150)*
+- [x] Die Firewall lässt nur 22, 80 und 443 durch; SSH geht nur mit Schlüssel.
