@@ -4,7 +4,7 @@ import { SelectField } from '../design/SelectField'
 import { useSelection, type Selection } from './selection'
 import styles from './SelectionFields.module.css'
 
-const RECURRENCES: Selection['recurrence'][] = ['all', 'once', 'fixed', 'cooldown']
+const RECURRENCES: Selection['recurrence'][] = ['all', 'once', 'cooldown', 'fixed']
 const SIDES: Selection['side'][] = ['all', 'work', 'fun']
 const SORTINGS: Selection['sortBy'][] = ['created', 'name', 'rhythm']
 const DIRECTIONS: Selection['direction'][] = ['ascending', 'descending']

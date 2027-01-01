@@ -47,9 +47,9 @@ export function select(quests: Quest[], selection: Selection): Quest[] {
 
 const byName = (a: Quest, b: Quest) => compareTexts(a.name, b.name)
 
-const TYPES: Recurrence['type'][] = ['once', 'fixed', 'cooldown']
+const TYPES: Recurrence['type'][] = ['once', 'cooldown', 'fixed']
 
-/** One-time quests, then those with fixed times, then those with a break, each from short to long. */
+/** One-time quests, then those with a break, then those with fixed times, each from short to long. */
 function byRhythm(a: Quest, b: Quest) {
   return (
     TYPES.indexOf(a.recurrence.type) - TYPES.indexOf(b.recurrence.type) ||

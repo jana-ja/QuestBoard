@@ -63,8 +63,8 @@ test('filters by how often, and by work and fun', async ({ page }) => {
 for (const [sorting, ascending] of [
   ['Anlegedatum', NEWEST_FIRST.toReversed()],
   ['Name', ['Backofen', 'Bad', 'Keller', 'Küche', 'Ölwechsel', 'Puzzle', 'Spieleabend', 'Zelten']],
-  // One-time, then fixed times from short to long, then breaks from short to long
-  ['Rhythmus', ['Keller', 'Zelten', 'Küche', 'Bad', 'Spieleabend', 'Backofen', 'Puzzle', 'Ölwechsel']],
+  // One-time, then breaks from short to long, then fixed times from short to long
+  ['Rhythmus', ['Keller', 'Zelten', 'Puzzle', 'Ölwechsel', 'Küche', 'Bad', 'Spieleabend', 'Backofen']],
 ] as const) {
   test(`sorts in both directions: ${sorting}`, async ({ page }) => {
     await pick(page, 'Sortieren nach', sorting)
