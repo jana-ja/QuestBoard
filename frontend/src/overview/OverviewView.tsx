@@ -24,11 +24,14 @@ import { Loaded } from '../state/Loaded'
 import { useActions } from '../state/useActions'
 import { DeleteQuest } from './DeleteQuest'
 import { EditQuest } from './EditQuest'
+import { EVERYTHING, select, useSelection } from './selection'
+import { SelectionFields } from './SelectionFields'
 
 /** All quests, whether they are on the board today or not. */
 export function OverviewView() {
   const { t } = useTranslation()
   const quests = useQuests()
+  const { selection } = useSelection()
   // The dialogs are here and not in the list: it changes while one is still closing.
   const [open, setOpen] = useState<{ type: 'edit' | 'delete'; quest: Quest } | null>(null)
   const close = () => setOpen(null)
@@ -43,11 +46,14 @@ export function OverviewView() {
                 <p>{t('overview.empty_hint')}</p>
               </>
             ) : (
-              <Quests
-                quests={all}
-                onEdit={(quest) => setOpen({ type: 'edit', quest })}
-                onDelete={(quest) => setOpen({ type: 'delete', quest })}
-              />
+              <>
+                <SelectionFields />
+                <Quests
+                  quests={select(all, selection)}
+                  onEdit={(quest) => setOpen({ type: 'edit', quest })}
+                  onDelete={(quest) => setOpen({ type: 'delete', quest })}
+                />
+              </>
             )}
           </Sheet>
         )}
@@ -77,6 +83,9 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
       ),
     ({ entry }) => <Accepted entry={entry} />,
   )
+  if (quests.length === 0) {
+    return <NothingFound />
+  }
   return (
     <ul>
       {quests.map((quest) => (
@@ -107,6 +116,19 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
         </li>
       ))}
     </ul>
+  )
+}
+
+function NothingFound() {
+  const { t } = useTranslation()
+  const { change } = useSelection()
+  return (
+    <>
+      <p role="status">{t('filter.nothing_found')}</p>
+      <Button quiet onClick={() => change(EVERYTHING)}>
+        {t('filter.show_all')}
+      </Button>
+    </>
   )
 }
 

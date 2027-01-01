@@ -5,6 +5,7 @@ import { QuickActions } from '../create/QuickActions'
 import { Icon } from '../design/Icon'
 import { useNoLeftoverDialog } from '../design/useBackCloses'
 import { Wood } from '../design/Wood'
+import { SelectionProvider } from '../overview/SelectionProvider'
 import { UpdateOffer } from '../pwa/UpdateOffer'
 import { useUpdate } from '../pwa/useUpdate'
 import { News } from '../state/News'
@@ -32,7 +33,9 @@ export function Layout() {
             </nav>
             <QuickActions />
           </div>
-          <Outlet />
+          <SelectionProvider>
+            <Outlet />
+          </SelectionProvider>
         </News>
       </div>
     </Wood>
