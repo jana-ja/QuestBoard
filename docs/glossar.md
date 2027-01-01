@@ -384,6 +384,9 @@ Beim Build folgt Vite allen Imports ab `main.tsx` und packt den Code samt Biblio
 **Cache Busting (Content-Hash)**
 Der Dateiname enthält einen Hash des Inhalts (`index-DTTsnj6E.js`); ändert sich der Code, ändert sich der Name. So darf der Browser die Datei lange cachen und bekommt nach einem Deployment trotzdem sofort die neue Version.
 
+**Client State**
+Daten, die nur im Browser leben und dem Server egal sind, im Gegensatz zum Server State. Im Projekt: z. B. Filter und Sortierung von "Alle Quests" in `frontend/src/overview/SelectionProvider.tsx`; nach einem Neustart der App sind sie weg.
+
 **Codegenerierung (API-Typen)**
 Code wird aus einer Beschreibung erzeugt statt von Hand geschrieben. Im Projekt: `npm run api:generate` exportiert die OpenAPI-Beschreibung des Backends nach `backend/openapi.json` und erzeugt daraus `frontend/src/api/schema.d.ts` – so bleibt der Vertrag zwischen Backend und Frontend an einer Stelle. Die CI erzeugt beide Dateien neu und schlägt fehl, wenn das Ergebnis von den eingecheckten abweicht (**Drift**).
 
