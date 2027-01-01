@@ -174,6 +174,27 @@ export interface paths {
         patch: operations["update_quest_api_quests__quest_id__patch"];
         trace?: never;
     };
+    "/api/guilds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Guilds
+         * @description All guilds with their branches, in the order to show them. The same for
+         *     everybody.
+         */
+        get: operations["list_guilds_api_guilds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/logbook": {
         parameters: {
             query?: never;
@@ -394,6 +415,8 @@ export interface components {
             size: components["schemas"]["Size"];
             /** Recurrence */
             recurrence: components["schemas"]["Once"] | components["schemas"]["Cooldown"] | components["schemas"]["Fixed"];
+            /** Guilds */
+            guilds: components["schemas"]["Guild"][];
             /** Main From */
             main_from: string | null;
             /** Available Until */
@@ -458,6 +481,11 @@ export interface components {
             /** Due Date */
             due_date?: string | null;
             /**
+             * Branches
+             * @default []
+             */
+            branches?: components["schemas"]["GuildBranch"][];
+            /**
              * Accept
              * @default false
              */
@@ -520,6 +548,23 @@ export interface components {
          * @enum {string}
          */
         FunKind: "rest" | "exploration";
+        /**
+         * Guild
+         * @description Never saved: it follows from the branches.
+         * @enum {string}
+         */
+        Guild: "household" | "order" | "body" | "creation" | "mind" | "community";
+        /**
+         * GuildBranch
+         * @enum {string}
+         */
+        GuildBranch: "cleaning" | "house_and_yard" | "paperwork" | "decluttering" | "sport" | "health" | "self_care" | "craft" | "art" | "psyche" | "self_expression" | "leisure" | "friends" | "family";
+        /** GuildResponse */
+        GuildResponse: {
+            guild: components["schemas"]["Guild"];
+            /** Branches */
+            branches: components["schemas"]["GuildBranch"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -596,6 +641,8 @@ export interface components {
             /** Side */
             side: components["schemas"]["Work"] | components["schemas"]["Fun"];
             size: components["schemas"]["Size"];
+            /** Guilds */
+            guilds: components["schemas"]["Guild"][];
             /** Is Main */
             is_main: boolean;
             /** Can Return */
@@ -683,6 +730,11 @@ export interface components {
             visible_from?: string | null;
             /** Due Date */
             due_date?: string | null;
+            /**
+             * Branches
+             * @default []
+             */
+            branches?: components["schemas"]["GuildBranch"][];
         };
         /** NotBinding */
         NotBinding: {
@@ -741,6 +793,8 @@ export interface components {
             visible_from?: string | null;
             /** Due Date */
             due_date?: string | null;
+            /** Branches */
+            branches?: components["schemas"]["GuildBranch"][];
         };
         /** QuestResponse */
         QuestResponse: {
@@ -767,6 +821,10 @@ export interface components {
             visible_from: string | null;
             /** Due Date */
             due_date: string | null;
+            /** Branches */
+            branches: components["schemas"]["GuildBranch"][];
+            /** Guilds */
+            guilds: components["schemas"]["Guild"][];
         };
         /** @enum {string} */
         QuestRuleCode: "quest.due_date_before_binding" | "quest.due_date_before_visible" | "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
@@ -1272,6 +1330,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvalidQuestResponse"];
+                };
+            };
+        };
+    };
+    list_guilds_api_guilds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuildResponse"][];
+                };
+            };
+            /** @description `auth.signed_out` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `auth.foreign_origin` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

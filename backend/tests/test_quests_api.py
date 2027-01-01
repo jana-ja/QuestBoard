@@ -46,6 +46,8 @@ def test_only_a_name_is_enough(api: TestClient) -> None:
         "size": "m",
         "visible_from": None,
         "due_date": None,
+        "branches": [],
+        "guilds": [],
     }
 
 

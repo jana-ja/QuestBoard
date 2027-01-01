@@ -318,7 +318,7 @@ Eine **Gilde** steht für einen Lebensbereich: Work/Fun sagt, wie sich eine Ques
 
 **Abgrenzung in Grenzfällen:** Handwerk wird benutzt, Kunst wird genossen. Kunst und Handwerk sagen, was man tut, Entfaltung, was es einem gibt; ein frei gemaltes Bild ist beides. Was man genießt, ohne selbst etwas zu schaffen, ist Muße. Lernen ist kein eigener Zweig, weil es bei fast jedem Hobby nebenbei geschieht.
 
-In der App steht der Bereich neben dem Gildennamen, z. B. "Die Burgwacht · Haushalt". Zweige heißen schlicht, damit beim Anlegen und Filtern niemand übersetzen muss.
+In der App steht der Bereich beim Auswählen und Gruppieren neben dem Gildennamen, z. B. "Die Burgwacht · Haushalt". An der Quest selbst stehen auf Board, im Logbuch und in der Übersicht nur die Gilden. Im Formular ist die Auswahl eingeklappt, damit es kurz bleibt. Zweige heißen schlicht, damit beim Anlegen und Filtern niemand übersetzen muss.
 
 ---
 
@@ -441,7 +441,8 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 
 **Filtern und sortieren** lässt sich die Übersicht so:
 
-- **Filter:** nach Wiederholungsart und nach Work/Fun, auch beides zusammen.
+- **Filter:** nach Wiederholungsart, nach Work/Fun und nach Gilde, auch kombiniert. Bei der Gilde wählt man eine ganze Gilde, einen Zweig oder "Ohne Gilde", um noch nicht Zugeordnetes zu finden.
+- **Gruppieren nach Gilde:** Auch leere Gilden stehen da, außer es ist schon nach einer Gilde gefiltert. Quests ohne Gilde kommen zuletzt.
 - **Sortierung:** nach Anlegedatum, Name oder Rhythmus, jeweils auf- und absteigend. Rhythmus heißt aufsteigend: erst einmalige Quests, dann Cooldown, dann Turnus, die beiden letzten jeweils vom kürzesten zum längsten Abstand.
 - **Standard** ist alles, neueste zuerst. Die Auswahl bleibt beim Wechsel der Ansicht erhalten und ist nach einem Neustart der App oder dem Abmelden zurückgesetzt, damit niemand wegen eines alten Filters Quests vermisst.
 

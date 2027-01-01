@@ -146,7 +146,7 @@ for (const [kind, { answers, fill = {}, pick, expected }] of Object.entries(kind
     await expect(dialog(page)).toBeHidden()
     await expect(page.getByRole('status')).toHaveText('„Quest“ ist angelegt.')
     expect(created).toEqual([
-      { name: 'Quest', size: 'm', visible_from: null, due_date: null, ...expected },
+      { name: 'Quest', size: 'm', visible_from: null, due_date: null, branches: [], ...expected },
     ])
   })
 }

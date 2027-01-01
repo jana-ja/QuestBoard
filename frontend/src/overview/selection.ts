@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 
 import type { Schemas } from '../api/client'
 import { compareTexts } from '../i18n'
+import type { Guild, GuildBranch } from '../quest/useGuilds'
 import type { Quest } from '../quest/useQuests'
 
 type Recurrence = Quest['recurrence']
@@ -10,16 +11,21 @@ type Recurrence = Quest['recurrence']
 export interface Selection {
   recurrence: Recurrence['type'] | 'all'
   side: Quest['side']['type'] | 'all'
+  /** A whole guild, one of its branches, or the quests without any. */
+  guild: Guild | GuildBranch | 'all' | 'none'
   sortBy: 'created' | 'name' | 'rhythm'
   direction: 'ascending' | 'descending'
+  /** Shows the quests below their guilds. */
+  grouped: boolean
 }
 
-export const EVERYTHING = { recurrence: 'all', side: 'all' } satisfies Partial<Selection>
+export const EVERYTHING = { recurrence: 'all', side: 'all', guild: 'all' } satisfies Partial<Selection>
 
 export const NEWEST_FIRST: Selection = {
   ...EVERYTHING,
   sortBy: 'created',
   direction: 'descending',
+  grouped: false,
 }
 
 /** Filled by SelectionProvider. */
@@ -32,10 +38,11 @@ export const useSelection = () => useContext(SelectionContext)
 
 /** Expects the quests as the API sends them: newest first. */
 export function select(quests: Quest[], selection: Selection): Quest[] {
-  const { recurrence, side, sortBy, direction } = selection
+  const { recurrence, side, guild, sortBy, direction } = selection
   const ascending = quests
     .filter((quest) => recurrence === 'all' || quest.recurrence.type === recurrence)
     .filter((quest) => side === 'all' || quest.side.type === side)
+    .filter((quest) => fitsGuild(quest, guild))
     .toReversed()
   if (sortBy === 'name') {
     ascending.sort(byName)
@@ -43,6 +50,35 @@ export function select(quests: Quest[], selection: Selection): Quest[] {
     ascending.sort(byRhythm)
   }
   return direction === 'ascending' ? ascending : ascending.toReversed()
+}
+
+function fitsGuild({ guilds, branches }: Quest, wanted: Selection['guild']) {
+  switch (wanted) {
+    case 'all':
+      return true
+    case 'none':
+      return branches.length === 0
+    default:
+      return [...guilds, ...branches].some((code) => code === wanted)
+  }
+}
+
+export interface Group {
+  guild: Guild | 'none'
+  quests: Quest[]
+}
+
+/**
+ * One group for each guild, also if it is empty: that shows where something is missing.
+ * A quest is in the group of every guild it belongs to. Those without one come last.
+ */
+export function groupByGuild(quests: Quest[], guilds: Guild[]): Group[] {
+  const groups: Group[] = guilds.map((guild) => ({
+    guild,
+    quests: quests.filter((quest) => quest.guilds.includes(guild)),
+  }))
+  const others = quests.filter((quest) => quest.guilds.length === 0)
+  return others.length > 0 ? [...groups, { guild: 'none', quests: others }] : groups
 }
 
 const byName = (a: Quest, b: Quest) => compareTexts(a.name, b.name)

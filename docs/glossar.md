@@ -292,6 +292,9 @@ Der Browser nennt den gewünschten Hostnamen unverschlüsselt in der ersten Nach
 
 ## Backend
 
+**Abgeleiteter Wert**
+Ein Wert, der bei Bedarf aus anderen berechnet statt gespeichert wird. So kann er nie veralten oder widersprechen. Im Projekt: die Gilden einer Quest ergeben sich aus ihren Zweigen (`guilds_of` in `backend/src/quest_board/domain/guilds.py`), ebenso die Balance aus den Snapshots.
+
 **API-Versionierung**
 Mehrere Stände einer API laufen nebeneinander, z. B. `/api/v1` und `/api/v2`, damit fremde Clients nach einer unverträglichen Änderung (**Breaking Change**) weiter funktionieren. Im Projekt bewusst nicht, siehe ADR-0002.
 

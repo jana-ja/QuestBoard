@@ -21,6 +21,15 @@ const PROFILE = {
 
 const DAYS = [27, 26, 25, 24, 23, 22, 21, 20].map((day) => `2026-12-${day}`)
 
+const GUILDS = [
+  { guild: 'household', branches: ['cleaning', 'house_and_yard'] },
+  { guild: 'order', branches: ['paperwork', 'decluttering'] },
+  { guild: 'body', branches: ['sport', 'health', 'self_care'] },
+  { guild: 'creation', branches: ['craft', 'art'] },
+  { guild: 'mind', branches: ['psyche', 'self_expression', 'leisure'] },
+  { guild: 'community', branches: ['friends', 'family'] },
+] satisfies Schemas['GuildResponse'][]
+
 /** Answers in place of the API. The types make sure that it answers like the real one. */
 export class FakeApi {
   /** Whether there is a session. Without one, reading and signing out is refused. */
@@ -76,6 +85,10 @@ export class FakeApi {
       await route.fulfill({ json: profile })
     })
     return sent
+  }
+
+  async guilds() {
+    await this.answer('guilds', 200, GUILDS)
   }
 
   async board(board: Partial<Schemas['BoardResponse']>) {
@@ -212,6 +225,7 @@ export const test = base.extend<{ api: FakeApi }>({
       await api.auth()
       await api.loggableDays(DAYS)
       await api.profile()
+      await api.guilds()
       await use(api)
     },
     { auto: true },
@@ -231,6 +245,7 @@ export function boardEntry(changes: Partial<BoardEntry> = {}): BoardEntry {
     side: { type: 'work' },
     size: 'm',
     recurrence: { type: 'once' },
+    guilds: [],
     main_from: null,
     available_until: null,
     times_passed: null,
@@ -252,6 +267,8 @@ export function quest(changes: Partial<Quest> = {}): Quest {
     size: 'm',
     visible_from: null,
     due_date: null,
+    branches: [],
+    guilds: [],
     ...changes,
   }
 }
@@ -264,6 +281,7 @@ export function logbookEntry(changes: Partial<LogbookEntry> = {}): LogbookEntry 
     name: 'Quest',
     side: { type: 'work' },
     size: 'm',
+    guilds: [],
     is_main: false,
     can_return: true,
     accepted_on: TODAY,

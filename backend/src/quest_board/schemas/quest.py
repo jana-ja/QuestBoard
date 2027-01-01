@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel
 
 from quest_board.domain.appearance import BlockReason, is_main
+from quest_board.domain.guilds import Guild, GuildBranch, guilds_of
 from quest_board.domain.quests import (
     Binding,
     NotBinding,
@@ -50,6 +51,8 @@ class QuestResponse(BaseModel):
     size: Size
     visible_from: date | None
     due_date: date | None
+    branches: list[GuildBranch]
+    guilds: list[Guild]  # follow from the branches
 
     @classmethod
     def of(cls, state: QuestState, today: date) -> Self:
@@ -68,4 +71,6 @@ class QuestResponse(BaseModel):
             size=quest.size,
             visible_from=quest.visible_from,
             due_date=quest.due_date,
+            branches=list(quest.branches),
+            guilds=guilds_of(quest.branches),
         )

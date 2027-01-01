@@ -424,6 +424,7 @@ def _clear_completion(instance: QuestInstanceRow) -> None:
     instance.snapshot_was_main = None
     instance.snapshot_was_escalated = None
     instance.snapshot_balance = None
+    instance.snapshot_branches = None
 
 
 async def _complete(
@@ -453,3 +454,4 @@ async def _complete(
     instance.snapshot_was_main = was_main
     instance.snapshot_was_escalated = was_main and isinstance(quest.binding, From)
     instance.snapshot_balance = balance
+    instance.snapshot_branches = list(row.branches)

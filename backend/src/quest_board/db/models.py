@@ -6,6 +6,7 @@ from enum import StrEnum
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    ARRAY,
     CheckConstraint,
     ColumnElement,
     DateTime,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Text,
     UniqueConstraint,
     func,
     text,
@@ -20,6 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from quest_board.db.base import Base
+from quest_board.domain.guilds import GuildBranch
 from quest_board.domain.instances import Origin, Status
 from quest_board.domain.quests import FunKind, Size, TimeUnit
 
@@ -63,6 +66,11 @@ def timespan(prefix: str) -> CheckConstraint:
         f"({prefix}_amount IS NULL) = ({prefix}_unit IS NULL) AND {prefix}_amount > 0",
         name=f"{prefix}_timespan",
     )
+
+
+def known_branches(column: str) -> CheckConstraint:
+    known = ", ".join(f"'{branch}'" for branch in GuildBranch)
+    return CheckConstraint(f"{column} <@ ARRAY[{known}]::text[]", name=column)
 
 
 # Always with time zone: PostgreSQL stores UTC.
@@ -158,11 +166,16 @@ class QuestRow(Base):
 
     visible_from: Mapped[date | None]
     due_date: Mapped[date | None]
+    # An array and not a table: they are always read and written as a whole.
+    branches: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), server_default=text("'{}'")
+    )
     is_active: Mapped[bool] = mapped_column(server_default=text("true"))
     created_at: Mapped[datetime] = mapped_column(Timestamp, server_default=func.now())
 
     __table_args__ = (
         CheckConstraint("btrim(name) <> ''", name="name_not_empty"),
+        known_branches("branches"),
         # Which columns belong to which variant.
         CheckConstraint("side = 'fun' OR fun_kind IS NULL", name="fun_kind_only_fun"),
         CheckConstraint(
@@ -250,6 +263,8 @@ class QuestInstanceRow(Base):
     snapshot_was_main: Mapped[bool | None]
     snapshot_was_escalated: Mapped[bool | None]
     snapshot_balance: Mapped[float | None]
+    # NULL: completed before there were guilds.
+    snapshot_branches: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
 
     __table_args__ = (
         # Both columns together: an instance always has the same owner as its quest.
@@ -285,6 +300,7 @@ class QuestInstanceRow(Base):
             "status_before_logging IS NULL OR logged_at IS NOT NULL",
             name="logged_columns",
         ),
+        known_branches("snapshot_branches"),
         CheckConstraint("snapshot_points > 0", name="snapshot_points_positive"),
         CheckConstraint(
             "snapshot_balance BETWEEN 0 AND 1", name="snapshot_balance_range"

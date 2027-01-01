@@ -12,7 +12,7 @@ import { formatDay } from '../i18n'
 import { View } from '../layout/View'
 import { ViewLink } from '../layout/ViewLink'
 import entryStyles from '../quest/entry.module.css'
-import { Fact, Facts, FunKindFact, SideFact, SizeBadge } from '../quest/facts'
+import { Fact, Facts, FunKindFact, GuildFacts, SideFact, SizeBadge } from '../quest/facts'
 import { playFanfare, prepareSound } from '../sound/fanfare'
 import { useSoundSetting } from '../sound/useSoundSetting'
 import { Loaded } from '../state/Loaded'
@@ -169,6 +169,7 @@ function OpenEntry(props: OpenEntryProps) {
           <Fact>{t(entry.is_main ? 'quest.main' : 'quest.side')}</Fact>
           <SideFact side={entry.side} />
           <FunKindFact side={entry.side} />
+          <GuildFacts guilds={entry.guilds} />
           <TimeFacts entry={entry} today={today} />
         </Facts>
       </div>
@@ -208,6 +209,7 @@ function DoneEntry({ entry, today, actions }: DoneEntryProps) {
         <s className={styles.soft}>{entry.name}</s>
         <Facts>
           <SideFact side={entry.side} />
+          <GuildFacts guilds={entry.guilds} />
           {done_on !== null && done_on !== today && (
             <Fact tone="soft">{t('logbook.done_on', { day: formatDay(done_on) })}</Fact>
           )}

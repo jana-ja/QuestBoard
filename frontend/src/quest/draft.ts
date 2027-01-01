@@ -1,4 +1,5 @@
 import type { Schemas } from '../api/client'
+import type { GuildBranch } from './useGuilds'
 import type { Quest } from './useQuests'
 
 type Request = Schemas['CreateQuestRequest']
@@ -27,6 +28,7 @@ export interface Draft {
   binding: BindingType
   name: string
   size: Schemas['Size']
+  branches: GuildBranch[]
   fun_kind: Schemas['FunKind'] | 'none'
   binding_from: string
   visible_from: string
@@ -38,7 +40,7 @@ export interface Draft {
   due_within: TimespanDraft
 }
 
-export type Field = Exclude<keyof Draft, 'editing' | 'side' | 'recurrence' | 'binding'>
+export type Field = Exclude<keyof Draft, 'editing' | 'side' | 'recurrence' | 'binding' | 'branches'>
 
 export const EMPTY_DRAFT: Draft = {
   editing: false,
@@ -47,6 +49,7 @@ export const EMPTY_DRAFT: Draft = {
   binding: 'none',
   name: '',
   size: 'm',
+  branches: [],
   fun_kind: 'none',
   binding_from: '',
   visible_from: '',
@@ -85,6 +88,7 @@ export function draftOf(quest: Quest): Partial<Draft> {
     binding: binding.type,
     name: quest.name,
     size: quest.size,
+    branches: quest.branches,
     visible_from: quest.visible_from ?? '',
     due_date: quest.due_date ?? '',
     ...(side.type === 'fun' && { fun_kind: side.kind ?? 'none' }),
@@ -143,6 +147,7 @@ export function toRequest(draft: Draft): Request {
   return {
     name: draft.name,
     size: draft.size,
+    branches: draft.branches,
     side: sideOf(draft),
     recurrence: recurrenceOf(draft, optional('due_within', timespanOrNull(draft.due_within))),
     binding:
