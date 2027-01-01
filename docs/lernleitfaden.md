@@ -15,7 +15,7 @@ Dieses Dokument beschreibt, **was** und **wie** im Projekt gelernt wird. Die Zus
   3. **KI-Agenten steuern:** sinnvoll und effizient – mit Kontext, gutem Schnitt, Prüfungen, Grenzen und Kontrollpunkten.
   4. **DevOps:** die komplette Betriebskette (Container, Server, Domain, HTTPS, CI/CD, Secrets, Backups), mit Fokus auf das, was KI-gestützte Entwicklung absichert.
 - **Bewusst kein Lernziel mehr:** Backend- oder Frontend-Code selbst schreiben. Das macht Claude Code.
-- **Zeitmodell:** Zügig bis M4 (Balance, Belohnungen, Fraktionen), dann im Alltag testen. Der Umfang ist v1 laut PRD.
+- **Zeitmodell:** Zügig bis M4 (Balance, Belohnungen, Gilden), dann im Alltag testen. Der Umfang ist v1 laut PRD.
 
 ---
 
@@ -150,11 +150,11 @@ Reihenfolge:
 - Das Sitzungs-Cookie im Browser manipulieren oder löschen und das Verhalten beobachten.
 - Mit falschem Passwort mehrfach anmelden und die Begrenzung der Versuche prüfen.
 
-### M4 – Balance, Belohnungen und Fraktionen
+### M4 – Balance, Belohnungen und Gilden
 **Verstehen:** Snapshots und abgeleitete Werte (warum Level und Balance berechnet statt gespeichert werden), Datenmodell erweitern, Migrationen mit echten Daten.
-**Selbst machen:** Fraktionen als Product Owner konzipieren (#144).
+**Selbst machen:** Gilden als Product Owner konzipieren (#144).
 **Kaputt machen:** Einen Fehler in den Logs der API finden und ein Secret austauschen (#150).
-**Steuern:** Zu einem Wunsch den Grund mitgeben. Aus "damit ich das nicht später alles nachziehen muss" ergab sich, die Zuordnung der Fraktionen vorzuziehen.
+**Steuern:** Zu einem Wunsch den Grund mitgeben. Aus "damit ich das nicht später alles nachziehen muss" ergab sich, die Zuordnung der Gilden vorzuziehen.
 
 ### DevOps Phase 2 – ohne Zeitdruck
 Mögliche Reihenfolge, jeweils mit eigenem Kaputt-mach-Teil:
