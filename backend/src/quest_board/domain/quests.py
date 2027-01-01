@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 from quest_board.domain.errors import broken_rule
+from quest_board.domain.guilds import Branches
 
 
 class Model(BaseModel):
@@ -173,6 +174,7 @@ class QuestDetails(Model):
     size: Size
     visible_from: Day | None = None
     due_date: Day | None = None
+    branches: Branches = ()
 
     @model_validator(mode="after")
     def _check_rules(self) -> Self:
@@ -253,6 +255,7 @@ class QuestChanges(TypedDict, total=False):
     size: Size
     visible_from: Day | None
     due_date: Day | None
+    branches: Branches
 
 
 class Quest(QuestDetails):

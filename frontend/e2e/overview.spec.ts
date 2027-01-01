@@ -134,6 +134,7 @@ test('editing shows the quest as it is and sends the result', async ({ page, api
       size: 'l',
       visible_from: '2027-01-10',
       due_date: null,
+      branches: [],
     },
   ])
 })
@@ -147,9 +148,9 @@ test('postpones a regular quest and changes nothing else', async ({ page, api })
   await save(page)
   await expect(editor(page)).toBeHidden()
 
-  const { name, side, recurrence, binding, size, due_date } = walk
+  const { name, side, recurrence, binding, size, due_date, branches } = walk
   expect(sent).toEqual([
-    { name, side, recurrence, binding, size, due_date, visible_from: '2027-01-17' },
+    { name, side, recurrence, binding, size, due_date, branches, visible_from: '2027-01-17' },
   ])
 })
 

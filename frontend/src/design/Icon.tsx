@@ -16,6 +16,7 @@ const paths = {
   previous: 'M14 5l-7 7 7 7',
   repeat:
     'M4 12a8 8 0 0 1 14-5.3L20 9 M20 4v5h-5 M20 12a8 8 0 0 1-14 5.3L4 15 M4 20v-5h5',
+  shield: 'M12 3l8 2.5V11c0 5-3.5 8-8 10-4.5-2-8-5-8-10V5.5z',
   silence: 'M4 10v4h4l5 4V6L8 10z M17 10l4 4 M21 10l-4 4',
   sound: 'M4 10v4h4l5 4V6L8 10z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11',
   spark: 'M12 3v6 M12 15v6 M3 12h6 M15 12h6 M6 6l3 3 M18 6l-3 3 M6 18l3-3 M18 18l-3-3',

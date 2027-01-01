@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
+import { Checkbox } from '../design/Checkbox'
 import { SelectField } from '../design/SelectField'
+import { useGuilds } from '../quest/useGuilds'
 import { useSelection, type Selection } from './selection'
 import styles from './SelectionFields.module.css'
 
@@ -13,6 +15,7 @@ const DIRECTIONS: Selection['direction'][] = ['ascending', 'descending']
 export function SelectionFields() {
   const { t } = useTranslation()
   const { selection, change } = useSelection()
+  const guilds = useGuilds().data ?? []
   return (
     <div className={styles.fields}>
       <Pick
@@ -30,6 +33,27 @@ export function SelectionFields() {
         }))}
         onPick={(side) => change({ side })}
       />
+      <div className={styles.guild}>
+        <Pick
+          label={t('filter.guild')}
+          value={selection.guild}
+          options={[
+            { value: 'all', label: t('filter.guild.all') },
+            { value: 'none', label: t('filter.guild.none') },
+          ]}
+          groups={guilds.map(({ guild, branches }) => ({
+            label: t('guild.with_area', {
+              guild: t(`guild.${guild}`),
+              area: t(`guild.${guild}.area`),
+            }),
+            options: [
+              { value: guild, label: t('filter.guild.whole', { guild: t(`guild.${guild}`) }) },
+              ...branches.map((branch) => ({ value: branch, label: t(`branch.${branch}`) })),
+            ],
+          }))}
+          onPick={(guild) => change({ guild })}
+        />
+      </div>
       <Pick
         label={t('sort.by')}
         value={selection.sortBy}
@@ -45,26 +69,47 @@ export function SelectionFields() {
         options={DIRECTIONS.map((value) => ({ value, label: t(`sort.direction.${value}`) }))}
         onPick={(direction) => change({ direction })}
       />
+      <div className={styles.grouped}>
+        <Checkbox
+          label={t('filter.grouped')}
+          checked={selection.grouped}
+          onChange={(grouped) => change({ grouped })}
+        />
+      </div>
     </div>
   )
+}
+
+interface PickOption<Value extends string> {
+  value: Value
+  label: string
 }
 
 interface PickProps<Value extends string> {
   label: string
   value: Value
-  options: { value: Value; label: string }[]
+  options: PickOption<Value>[]
+  groups?: { label: string; options: PickOption<Value>[] }[]
   onPick: (value: Value) => void
 }
 
 /** A SelectField that knows its values, not only that they are text. */
-function Pick<Value extends string>({ label, value, options, onPick }: PickProps<Value>) {
+function Pick<Value extends string>({
+  label,
+  value,
+  options,
+  groups = [],
+  onPick,
+}: PickProps<Value>) {
+  const all = [...options, ...groups.flatMap((group) => group.options)]
   return (
     <SelectField
       label={label}
       value={value}
       options={options}
+      groups={groups}
       onChange={(text) => {
-        const picked = options.find((option) => option.value === text)
+        const picked = all.find((option) => option.value === text)
         if (picked) {
           onPick(picked.value)
         }

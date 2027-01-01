@@ -9,22 +9,25 @@ import { Sheet } from '../design/Sheet'
 import { formatDate } from '../i18n'
 import { View } from '../layout/View'
 import { Accepted } from '../quest/Accepted'
-import styles from '../quest/entry.module.css'
+import entryStyles from '../quest/entry.module.css'
 import {
   Fact,
   Facts,
   FunKindFact,
+  GuildFacts,
   MainFromFact,
   RecurrenceFact,
   SideFact,
   SizeBadge,
 } from '../quest/facts'
+import { useGuilds } from '../quest/useGuilds'
 import { useQuests, type Quest } from '../quest/useQuests'
 import { Loaded } from '../state/Loaded'
 import { useActions } from '../state/useActions'
 import { DeleteQuest } from './DeleteQuest'
 import { EditQuest } from './EditQuest'
-import { EVERYTHING, select, useSelection } from './selection'
+import styles from './OverviewView.module.css'
+import { EVERYTHING, groupByGuild, select, useSelection, type Group } from './selection'
 import { SelectionFields } from './SelectionFields'
 
 /** All quests, whether they are on the board today or not. */
@@ -76,6 +79,8 @@ interface QuestsProps {
 
 function Quests({ quests, onEdit, onDelete }: QuestsProps) {
   const { t } = useTranslation()
+  const { selection } = useSelection()
+  const guilds = useGuilds()
   const { act, isBusy } = useActions(
     ({ entry }: { entry: Quest }) =>
       request(
@@ -86,25 +91,26 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
   if (quests.length === 0) {
     return <NothingFound />
   }
-  return (
+
+  const list = (some: Quest[], Name: 'h2' | 'h3') => (
     <ul>
-      {quests.map((quest) => (
-        <li key={quest.id} className={styles.entry}>
-          <div className={styles.about}>
-            <div className={styles.name}>
-              <h2>{quest.name}</h2>
+      {some.map((quest) => (
+        <li key={quest.id} className={entryStyles.entry}>
+          <div className={entryStyles.about}>
+            <div className={entryStyles.name}>
+              <Name>{quest.name}</Name>
               <SizeBadge size={quest.size} />
             </div>
             <QuestFacts quest={quest} />
           </div>
-          <div className={styles.actions}>
+          <div className={entryStyles.actions}>
             <Button quiet disabled={isBusy(quest)} onClick={() => onDelete(quest)}>
               {t('delete.open')}
             </Button>
             <Button quiet disabled={isBusy(quest)} onClick={() => onEdit(quest)}>
               {t('edit.open')}
             </Button>
-            <div className={styles.accept}>
+            <div className={entryStyles.accept}>
               {quest.can_accept && (
                 <Button wide disabled={isBusy(quest)} onClick={() => act({ entry: quest })}>
                   {t('board.accept')}
@@ -117,6 +123,31 @@ function Quests({ quests, onEdit, onDelete }: QuestsProps) {
       ))}
     </ul>
   )
+
+  if (!selection.grouped || !guilds.data) {
+    return list(quests, 'h2')
+  }
+  const groups = groupByGuild(
+    quests,
+    guilds.data.map(({ guild }) => guild),
+  )
+  // Somebody who looks for one guild does not miss the others.
+  const shown = selection.guild === 'all' ? groups : groups.filter((g) => g.quests.length > 0)
+  return shown.map((group) => (
+    <section key={group.guild} className={styles.group}>
+      <h2>
+        <GroupName guild={group.guild} />
+      </h2>
+      {group.quests.length > 0 ? list(group.quests, 'h3') : <p>{t('overview.group_empty')}</p>}
+    </section>
+  ))
+}
+
+function GroupName({ guild }: { guild: Group['guild'] }) {
+  const { t } = useTranslation()
+  return guild === 'none'
+    ? t('filter.guild.none')
+    : t('guild.with_area', { guild: t(`guild.${guild}`), area: t(`guild.${guild}.area`) })
 }
 
 function NothingFound() {
@@ -136,7 +167,7 @@ function NothingFound() {
 function Reason({ blocked }: { blocked: NonNullable<Quest['blocked']> }) {
   const { t } = useTranslation()
   const day = blocked.until ? formatDate(blocked.until) : ''
-  return <p className={styles.reason}>{t(`blocked.${blocked.reason}`, { day })}</p>
+  return <p className={entryStyles.reason}>{t(`blocked.${blocked.reason}`, { day })}</p>
 }
 
 function QuestFacts({ quest }: { quest: Quest }) {
@@ -148,6 +179,7 @@ function QuestFacts({ quest }: { quest: Quest }) {
       <SideFact side={side} />
       <FunKindFact side={side} />
       <RecurrenceFact recurrence={quest.recurrence} />
+      <GuildFacts guilds={quest.guilds} />
       {binding.type === 'from' && !quest.is_main && <MainFromFact day={binding.date} />}
       {due_date !== null && (
         <Fact tone="soft">{t('quest.due', { day: formatDate(due_date) })}</Fact>

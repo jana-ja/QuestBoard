@@ -24,7 +24,7 @@ const DIALOGS: [open: string, enter: ((page: Page) => Promise<unknown>)[]][] = [
     'Neue Idee',
     [
       (page) => page.getByLabel('Was hast du im Kopf?').fill('Drachen'),
-      (page) => page.getByRole('checkbox').check(),
+      (page) => page.getByRole('dialog').getByRole('checkbox').check(),
     ],
   ],
   [
@@ -70,7 +70,7 @@ for (const [open, inputs] of DIALOGS) {
 
 test('ideas that are saved are not lost, so it closes', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'Neue Idee' }).click()
-  await page.getByRole('checkbox').check()
+  await page.getByRole('dialog').getByRole('checkbox').check()
   await page.getByLabel('Was hast du im Kopf?').fill('Drachen')
   await page.keyboard.press('Enter')
   await expect(dialog(page)).toContainText('„Drachen“ liegt jetzt im Logbuch.')

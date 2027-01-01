@@ -10,6 +10,7 @@ import { Options } from '../design/Options'
 import { TextField } from '../design/TextField'
 import { ProblemText } from '../state/ProblemText'
 import { fieldsFor, type Draft, type Field, type TimeUnit } from './draft'
+import { GuildsField } from './GuildsField'
 import { invalidField } from './invalidFields'
 import { NAME_LENGTH } from './nameLength'
 import styles from './QuestForm.module.css'
@@ -135,6 +136,7 @@ export function QuestForm({
       {date('binding_from')}
       {date('due_date', t('form.due_date_hint'))}
       {date('visible_from', t('form.visible_from_hint'))}
+      <GuildsField value={draft.branches} onChange={(branches) => onChange({ branches })} />
       {back}
       <Notice inPlace>{elsewhere}</Notice>
       <Actions>

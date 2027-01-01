@@ -154,6 +154,7 @@ OWN_VIEWS: set[Endpoint] = {
     ("GET", "/api/quests"),
     ("POST", "/api/quests"),
     ("GET", "/api/log-afterwards"),  # only days, they depend on the own time zone
+    ("GET", "/api/guilds"),  # the same for everybody
     ("GET", "/api/profile"),
     ("PUT", "/api/profile"),
 }

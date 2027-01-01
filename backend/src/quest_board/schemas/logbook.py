@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from quest_board.db.mapping import read_quest, read_side
 from quest_board.domain.appearance import is_main
 from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.guilds import Guild, GuildBranch, guilds_of
 from quest_board.domain.instances import ReturnedTo, Undo
 from quest_board.domain.quests import Side, Size
 from quest_board.schemas.quest import NewQuest
@@ -19,6 +20,7 @@ class LogbookEntry(BaseModel):
     name: str
     side: Side
     size: Size
+    guilds: list[Guild]
     is_main: bool
     can_return: bool
     accepted_on: date  # since when it is in the logbook
@@ -35,6 +37,7 @@ class LogbookEntry(BaseModel):
         quest = read_quest(row)
         name, side, size = quest.name, quest.side, quest.size
         main = is_main(quest, calendar.day_of(now))
+        branches = quest.branches
         done = instance.completed_at is not None
         if (
             instance.snapshot_name is not None
@@ -46,6 +49,7 @@ class LogbookEntry(BaseModel):
             side = read_side(instance.snapshot_side, instance.snapshot_fun_kind)
             size = instance.snapshot_size
             main = instance.snapshot_was_main
+            branches = [GuildBranch(b) for b in instance.snapshot_branches or ()]
 
         def last_day(end: datetime | None) -> date | None:
             return calendar.day_of(end) - timedelta(days=1) if end else None
@@ -56,6 +60,7 @@ class LogbookEntry(BaseModel):
             name=name,
             side=side,
             size=size,
+            guilds=guilds_of(branches),
             is_main=main,
             can_return=not done and not main,
             # Always accepted when it is in the logbook, the database does not insist.

@@ -5,6 +5,7 @@ import type { Schemas } from '../api/client'
 import { Icon, type IconName } from '../design/Icon'
 import { formatDate, formatDay } from '../i18n'
 import styles from './facts.module.css'
+import type { Guild } from './useGuilds'
 
 /** Small facts about a quest: a symbol, and always the word as well. */
 
@@ -88,6 +89,16 @@ export function RecurrenceFact({ recurrence }: { recurrence: Schemas['BoardEntry
       )
     }
   }
+}
+
+/** One for each guild that the quest belongs to. */
+export function GuildFacts({ guilds }: { guilds: Guild[] }) {
+  const { t } = useTranslation()
+  return guilds.map((guild) => (
+    <Fact key={guild} tone="soft" icon="shield">
+      {t(`guild.${guild}`)}
+    </Fact>
+  ))
 }
 
 /** The day on which a side quest turns into a main quest. */

@@ -64,6 +64,7 @@ KINDS: dict[str, dict[str, Any]] = {
         "side": FUN,
         "recurrence": WEEKLY | {"lifespan": {"amount": 2, "unit": "days"}},
     },
+    "with_branches": {"branches": ["sport", "friends"]},
     "fun_main_ritual": {"side": FUN, "recurrence": WEEKLY, "binding": MAIN},
 }
 

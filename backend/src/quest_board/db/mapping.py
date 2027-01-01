@@ -28,6 +28,7 @@ def write_details(row: QuestRow, details: QuestDetails) -> None:
     row.size = details.size
     row.visible_from = details.visible_from
     row.due_date = details.due_date
+    row.branches = list(details.branches)
 
     row.fun_kind = None
     match details.side:
@@ -80,6 +81,7 @@ def read_quest(row: QuestRow) -> Quest:
             "size": row.size,
             "visible_from": row.visible_from,
             "due_date": row.due_date,
+            "branches": row.branches,
             "side": read_side(row.side, row.fun_kind),
             "recurrence": _recurrence(row),
             "binding": _binding(row),

@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from quest_board.db.mapping import read_quest
 from quest_board.domain.calendar import UserCalendar
+from quest_board.domain.guilds import Guild, guilds_of
 from quest_board.domain.quests import From, Recurrence, Side, Size, Work
 from quest_board.services.board import Board, Offer
 
@@ -17,6 +18,7 @@ class BoardEntry(BaseModel):
     side: Side
     size: Size
     recurrence: Recurrence
+    guilds: list[Guild]
     main_from: date | None  # turns into a main quest on this day
     available_until: date | None  # last day, only on the fixed side
     # Badge: how often it was skipped (fixed side) or offered before (pool side).
@@ -36,6 +38,7 @@ class BoardEntry(BaseModel):
             side=quest.side,
             size=quest.size,
             recurrence=quest.recurrence,
+            guilds=guilds_of(quest.branches),
             main_from=quest.binding.date if isinstance(quest.binding, From) else None,
             available_until=calendar.day_of(end) - timedelta(days=1) if end else None,
             times_passed=offer.times_passed if shows_badge else None,

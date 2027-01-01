@@ -14,6 +14,7 @@ import {
   Badge,
   Facts,
   FunKindFact,
+  GuildFacts,
   MainFromFact,
   RecurrenceFact,
   SideFact,
@@ -117,6 +118,7 @@ function Offer({ entry, today, actions, children }: OfferProps) {
         <SideFact side={entry.side} />
         <FunKindFact side={entry.side} />
         <RecurrenceFact recurrence={entry.recurrence} />
+        <GuildFacts guilds={entry.guilds} />
         {entry.main_from !== null && <MainFromFact day={entry.main_from} />}
         <AvailableFact until={entry.available_until} today={today} />
       </Facts>

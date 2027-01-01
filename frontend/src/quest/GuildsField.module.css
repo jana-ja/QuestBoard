@@ -1,0 +1,31 @@
+.guilds summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+/* "flex" takes the triangle away, this brings one back. */
+.guilds summary::before {
+  content: '▸';
+}
+
+.guilds[open] summary::before {
+  content: '▾';
+}
+
+.label {
+  font-weight: 600;
+}
+
+.chosen {
+  color: var(--paper-text-soft);
+}
+
+.fields {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 0.3rem;
+}

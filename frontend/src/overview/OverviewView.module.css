@@ -1,0 +1,13 @@
+.group {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.group > h2 {
+  padding-bottom: 0.2rem;
+  border-bottom: 2px solid var(--paper-text-soft);
+}
+
+.group > p {
+  color: var(--paper-text-soft);
+}

@@ -2,7 +2,9 @@ import styles from './Choice.module.css'
 
 interface ChoiceProps {
   /** All choices with the same name belong together: only one of them can be picked. */
-  name: string
+  name?: string
+  /** Several can be picked, and picking one again takes it back. */
+  several?: boolean
   label: string
   checked: boolean
   onPick: () => void
@@ -12,11 +14,19 @@ interface ChoiceProps {
 }
 
 /** One of a few short options, large enough for a thumb. */
-export function Choice({ name, label, checked, onPick, disabled, describedBy }: ChoiceProps) {
+export function Choice({
+  name,
+  several = false,
+  label,
+  checked,
+  onPick,
+  disabled,
+  describedBy,
+}: ChoiceProps) {
   return (
     <label className={styles.choice}>
       <input
-        type="radio"
+        type={several ? 'checkbox' : 'radio'}
         name={name}
         checked={checked}
         disabled={disabled}
