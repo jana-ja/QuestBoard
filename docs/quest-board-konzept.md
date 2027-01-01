@@ -439,6 +439,12 @@ Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und L�
 | Cooldown läuft noch | erster Tag danach (gilt auch "Erscheint ab", zählt der spätere Tag) |
 | Turnus-Quest ist gerade nicht auf dem Board | Beginn des nächsten Zeitraums |
 
+**Filtern und sortieren** lässt sich die Übersicht so:
+
+- **Filter:** nach Wiederholungsart und nach Work/Fun, auch beides zusammen.
+- **Sortierung:** nach Anlegedatum, Name oder Rhythmus, jeweils auf- und absteigend. Rhythmus heißt aufsteigend: erst einmalige Quests, dann Cooldown, dann Turnus, die beiden letzten jeweils vom kürzesten zum längsten Abstand.
+- **Standard** ist alles, neueste zuerst. Die Auswahl bleibt beim Wechsel der Ansicht erhalten und ist nach einem Neustart der App oder dem Abmelden zurückgesetzt, damit niemand wegen eines alten Filters Quests vermisst.
+
 **Zurück** (Zurück-Geste am Handy oder Taste im Browser) führt aus jeder anderen Ansicht zum Quest Board und von dort aus der App, egal wie oft man vorher gewechselt hat. Bei offenem Dialog schließt es nur den Dialog; Eingaben darin gehen verloren, wie beim Abbrechen.
 
 ### Aufbau des Boards

@@ -25,6 +25,11 @@ const day = new Intl.DateTimeFormat(LANGUAGE, {
 
 const date = new Intl.DateTimeFormat(LANGUAGE, { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
+const collator = new Intl.Collator(LANGUAGE, { numeric: true })
+
+/** For sorting: "Öl" comes before "Zaun", and "Kapitel 2" before "Kapitel 10". */
+export const compareTexts = collator.compare
+
 // No line break between "30." and "Dezember".
 function keepTogether(text: string): string {
   return text.replace('. ', '.\u00a0')
