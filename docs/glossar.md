@@ -11,6 +11,9 @@ PR dazu, in dem sie zum ersten Mal auftauchen. Innerhalb eines Bereichs alphabet
 **Bauplan**
 Was man anlegt und bearbeitet: Name, Größe, Wiederholung, Start. Der übliche Fachbegriff ist **Definition**, aus der Instanzen entstehen, so wie Container aus einem Image. Im Projekt: `Quest` im Code, z. B. "Robi fahren lassen, wöchentlich ab Freitag, 25.12.".
 
+**Gilde**
+Ein Lebensbereich, zu dem Quests gehören können, mit mittelalterlichem Namen. Im Projekt: sechs feste Gilden, z. B. die Burgwacht für den Haushalt; sie ergeben sich aus den Zweigen und werden nie gespeichert (`Guild` im Code).
+
 **Instanz**
 Was aus dem Bauplan entsteht und auf dem Board oder im Logbuch liegt; nur sie wird angenommen, abgehakt oder verfällt. Pro Bauplan ist höchstens eine offen, auch eine einmalige Quest kann nacheinander mehrere haben, wenn sie mehrmals angeboten wird. Im Projekt: `QuestInstance` im Code.
 
@@ -19,6 +22,9 @@ Der Rhythmus einer Quest, z. B. "jede Woche"; er gehört zum Bauplan. Im Projekt
 
 **Zeitraum**
 Die Spanne, für die eine Instanz mit festem Turnus steht: von einem Beginn bis zum nächsten, z. B. 25.12. bis 31.12. Im Projekt: `Occurrence` in `backend/src/quest_board/domain/calendar.py`; mit einer kürzeren Lebensspanne endet sie dort schon früher.
+
+**Zweig**
+Die Unterteilung einer Gilde und das, was man an der Quest auswählt, auch mehrere. Im Projekt: z. B. Putzen und Haus und Hof bei der Burgwacht, `GuildBranch` im Code; nicht zu verwechseln mit einem Branch in Git.
 
 ## Zusammenarbeit und Git
 

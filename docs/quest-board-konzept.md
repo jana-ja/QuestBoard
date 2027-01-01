@@ -1,6 +1,6 @@
 # Quest Board – Fachkonzept
 
-Stand: 29.12.2026
+Stand: 01.01.2027
 
 Quest Board ist eine Todo-App mit Gamification im Mittelalter-RPG-Stil. Neben verpflichtenden Aufgaben schlägt sie gezielt Quests für Hobbys, Erholung und neue Erfahrungen vor, um eine Balance zwischen Work und Fun herzustellen.
 
@@ -15,9 +15,9 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Benennung | Es gibt nur **Main Quests** (verbindlich) und **Side Quests** (freiwillig). Alle weiteren Eigenschaften sind frei kombinierbar und werden über Symbole dargestellt, nicht über eigene Namen. |
 | Main ist abgeleitet | Main ist kein gespeichertes Feld, sondern ergibt sich aus der Verbindlichkeit am aktuellen Datum. |
 | Work/Fun | Jede Quest bringt entweder Work- oder Fun-Punkte. Work/Fun ist unabhängig von Main/Side, damit Work nicht als "wichtiger" dargestellt wird. |
-| Punktarten | In v1 nur Work und Fun. Keine dritte Punktart für Growth; Wachstum wird später über Pfade abgebildet. |
+| Punktarten | In v1 nur Work und Fun. Keine dritte Punktart für Growth; Fortschritt in einem Lebensbereich zeigen die Gilden. |
 | Fun-Art | Fun-Quests haben optional eine Art: **Rast** oder **Erkundung**. Beide bringen Fun-Punkte; die Art dient der Reflexion und der Mischung im Pool. |
-| Life/Character | Keine eigenen Typen. Eine Quest kann optional auf einen Pfad einzahlen, unabhängig von Work/Fun. |
+| Life/Character | Keine eigenen Typen. Lebensbereiche bilden die Gilden ab, unabhängig von Work/Fun. |
 | Wiederholung | Drei Arten: **Einmalig**, **Cooldown** (ab Erledigung), **Fester Turnus** (kalendergebunden). |
 | Lebensspanne | Gibt es nur bei festem Turnus. Default = Turnus, kürzer erlaubt, länger nicht. |
 | Turnus-Anker | Statt eines Offsets gibt es ein Anker-Datum (Beginn des ersten Zeitraums). Rotationen entstehen durch versetzte Anker. |
@@ -48,7 +48,8 @@ Dieses Dokument beschreibt die **Fachlogik**: Quest-Modell, Regeln, Board, Balan
 | Level fixieren | In der Testphase werden Level aus der Historie abgeleitet. Später werden erreichte Level fixiert, damit Formeländerungen niemanden zurückstufen. |
 | Startpaket und Onboarding | Ein Startpaket mit Beispiel-Quests wird beim Onboarding in den eigenen Pool **kopiert**. Das Onboarding selbst besteht aus kleinen Quests. Details in Abschnitt 11. |
 | Mehrere Nutzer | Jede Tabelle hat einen Besitzer (`user_id`), IDs sind UUIDs. Soziale Funktionen sind nicht geplant; falls doch, dann höchstens "sehen, was andere machen". |
-| Pfade und Fraktionen | Beide sind zusätzliche Punktetöpfe mit Rängen. Fraktionen kommen in M4: zuerst die Zuordnung, dann Punkte und Ränge. Das Konzept dazu entsteht in #144, dort klärt sich auch, was aus den Pfaden wird. |
+| Gilden | Sechs feste Gilden mit 14 Zweigen stehen für Lebensbereiche. Eine Quest kann zu beliebig vielen Zweigen gehören, freiwillig. Zuerst kommt die Zuordnung, dann Punkte und Ränge. Details in Abschnitt 3. |
+| Keine Pfade | Die früher geplanten Pfade entfallen: Fortschritt in einem Bereich decken die Gilden mit ihren Rängen ab. |
 | Event-Quests (später) | Einmalige Event-Quests, die zum Eventende offen sind, verschwinden. |
 | Questreihen (später) | Werden als Folge von Etappen modelliert; eine Etappe kann mehrere Quests enthalten. |
 
@@ -132,6 +133,33 @@ class From(BaseModel):
 Binding = Annotated[NotBinding | Always | From, Field(discriminator="type")]
 
 
+# --- Gilden --------------------------------------------------------------
+
+class GuildBranch(StrEnum):
+    CLEANING = "cleaning"                 # Haushalt
+    HOUSE_AND_YARD = "house_and_yard"
+    PAPERWORK = "paperwork"               # Ordnung
+    DECLUTTERING = "decluttering"
+    SPORT = "sport"                       # Körper
+    HEALTH = "health"
+    SELF_CARE = "self_care"
+    CRAFT = "craft"                       # Schaffen
+    ART = "art"
+    PSYCHE = "psyche"                     # Geist
+    SELF_EXPRESSION = "self_expression"
+    LEISURE = "leisure"
+    FRIENDS = "friends"                   # Gemeinschaft
+    FAMILY = "family"
+
+class Guild(StrEnum):                     # nie gespeichert, ergibt sich aus dem Zweig
+    HOUSEHOLD = "household"
+    ORDER = "order"
+    BODY = "body"
+    CREATION = "creation"
+    MIND = "mind"
+    COMMUNITY = "community"
+
+
 # --- Bauplan ------------------------------------------------------------
 
 class Size(StrEnum):
@@ -149,8 +177,7 @@ class Quest(BaseModel):
     visible_from: date | None = None      # erscheint ab
     due_date: date | None = None          # absolute Frist, nur mit Once und Always oder From
     size: Size                            # Gewicht für Punkte und Balance
-    path_id: UUID | None = None           # später: Pfade
-    faction_id: UUID | None = None        # später: Fraktionen
+    branches: set[GuildBranch] = set()    # Zweige der Gilden, siehe Abschnitt 3
     event_id: UUID | None = None          # später: Events
     chain_stage_id: UUID | None = None    # später: Questreihen
     is_active: bool = True
@@ -190,7 +217,7 @@ class QuestInstance(BaseModel):
     snapshot: "QuestSnapshot | None"      # wird bei Erledigung geschrieben
 
 
-# Enthält alles, was Balance, Chronik, Erfolge und spätere Pfade/Fraktionen brauchen,
+# Enthält alles, was Balance, Chronik, Erfolge und Gilden brauchen,
 # damit spätere Änderungen am Bauplan die Historie nicht verändern.
 class QuestSnapshot(BaseModel):
     name: str
@@ -200,12 +227,11 @@ class QuestSnapshot(BaseModel):
     completed_at: datetime
     was_main: bool
     was_escalated: bool
-    path_id: UUID | None                  # in v1 noch nicht ausgewertet
-    faction_id: UUID | None               # in v1 noch nicht ausgewertet
+    branches: set[GuildBranch]            # leer bei allem, was vor den Gilden erledigt wurde
     balance_at_completion: float          # Stand der Waage vor dieser Quest
 ```
 
-In der Datenbank werden die Varianten als flache Spalten gespeichert (z. B. `side`, `fun_kind`, `recurrence_type`, `every_amount`, …) und über CHECK-Constraints abgesichert. Die Felder für Pfade, Fraktionen, Events und Questreihen bekommen ihre Spalten erst mit dem jeweiligen Feature. Die Regel `lifespan ≤ every` braucht Kalenderrechnung und wird nur im Code geprüft. Das Mapping zwischen Tabellen und Pydantic-Modellen ist die einzige Stelle, an der beide Welten aufeinandertreffen.
+In der Datenbank werden die Varianten als flache Spalten gespeichert (z. B. `side`, `fun_kind`, `recurrence_type`, `every_amount`, …) und über CHECK-Constraints abgesichert. Die Felder für Gilden, Events und Questreihen bekommen ihre Spalten erst mit dem jeweiligen Feature. Die Regel `lifespan ≤ every` braucht Kalenderrechnung und wird nur im Code geprüft. Das Mapping zwischen Tabellen und Pydantic-Modellen ist die einzige Stelle, an der beide Welten aufeinandertreffen.
 
 ### Abgeleitete Werte
 
@@ -260,6 +286,39 @@ Die Arbeitstitel beschreiben nur Kombinationen, sie sind keine eigenen Namen in 
 | **Main** · Ritual | Fun | Fixed | Always | – | – | Spieleabend freitags | Fester wiederkehrender Termin im Logbuch. |
 
 Für alle Arten gilt: `size` ist immer gesetzt, Fun-Quests haben optional eine Fun-Art.
+
+### Gilden und Zweige
+
+Eine **Gilde** steht für einen Lebensbereich: Work/Fun sagt, wie sich eine Quest anfühlt, die Gilde, wofür sie gut ist. Jede Gilde hat zwei oder drei **Zweige**. Zugeordnet werden nur Zweige, die Gilde ergibt sich daraus. Gedacht sind sie zum Filtern und Gruppieren in "Alle Quests", Punkte und Ränge sind Spaß. Ob das Leben ausgeglichen ist, sagt die Waage, nicht der Vergleich der Gilden.
+
+| Gilde | Bereich | Zweige | Beispiele |
+|---|---|---|---|
+| **Die Burgwacht** | Haushalt | Putzen | Bad putzen, Wäsche, Müll, Backofen reinigen |
+| | | Haus und Hof | Regenrinne, Terrasse kärchern, Garten, Auto waschen |
+| **Die Vogtei** | Ordnung | Papierkram | Rechnungen, Steuererklärung, Geld |
+| | | Ausmisten und Organisieren | Kleiderschrank ausmisten, Negative einscannen, Kleinanzeigen |
+| **Die Waldläufer** | Körper | Sport | Klettern, Pole Dance, Schwimmen, Wandern |
+| | | Gesundheit | Arzttermine |
+| | | Selbstpflege | Haare schneiden, Baden, Kochen |
+| **Die Kunstschmiede** | Schaffen | Handwerk | Häkeln nach Anleitung, Programmierprojekte |
+| | | Kunst | Malen, Linolschnitt, Harfe |
+| **Der Mystikerzirkel** | Geist | Psyche | Therapie, Psychologie |
+| | | Entfaltung | freies Malen, Tagebuch, Meditation, Spirituelles |
+| | | Muße | Zocken, Serien, Lesen, Konzert |
+| **Der Lindenbund** | Gemeinschaft | Freunde | Spieleabend, Freundin schreiben, Geschenke |
+| | | Familie | Familie besuchen |
+
+**Regeln:**
+- Die Zuordnung ist freiwillig und geht mit beliebig vielen Zweigen: Schwimmen mit Freunden ist Sport und Freunde. Die Schnellanlage fragt nicht danach.
+- Jede Gilde ist für Work und Fun offen.
+- Die Zweige hängen am Bauplan, nicht am einzelnen Mal. Bei "Häkeln" zählt, was meistens zutrifft.
+- Gilden und Zweige sind eine feste Liste im Code, ohne eigene Verwaltung. Gespeichert werden nur Schlüssel (`cleaning`), Namen kommen aus der Übersetzung. Ein Zweig kann später zu einer anderen Gilde umziehen, ohne dass Quests angefasst werden; seine Punkte ziehen dann mit um.
+- Vergangenes bleibt: Der Snapshot hält die Zweige bei der Erledigung fest. Was vor der Einführung erledigt wurde, hat keine und zählt für keine Gilde.
+- **Punkte:** Jede beteiligte Gilde bekommt die vollen Punkte der Quest, auch bei mehreren ihrer Zweige aber nur einmal. Level und Waage zählen jede Quest weiterhin einmal.
+
+**Abgrenzung in Grenzfällen:** Handwerk wird benutzt, Kunst wird genossen. Kunst und Handwerk sagen, was man tut, Entfaltung, was es einem gibt; ein frei gemaltes Bild ist beides. Was man genießt, ohne selbst etwas zu schaffen, ist Muße. Lernen ist kein eigener Zweig, weil es bei fast jedem Hobby nebenbei geschieht.
+
+In der App steht der Bereich neben dem Gildennamen, z. B. "Die Burgwacht · Haushalt". Zweige heißen schlicht, damit beim Anlegen und Filtern niemand übersetzen muss.
 
 ---
 
@@ -341,6 +400,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 | Änderung | Wirkung |
 |---|---|
 | Name, Größe, Seite, Fun-Art | Offene Instanzen zeigen sofort den neuen Stand. Punkte und Seite werden erst beim Abhaken im Snapshot festgehalten. |
+| Zweige der Gilden | Gelten ab der nächsten Erledigung, auch für die offene Instanz. Bereits Erledigtes behält seine Zweige. |
 | Cooldown | Wirkt sofort, weil der nächste mögliche Zeitpunkt aus letzter Erledigung + Cooldown berechnet wird. |
 | Lebensspanne | Die offene Instanz wird angepasst: `expires_at = shown_from + neue Lebensspanne`. Verkürzen und Verlängern funktionieren gleich. |
 | Turnus | Der Anker wird auf das Erscheinungsdatum der offenen Instanz gesetzt (bzw. der letzten, falls keine offen ist). Die nächste Instanz erscheint bei `Anker + neuer Turnus`. Beispiel: Die Quest erschien Montag mit 2-Wochen-Turnus, Umstellung auf wöchentlich → nächste Instanz kommenden Montag. Wer im selben Schritt selbst einen neuen Anker wählt, behält diesen. Ohne eigene Lebensspanne endet die offene Instanz mit dem neuen Turnus. |
@@ -370,7 +430,7 @@ Welche Wege tatsächlich genutzt werden, wird getestet und danach verfeinert.
 - **Quest Board:** das Angebot. Hier nimmt man Side Quests bewusst an.
 - **Logbuch:** alles, wozu man sich verpflichtet hat: automatisch gesetzte Main Quests und angenommene Side Quests. Zeigt offene und heute erledigte Quests. Wenn das Logbuch abgehakt ist, ist der Tag geschafft, auch wenn das Board nicht leer ist.
 
-Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und Löschen. Lässt sich eine Quest gerade nicht annehmen, steht der Grund dabei:
+Daneben gibt es eine **Übersicht aller Quests** zum Annehmen, Bearbeiten und Löschen. Sie lässt sich nach Wiederholungsart, Work/Fun, Gilde und Zweig filtern, auch kombiniert: Putzen und Turnus ergeben den Putzplan. Nach Gilde gruppiert zeigt sie, wo etwas fehlt; eine Quest mit mehreren Gilden steht dann unter jeder davon. Lässt sich eine Quest gerade nicht annehmen, steht der Grund dabei:
 
 | Grund | Tag dazu |
 |---|---|
@@ -608,14 +668,14 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 ## 12. Später
 
-- **Pfade und Fraktionen:** gemeinsam konzipieren, beide als zusätzliche Punktetöpfe mit Rängen. Ab ihrer Einführung speichern die Snapshots Pfad und Fraktion mit.
 - **Level fixieren**
 - **Zielwert der Balance im Profil**
 - **Buffs und Debuffs** abhängig von der Balance
 - **Tages-Mana:** Energie-Check am Morgen, Kapazität für das Logbuch, Hinweis bei Überbuchung
-- **Fraktionen:** Ränge, Fraktionen als Questgeber, Briefe vernachlässigter Fraktionen
+- **Gilden:** eine Figur pro Gilde als Questgeber (z. B. der Vogt), Briefe vernachlässigter Gilden
+- **Eigene Gilden oder freie Schlagwörter**, falls die feste Liste im Alltag nicht reicht
 - **Events:** Zeitraum mit eigenem Theme und eigenen Quests; einmalige Event-Quests verschwinden am Eventende
-- **Questreihen:** Etappen mit Freischaltung, später auch als Weg zu Pfad-Rangaufstiegen
+- **Questreihen:** Etappen mit Freischaltung, später auch als Weg zu Rangaufstiegen in einer Gilde
 - **Zähl-Quests:** "3× diese Woche" als Quest mit Zielanzahl und Zeitfenster
 - **Stimmungs-Check** nach Quests für die Reflexion (Rast vs. Erkundung)
 - **"Neu würfeln"** der Pool-Slots einmal pro Tag
@@ -628,6 +688,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 - Konstanten der Pool-Formel (Testphase)
 - Höhe des Harmonie-Bonus und Levelkurve
+- Kurve und Namen der Gildenränge
 - Ab wann der Hinweis bei lange liegenden Quests erscheint
 - Inhalt des Startpakets
 - Ob es Fun-Main-Quests (Termin, Ritual) braucht oder ob sie wegfallen (nach dem Testzeitraum entscheiden)

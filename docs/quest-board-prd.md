@@ -41,7 +41,7 @@ Das Projekt dient gleichzeitig als Lernprojekt für Backend-Entwicklung mit Pyth
 - Offene Registrierung, Einladungen, E-Mail-Versand
 - Offline-Nutzung und Push-Benachrichtigungen (Architektur hält beides offen)
 - Native Mobile-Apps, Homescreen-Widgets
-- Pfade, Events, Questreihen, Tages-Mana, Zähl-Quests
+- Events, Questreihen, Tages-Mana, Zähl-Quests
 - Vorschläge nach Jahreszeit oder Wetter
 - Ingame-Währung, Shop, reale Belohnungen
 - Englische Oberfläche (Struktur ist vorbereitet)
@@ -63,6 +63,8 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | Q-4 | Quests können bearbeitet werden; Änderungen wirken sofort auf Offenes und Zukünftiges, Vergangenes bleibt unverändert (Regeln siehe Konzept, Abschnitt 6). | Muss |
 | Q-5 | Quests können gelöscht werden; bereits erledigte werden archiviert statt gelöscht. | Muss |
 | Q-6 | Es gibt eine Übersicht aller eigenen Quests (Pool), aus der man direkt Quests annehmen kann. Geht das gerade nicht, steht der Grund dabei. | Soll |
+| Q-7 | Die Übersicht lässt sich nach Wiederholungsart, Work/Fun, Gilde und Zweig filtern (kombinierbar), sortieren und nach Gilde gruppieren. | Soll |
+| Q-8 | Quests können freiwillig einem oder mehreren Zweigen der Gilden zugeordnet werden. Der Snapshot hält die Zweige bei der Erledigung fest (Konzept, Abschnitt 3). | Soll |
 
 ### 5.2 Board und Logbuch
 
@@ -104,8 +106,7 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | R-2 | Heldenlevel aus allen Punkten, mit Harmonie-Bonus in der ausgeglichenen Zone. | Soll |
 | R-3 | Heldenchronik: Liste pro Tag mit erledigten Quests und Waage des Tages. | Soll |
 | R-4 | Titel und Erfolge, aus der Historie abgeleitet. Nicht Teil von M4. | Kann |
-
-Fraktionen gehören seit dem Rückblick zu M3 zu v1. Ihre Anforderungen entstehen mit dem Konzept (#144).
+| R-5 | Jede Gilde sammelt die Punkte ihrer erledigten Quests und hat einen Rang; alles aus der Historie abgeleitet. | Soll |
 
 ### 5.6 Onboarding und Konto
 
@@ -322,7 +323,7 @@ Die `CLAUDE.md` enthält mindestens:
 | **M2 Frontend** | Board, Logbuch, Dialog und Schnellanlage, Übersetzungsstruktur, PWA-Grundlagen | App ist bedienbar |
 | **M3 Benutzbar** | Anmeldung, Profil mit Zeitzone, Backups mit getesteter Wiederherstellung, Uptime-Check | Tägliche Nutzung im Alltag |
 | *ab hier ohne Zeitdruck* | | |
-| **M4 Balance, Belohnungen und Fraktionen** | Quests einer Fraktion zuordnen, Balance und Waage, Pool-Aufteilung nach Balance, Level mit Harmonie-Bonus, Punkte und Ränge der Fraktionen, Chronik | Das Spielgefühl ist da, danach beginnt die Testphase im Alltag |
+| **M4 Balance, Belohnungen und Gilden** | Quests den Gilden zuordnen, Übersicht filtern, Balance und Waage, Pool-Aufteilung nach Balance, Level mit Harmonie-Bonus, Punkte und Ränge der Gilden, Chronik | Das Spielgefühl ist da, danach beginnt die Testphase im Alltag |
 | **M5 Onboarding** | Startpaket, Onboarding-Quests | Einstieg ohne Erklärung möglich |
 | **M6 Stabilisierung** | Konstanten einstellen, DevOps Phase 2 beginnen | Erfolgskriterien erreicht |
 
