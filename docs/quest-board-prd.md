@@ -41,7 +41,7 @@ Das Projekt dient gleichzeitig als Lernprojekt für Backend-Entwicklung mit Pyth
 - Offene Registrierung, Einladungen, E-Mail-Versand
 - Offline-Nutzung und Push-Benachrichtigungen (Architektur hält beides offen)
 - Native Mobile-Apps, Homescreen-Widgets
-- Pfade, Fraktionen, Events, Questreihen, Tages-Mana, Zähl-Quests
+- Pfade, Events, Questreihen, Tages-Mana, Zähl-Quests
 - Vorschläge nach Jahreszeit oder Wetter
 - Ingame-Währung, Shop, reale Belohnungen
 - Englische Oberfläche (Struktur ist vorbereitet)
@@ -103,7 +103,9 @@ Die fachlichen Regeln sind im Fachkonzept ausführlich beschrieben; hier stehen 
 | R-1 | Abhak-Moment mit Animation und Geräusch. | Soll (einfache Variante: Muss) |
 | R-2 | Heldenlevel aus allen Punkten, mit Harmonie-Bonus in der ausgeglichenen Zone. | Soll |
 | R-3 | Heldenchronik: Liste pro Tag mit erledigten Quests und Waage des Tages. | Soll |
-| R-4 | Titel und Erfolge, aus der Historie abgeleitet. | Kann |
+| R-4 | Titel und Erfolge, aus der Historie abgeleitet. Nicht Teil von M4. | Kann |
+
+Fraktionen gehören seit dem Rückblick zu M3 zu v1. Ihre Anforderungen entstehen mit dem Konzept (#144).
 
 ### 5.6 Onboarding und Konto
 
@@ -320,7 +322,7 @@ Die `CLAUDE.md` enthält mindestens:
 | **M2 Frontend** | Board, Logbuch, Dialog und Schnellanlage, Übersetzungsstruktur, PWA-Grundlagen | App ist bedienbar |
 | **M3 Benutzbar** | Anmeldung, Profil mit Zeitzone, Backups mit getesteter Wiederherstellung, Uptime-Check | Tägliche Nutzung im Alltag |
 | *ab hier ohne Zeitdruck* | | |
-| **M4 Balance und Belohnungen** | Balance und Waage, Pool-Aufteilung nach Balance, Level mit Harmonie-Bonus, Chronik, Abhak-Moment, ggf. Titel | Das Spielgefühl ist da |
+| **M4 Balance, Belohnungen und Fraktionen** | Quests einer Fraktion zuordnen, Balance und Waage, Pool-Aufteilung nach Balance, Level mit Harmonie-Bonus, Punkte und Ränge der Fraktionen, Chronik | Das Spielgefühl ist da, danach beginnt die Testphase im Alltag |
 | **M5 Onboarding** | Startpaket, Onboarding-Quests | Einstieg ohne Erklärung möglich |
 | **M6 Stabilisierung** | Konstanten einstellen, DevOps Phase 2 beginnen | Erfolgskriterien erreicht |
 
