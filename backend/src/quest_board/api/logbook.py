@@ -5,7 +5,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from quest_board.api.dependencies import BalanceSettingsDep, CurrentUserDep, NowDep
+from quest_board.api.dependencies import (
+    BalanceSettingsDep,
+    CurrentUserDep,
+    GuildSettingsDep,
+    NowDep,
+)
 from quest_board.api.errors import (
     INVALID_QUEST,
     NEEDS_USER,
@@ -16,6 +21,7 @@ from quest_board.db.session import SessionDep
 from quest_board.domain.errors import ErrorCode
 from quest_board.domain.logging import loggable_days
 from quest_board.schemas.logbook import (
+    CompletedEntry,
     LogAfterwardsRequest,
     LogbookEntry,
     LogbookResponse,
@@ -25,6 +31,7 @@ from quest_board.schemas.logbook import (
     ReturnResponse,
 )
 from quest_board.services import logbook
+from quest_board.services.guilds import promotions_by
 from quest_board.services.quests import calendar_of
 
 
@@ -83,9 +90,13 @@ async def complete_instance(
     user: CurrentUserDep,
     now: NowDep,
     settings: BalanceSettingsDep,
-) -> LogbookEntry:
+    guild_settings: GuildSettingsDep,
+) -> CompletedEntry:
     entry = await logbook.complete_instance(session, user, instance_id, now, settings)
-    return LogbookEntry.of(entry, now, calendar_of(user))
+    return CompletedEntry.with_promotions(
+        LogbookEntry.of(entry, now, calendar_of(user)),
+        await promotions_by(session, entry.instance, guild_settings),
+    )
 
 
 @router.post(
@@ -149,7 +160,8 @@ async def log_afterwards(
     user: CurrentUserDep,
     now: NowDep,
     settings: BalanceSettingsDep,
-) -> LogbookEntry:
+    guild_settings: GuildSettingsDep,
+) -> CompletedEntry:
     """Something that is already done: an existing quest or a new one."""
     match request:
         case LogExistingQuest(quest_id=quest_id):
@@ -162,4 +174,7 @@ async def log_afterwards(
             )
         case _ as unreachable:
             assert_never(unreachable)
-    return LogbookEntry.of(entry, now, calendar_of(user))
+    return CompletedEntry.with_promotions(
+        LogbookEntry.of(entry, now, calendar_of(user)),
+        await promotions_by(session, entry.instance, guild_settings),
+    )

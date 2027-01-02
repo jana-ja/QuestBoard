@@ -14,7 +14,7 @@ const calls = {
     request(api.POST('/api/instances/{instance_id}/reopen', { params: { path } })),
 }
 
-type Answer = LogbookEntry | Schemas['ReturnResponse']
+type Answer = LogbookEntry | Schemas['CompletedEntry'] | Schemas['ReturnResponse']
 
 export interface Action {
   type: keyof typeof calls
@@ -38,7 +38,16 @@ export function useLogbookActions(onDone: (action: Action) => void) {
       return null // it is back in the list, that says enough
     }
     const returnedTo = 'returned_to' in answer ? answer.returned_to : undefined
-    return <Told type={type} entry={entry} returnedTo={returnedTo} onUndo={undo} />
+    const promotions = 'promotions' in answer ? answer.promotions : undefined
+    return (
+      <Told
+        type={type}
+        entry={entry}
+        returnedTo={returnedTo}
+        promotions={promotions}
+        onUndo={undo}
+      />
+    )
   }
   const { act, isBusy } = useActions(run, tell)
   function undo(entry: LogbookEntry): void {

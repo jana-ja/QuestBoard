@@ -1,5 +1,6 @@
 from abc import abstractmethod
-from typing import ClassVar
+from itertools import pairwise
+from typing import ClassVar, Self
 
 from pydantic import (
     Field,
@@ -8,6 +9,7 @@ from pydantic import (
     PositiveFloat,
     PositiveInt,
     SecretStr,
+    model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
@@ -113,6 +115,34 @@ class BalanceSettings(BaseSettings):
     half_life_days: PositiveFloat = 3
     # Neutral points on both sides, so a single quest does not tip the scale.
     prior: PositiveFloat = 2
+
+
+class GuildSettings(BaseSettings):
+    """From how many points on a guild gives a rank, see section 10 of the concept. The
+    first rank comes with the first point. Each can be overridden, for example with
+    GUILD_MASTER. New ones also belong in infra/compose.yaml."""
+
+    model_config = SettingsConfigDict(env_prefix="GUILD_", env_ignore_empty=True)
+
+    apprentice: PositiveInt = 10
+    journeyman: PositiveInt = 30
+    master: PositiveInt = 80
+    council: PositiveInt = 200
+    legend: PositiveInt = 500
+
+    @model_validator(mode="after")
+    def _check_order(self) -> Self:
+        steps = (
+            1,
+            self.apprentice,
+            self.journeyman,
+            self.master,
+            self.council,
+            self.legend,
+        )
+        if any(lower >= higher for lower, higher in pairwise(steps)):
+            raise ValueError("every rank needs more points than the one before")
+        return self
 
 
 class PoolSettings(BaseSettings):

@@ -10,6 +10,7 @@ from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.guilds import Guild, GuildBranch, guilds_of
 from quest_board.domain.instances import ReturnedTo, Undo
 from quest_board.domain.quests import Side, Size
+from quest_board.domain.ranks import Promotion, Rank
 from quest_board.schemas.quest import NewQuest
 from quest_board.services.logbook import Entry, Logbook, undo_for
 
@@ -75,6 +76,22 @@ class LogbookEntry(BaseModel):
             if instance.completed_at
             else None,
             undo=undo_for(instance, now, calendar),
+        )
+
+
+class PromotionResponse(BaseModel):
+    guild: Guild
+    rank: Rank
+
+
+class CompletedEntry(LogbookEntry):
+    promotions: list[PromotionResponse]  # the ranks reached by completing it
+
+    @classmethod
+    def with_promotions(cls, entry: LogbookEntry, promotions: list[Promotion]) -> Self:
+        return cls(
+            **entry.model_dump(),
+            promotions=[PromotionResponse(**p._asdict()) for p in promotions],
         )
 
 

@@ -7,7 +7,12 @@ from typing import Annotated
 from fastapi import Depends, Request, Response, status
 
 from quest_board.api.errors import refused
-from quest_board.config import AuthSettings, BalanceSettings, PoolSettings
+from quest_board.config import (
+    AuthSettings,
+    BalanceSettings,
+    GuildSettings,
+    PoolSettings,
+)
 from quest_board.db.models import UserRow
 from quest_board.db.session import SessionDep
 from quest_board.services.auth import LoginGuard, SignedIn, find_signed_in
@@ -111,10 +116,15 @@ def get_balance_settings(request: Request) -> BalanceSettings:
     return request.app.state.balance
 
 
+def get_guild_settings(request: Request) -> GuildSettings:
+    return request.app.state.guilds
+
+
 AuthSettingsDep = Annotated[AuthSettings, Depends(get_auth_settings)]
 LoginGuardDep = Annotated[LoginGuard, Depends(get_login_guard)]
 SignedInDep = Annotated[SignedIn, Depends(get_signed_in)]
 PoolSettingsDep = Annotated[PoolSettings, Depends(get_pool_settings)]
 BalanceSettingsDep = Annotated[BalanceSettings, Depends(get_balance_settings)]
+GuildSettingsDep = Annotated[GuildSettings, Depends(get_guild_settings)]
 NowDep = Annotated[datetime, Depends(get_now)]
 CurrentUserDep = Annotated[UserRow, Depends(get_user_of_today)]

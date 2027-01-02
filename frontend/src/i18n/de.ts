@@ -9,7 +9,7 @@ export const texts = {
   'nav.board': 'Quest Board',
   'nav.logbook': 'Logbuch',
   'nav.quests': 'Alle Quests',
-  'nav.profile': 'Profil',
+  'nav.profile': 'Heldenbogen',
 
   'login.loading': 'Das Tor wird geöffnet …',
   'login.title': 'Halt! Wer da?',
@@ -32,7 +32,13 @@ export const texts = {
   'login.reason.not_saved':
     'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter. Deine letzte Änderung wurde nicht gespeichert.',
 
-  'profile.loading': 'Dein Profil wird geholt …',
+  'hero.loading': 'Die Gilden schlagen ihre Bücher auf …',
+  'hero.guilds': 'Deine Gilden',
+  'hero.points_one': '{{count, number}} Punkt',
+  'hero.points_other': '{{count, number}} Punkte',
+  'hero.next': 'noch {{count, number}} bis „{{rank}}“',
+
+  'profile.loading': 'Deine Einstellungen werden geholt …',
   'profile.day': 'Dein Tag',
   'profile.time_zone': 'Zeitzone',
   'profile.device_zone': 'Dein Gerät ist gerade in der Zeitzone {{zone}}.',
@@ -43,7 +49,7 @@ export const texts = {
   'profile.day_change_hint':
     'Eine Änderung gilt sofort. Heute kann dadurch einmal kürzer oder länger werden.',
   'profile.save': 'Speichern',
-  'profile.saved': 'Dein Profil ist gespeichert.',
+  'profile.saved': 'Deine Einstellungen sind gespeichert.',
 
   'profile.signed_in_as': 'Angemeldet als {{name}}',
   'profile.logout_hint': 'Auf diesem Gerät brauchst du danach wieder dein Passwort.',
@@ -81,6 +87,20 @@ export const texts = {
   'guild.community': 'Der Lindenbund',
   'guild.community.area': 'Gemeinschaft',
   'guild.with_area': '{{guild}} · {{area}}',
+  'guild.promoted': '{{guild}}: {{news}}',
+  'rank.none': 'Noch nicht beigetreten',
+  'rank.newcomer': 'Neu am Tor',
+  'rank.newcomer.reached': 'Du bist jetzt neu am Tor.',
+  'rank.apprentice': 'In der Lehre',
+  'rank.apprentice.reached': 'Du bist jetzt in der Lehre.',
+  'rank.journeyman': 'Auf Wanderschaft',
+  'rank.journeyman.reached': 'Du bist jetzt auf Wanderschaft.',
+  'rank.master': 'In Meisterschaft',
+  'rank.master.reached': 'Du hast die Meisterschaft erreicht.',
+  'rank.council': 'Im Rat der Gilde',
+  'rank.council.reached': 'Du sitzt jetzt im Rat der Gilde.',
+  'rank.legend': 'Legende',
+  'rank.legend.reached': 'Du bist jetzt eine Legende.',
   'branch.cleaning': 'Putzen',
   'branch.house_and_yard': 'Haus und Hof',
   'branch.paperwork': 'Papierkram',

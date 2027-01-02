@@ -5,6 +5,8 @@ import type { ErrorCode, Schemas } from '../src/api/client'
 type BoardEntry = Schemas['BoardEntry']
 export type Quest = Schemas['QuestResponse']
 type LogbookEntry = Schemas['LogbookEntry']
+type Standing = Schemas['GuildStanding']
+type Promotion = Schemas['PromotionResponse']
 
 // A Sunday. The view must take it from the API, not from the clock of the device.
 export const TODAY = '2026-12-27'
@@ -87,6 +89,18 @@ export class FakeApi {
     return sent
   }
 
+  /** What the user has achieved. Without changes, nothing in any guild. */
+  async hero(changes: Partial<Record<Schemas['Guild'], Partial<Standing>>> = {}) {
+    const guilds = GUILDS.map(({ guild }) => ({
+      guild,
+      points: 0,
+      rank: null,
+      next: { rank: 'newcomer' as const, at: 1, missing: 1 },
+      ...changes[guild],
+    }))
+    await this.answer('hero', 200, { guilds } satisfies Schemas['HeroResponse'])
+  }
+
   async guilds() {
     await this.answer('guilds', 200, GUILDS)
   }
@@ -110,15 +124,21 @@ export class FakeApi {
   }
 
   /** Accepts an action on a quest. Returns how often it was called. */
-  async action(instanceId: string, action: 'accept' | 'complete' | 'reopen' | 'undo-logging') {
+  async action(
+    instanceId: string,
+    action: 'accept' | 'complete' | 'reopen' | 'undo-logging',
+    promotions: Promotion[] = [],
+  ) {
     let calls = 0
     await this.page.route(`**/api/instances/${instanceId}/${action}`, async (route) => {
       expect(route.request().method()).toBe('POST')
       calls += 1
-      // The answer itself is not used, the view reads the logbook again.
+      // Only the promotions are used, the view reads the logbook again.
       await (action === 'undo-logging'
         ? route.fulfill({ status: 204 })
-        : route.fulfill({ json: logbookEntry({ instance_id: instanceId }) }))
+        : route.fulfill({
+            json: { ...logbookEntry({ instance_id: instanceId }), promotions },
+          }))
     })
     return () => calls
   }
@@ -193,14 +213,14 @@ export class FakeApi {
   }
 
   /** Accepts logging, answers with this entry and returns what was sent. */
-  async logAfterwards(entry: LogbookEntry) {
+  async logAfterwards(entry: LogbookEntry, promotions: Promotion[] = []) {
     const logged: unknown[] = []
     await this.page.route('**/api/log-afterwards', async (route) => {
       if (route.request().method() === 'GET') {
         return route.fallback()
       }
       logged.push(route.request().postDataJSON())
-      await route.fulfill({ status: 201, json: entry })
+      await route.fulfill({ status: 201, json: { ...entry, promotions } })
     })
     return logged
   }
@@ -226,6 +246,7 @@ export const test = base.extend<{ api: FakeApi }>({
       await api.loggableDays(DAYS)
       await api.profile()
       await api.guilds()
+      await api.hero()
       await use(api)
     },
     { auto: true },

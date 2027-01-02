@@ -1,0 +1,79 @@
+.guilds {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+@media (min-width: 48rem) {
+  .guilds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.guild {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+}
+
+.crest {
+  grid-row: span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.5rem;
+  color: var(--seal-mark);
+  background: var(--seal-done-color);
+  border-radius: 50%;
+}
+
+/* Not a member yet: only the outline of the crest */
+.outside .crest {
+  color: var(--paper-text-soft);
+  background: none;
+  border: 2px dashed currentColor;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.soft,
+.outside .rank {
+  color: var(--paper-text-soft);
+}
+
+.outside .rank {
+  font-weight: 400;
+}
+
+.progress {
+  grid-column: 1 / -1;
+}
+
+.progress progress {
+  display: block;
+  width: 100%;
+  height: 0.7rem;
+  overflow: hidden;
+  appearance: none;
+  background: var(--field-color);
+  border: 1px solid var(--field-border);
+  border-radius: 0.35rem;
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--field-color);
+}
+
+.progress progress::-webkit-progress-value {
+  background: var(--seal-done-color);
+}
+
+.progress progress::-moz-progress-bar {
+  background: var(--seal-done-color);
+}

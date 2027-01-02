@@ -32,7 +32,7 @@ async function hasNoLeftoverEntry(page: Page) {
 
 test('leads to the board first, however many views one has seen', async ({ page }) => {
   await page.goto('/')
-  for (const view of ['Logbuch', 'Alle Quests', 'Profil', 'Logbuch', 'Alle Quests']) {
+  for (const view of ['Logbuch', 'Alle Quests', 'Heldenbogen', 'Logbuch', 'Alle Quests']) {
     await goTo(page, view)
     await expect(title(page, view)).toBeVisible()
   }
