@@ -1457,6 +1457,10 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Fun"
+          },
+          "board_helps": {
+            "type": "boolean",
+            "title": "Board Helps"
           }
         },
         "type": "object",
@@ -1464,7 +1468,8 @@
           "state",
           "tilt",
           "work",
-          "fun"
+          "fun",
+          "board_helps"
         ],
         "title": "BalanceResponse"
       },

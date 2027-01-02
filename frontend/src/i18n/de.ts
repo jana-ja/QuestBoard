@@ -34,7 +34,11 @@ export const texts = {
 
   'balance.even': 'Deine Waage ist im Gleichgewicht.',
   'balance.work_heavy': 'Deine Waage neigt sich zur Arbeit. Zeit für etwas Schönes?',
+  'balance.work_heavy.board':
+    'Deine Waage neigt sich zur Arbeit. Die Taverne hat heute ein paar Angebote mehr.',
   'balance.fun_heavy': 'Deine Waage neigt sich zum Vergnügen. Wie wäre es mit einer Pflicht?',
+  'balance.fun_heavy.board':
+    'Deine Waage neigt sich zum Vergnügen. Heute hängen ein paar Pflichten mehr am Brett.',
   'balance.empty': 'Deine Waage ist leer. Die nächste Quest bringt sie in Bewegung.',
   'balance.problem': 'Deine Waage lässt sich gerade nicht ablesen.',
 

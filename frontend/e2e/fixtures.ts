@@ -95,6 +95,7 @@ export class FakeApi {
       tilt: 0,
       work: 0.5,
       fun: 0.5,
+      board_helps: false,
       ...balance,
     } satisfies Schemas['BalanceResponse'])
   }

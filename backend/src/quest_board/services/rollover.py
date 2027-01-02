@@ -13,16 +13,19 @@ from uuid import UUID
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from quest_board.config import PoolSettings
+from quest_board.config import BalanceSettings, PoolSettings
 from quest_board.db.mapping import read_quest
 from quest_board.db.models import QuestInstanceRow, QuestRow, UserRow
 from quest_board.domain.appearance import appearance, is_main
 from quest_board.domain.calendar import UserCalendar
 from quest_board.domain.instances import OPEN, Origin, Status
+from quest_board.services.balance import weights
 from quest_board.services.pool import (
     Candidate,
     draw,
     fun_done_lately,
+    open_fixed_work,
+    slots_for_fun,
     times_offered,
 )
 from quest_board.services.quests import (
@@ -41,6 +44,7 @@ async def ensure_rollover(
     user: UserRow,
     now: datetime,
     settings: PoolSettings,
+    balance_settings: BalanceSettings,
     random: Random,
 ) -> None:
     """Check, lock, check again: cheap for most requests, and only one does the work."""
@@ -57,7 +61,7 @@ async def ensure_rollover(
         first = last_day + timedelta(days=1) if last_day else today
         days = [first + timedelta(days=n) for n in range((today - first).days + 1)]
         await _rollover(session, user, days)
-        await _draw_pool(session, user, today, settings, random)
+        await _draw_pool(session, user, today, settings, balance_settings, random)
         await session.execute(
             update(UserRow).where(UserRow.id == user.id).values(last_rollover_day=today)
         )
@@ -145,6 +149,7 @@ async def _draw_pool(
     user: UserRow,
     today: date,
     settings: PoolSettings,
+    balance_settings: BalanceSettings,
     random: Random,
 ) -> None:
     calendar = calendar_of(user)
@@ -168,8 +173,13 @@ async def _draw_pool(
             by_id[row.id] = row
             candidates.append(Candidate(quest, offered.get(row.id, 0)))
 
+    # Everything as it was when the day began: what is done today counts tomorrow.
+    done = await weights(session, user.id, start, balance_settings)
+    missing_fun = balance_settings.target - done.fun_share(balance_settings)
+    fixed_work = await open_fixed_work(session, user)
+    fun_slots = slots_for_fun(missing_fun, fixed_work, settings)
     fun_done = await fun_done_lately(session, user, start, settings)
-    for quest in draw(candidates, fun_done, today, settings, random):
+    for quest in draw(candidates, fun_slots, fun_done, today, settings, random):
         session.add(build_offer(by_id[quest.id], start, calendar))
     await session.flush()
 

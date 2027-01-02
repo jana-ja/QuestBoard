@@ -431,6 +431,8 @@ export interface components {
             work: number;
             /** Fun */
             fun: number;
+            /** Board Helps */
+            board_helps: boolean;
         };
         /**
          * BalanceState
