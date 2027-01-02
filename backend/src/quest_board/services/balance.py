@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.config import BalanceSettings
 from quest_board.db.models import QuestInstanceRow, SideType
+from quest_board.domain.balance import Weights
 from quest_board.domain.instances import Status
 from quest_board.domain.quests import Size
 
@@ -22,10 +23,10 @@ def points_for(size: Size, settings: BalanceSettings) -> int:
             return settings.points_l
 
 
-async def fun_share(
+async def weights(
     session: AsyncSession, user_id: UUID, now: datetime, settings: BalanceSettings
-) -> float:
-    """From 0 (only work) to 1 (only fun). Older quests count less and less.
+) -> Weights:
+    """The points of what was done. Older quests count less and less.
 
     "now" can be a moment in the past: what was done later does not count then.
     """
@@ -46,6 +47,6 @@ async def fun_share(
         .group_by(done.snapshot_side)
     )
     by_side = {side: float(total) for side, total in rows}
-    work = by_side.get(SideType.WORK, 0.0)
-    fun = by_side.get(SideType.FUN, 0.0)
-    return (fun + settings.prior) / (work + fun + 2 * settings.prior)
+    return Weights(
+        work=by_side.get(SideType.WORK, 0.0), fun=by_side.get(SideType.FUN, 0.0)
+    )

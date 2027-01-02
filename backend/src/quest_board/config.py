@@ -105,7 +105,8 @@ class AuthSettings(BaseSettings):
 
 class BalanceSettings(BaseSettings):
     """Numbers to adjust while testing, see section 9 of the concept. Each can be
-    overridden, for example with BALANCE_HALF_LIFE_DAYS."""
+    overridden, for example with BALANCE_HALF_LIFE_DAYS. New ones also belong in
+    infra/compose.yaml."""
 
     model_config = SettingsConfigDict(env_prefix="BALANCE_", env_ignore_empty=True)
 
@@ -113,8 +114,15 @@ class BalanceSettings(BaseSettings):
     points_m: PositiveInt = 2
     points_l: PositiveInt = 3
     half_life_days: PositiveFloat = 3
-    # Neutral points on both sides, so a single quest does not tip the scale.
-    prior: PositiveFloat = 2
+    # Neutral points on both sides, so a single quest of size M does not tip the scales.
+    prior: PositiveFloat = 4
+    # The share of fun to aim for, and how far from it still counts as balanced.
+    target: float = Field(default=0.5, gt=0, lt=1)
+    zone: float = Field(default=0.1, gt=0, lt=0.5)
+    # With so many points on its side a pan is full, about half of a normal week. Below
+    # the other number, on both sides together, the scales count as empty.
+    full_points: PositiveFloat = 10
+    empty_points: PositiveFloat = 0.5
 
 
 class GuildSettings(BaseSettings):

@@ -593,11 +593,13 @@ Die Berechnung lässt sich auch direkt als eine SQL-Abfrage über die Snapshots 
 |---|---|---|
 | Punkte pro Größe | S = 1, M = 2, L = 3 | intern |
 | Halbwertszeit | 3 Tage | intern |
-| Neutraler Grundwert (`PRIOR`) | 2 Punkte pro Seite | intern |
+| Neutraler Grundwert (`PRIOR`) | 4 Punkte pro Seite, damit eine einzelne M-Quest die Waage nicht kippt | intern |
 | Zielwert | 50 % Fun | zunächst intern, später im Profil (sobald es Profileinstellungen gibt, direkt mit aufnehmen) |
-| Ausgeglichene Zone | Ziel ± 10 Prozentpunkte | intern |
+| Ausgeglichene Zone | Ziel ± 10 Prozentpunkte, Grenzen eingeschlossen | intern |
+| Volle Schale | ab 10 Punkten auf ihrer Seite (abgeklungen) | intern |
+| Leere Waage | unter 0,5 Punkten auf beiden Seiten zusammen (abgeklungen) | intern |
 
-Zonen: **ausgeglichen**, **Work-lastig**, **Fun-lastig**. Alle Bewertungen beziehen sich auf die Abweichung vom Zielwert, nicht von der Mitte.
+Zonen: **ausgeglichen**, **Work-lastig**, **Fun-lastig**. Dazu kommt **leer**, wenn lange nichts erledigt wurde. Alle Bewertungen beziehen sich auf die Abweichung vom Zielwert, nicht von der Mitte.
 
 ### Wirkung auf das Board
 
@@ -616,8 +618,9 @@ work_slots = total_slots - fun_slots
 
 ### Darstellung
 
-- **Waage:** Neigung = Balance, Füllung der Schalen = Gesamtaktivität (ruhige vs. volle Woche). Atmosphärisch z. B. Schwert und Laute.
-- **Texte statt Prozentwerte**, z. B. "Deine Waage neigt sich zur Arbeit, die Taverne hat heute ein paar Angebote mehr". Das erklärt gleichzeitig, warum das Board so aussieht. Das Backend liefert dafür nur einen Code (z. B. `balance.work_heavy`), das Frontend übersetzt.
+- **Ort:** ein schmaler Streifen mit Waage und Satz unter der Überschrift, gleich auf Board und Logbuch. Auf dem Board hilft er beim Auswählen, im Logbuch bewegt sich die Waage beim Abhaken.
+- **Waage:** links die Schale mit dem Schwert (Work), rechts die mit der Laute (Fun), die schwerere sinkt. Jede füllt sich mit den Punkten ihrer Seite und leert sich über die Tage wieder. So sieht eine volle Woche anders aus als eine ruhige, auch wenn beide ausgeglichen sind.
+- **Texte statt Prozentwerte**, z. B. "Deine Waage neigt sich zur Arbeit. Zeit für etwas Schönes?", ohne Vorwurf. Sobald sich die Aufteilung des Boards nach der Balance richtet, erklärt der Text auch das ("die Taverne hat heute ein paar Angebote mehr"). Das Backend liefert dafür nur einen Code (z. B. `balance.work_heavy`), das Frontend übersetzt.
 
 ### Später
 

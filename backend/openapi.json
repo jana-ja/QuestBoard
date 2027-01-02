@@ -209,6 +209,48 @@
         }
       }
     },
+    "/api/balance": {
+      "get": {
+        "tags": [
+          "balance"
+        ],
+        "summary": "Read Balance",
+        "description": "The scales of work and fun, as they are right now.",
+        "operationId": "read_balance_api_balance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`auth.signed_out`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`auth.foreign_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/board": {
       "get": {
         "tags": [
@@ -1392,6 +1434,49 @@
         "additionalProperties": false,
         "type": "object",
         "title": "Always"
+      },
+      "BalanceResponse": {
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/BalanceState"
+          },
+          "tilt": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -1.0,
+            "title": "Tilt"
+          },
+          "work": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Work"
+          },
+          "fun": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fun"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "tilt",
+          "work",
+          "fun"
+        ],
+        "title": "BalanceResponse"
+      },
+      "BalanceState": {
+        "type": "string",
+        "enum": [
+          "balance.even",
+          "balance.work_heavy",
+          "balance.fun_heavy",
+          "balance.empty"
+        ],
+        "title": "BalanceState"
       },
       "BlockReason": {
         "type": "string",

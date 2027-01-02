@@ -34,7 +34,12 @@ export type IconName = keyof typeof paths
 export function Icon({ name }: { name: IconName }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className={styles.icon}>
-      <path d={paths[name]} />
+      <IconDrawing name={name} />
     </svg>
   )
+}
+
+/** Only the lines, to use an icon as a part of another picture. */
+export function IconDrawing({ name }: { name: IconName }) {
+  return <path d={paths[name]} />
 }

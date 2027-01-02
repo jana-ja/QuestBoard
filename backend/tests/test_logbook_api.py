@@ -203,11 +203,11 @@ def test_snapshot_holds_the_balance_before_the_quest(
         return saved(session, instance).snapshot_balance
 
     assert complete(size="l") == 0.5  # nothing done yet
-    assert complete(side=FUN, size="m") == pytest.approx(2 / 7)  # 3 work
-    assert complete() == pytest.approx(4 / 9)  # 3 work, 2 fun
+    assert complete(side=FUN, size="m") == pytest.approx(4 / 11)  # 3 work
+    assert complete() == pytest.approx(6 / 13)  # 3 work, 2 fun
     # Three days later everything counts half: 2.5 work, 1 fun.
     travel(NOW + timedelta(days=3))
-    assert complete() == pytest.approx(3 / 7.5)
+    assert complete() == pytest.approx(5 / 11.5)
     # Years later nothing is left.
     travel(NOW + timedelta(days=5000))
     assert complete() == 0.5

@@ -89,6 +89,16 @@ export class FakeApi {
     return sent
   }
 
+  async balance(balance: Partial<Schemas['BalanceResponse']> = {}) {
+    await this.answer('balance', 200, {
+      state: 'balance.even',
+      tilt: 0,
+      work: 0.5,
+      fun: 0.5,
+      ...balance,
+    } satisfies Schemas['BalanceResponse'])
+  }
+
   /** What the user has achieved. Without changes, nothing in any guild. */
   async hero(changes: Partial<Record<Schemas['Guild'], Partial<Standing>>> = {}) {
     const guilds = GUILDS.map(({ guild }) => ({
@@ -247,6 +257,7 @@ export const test = base.extend<{ api: FakeApi }>({
       await api.profile()
       await api.guilds()
       await api.hero()
+      await api.balance()
       await use(api)
     },
     { auto: true },

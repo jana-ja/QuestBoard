@@ -21,7 +21,7 @@ from quest_board.domain.errors import NotFoundError, RuleError
 from quest_board.domain.instances import OPEN, Origin, ReturnedTo, Status, Undo
 from quest_board.domain.logging import completes_open, moment_of
 from quest_board.domain.quests import Cooldown, Fixed, From, Once, QuestDetails
-from quest_board.services.balance import fun_share, points_for
+from quest_board.services.balance import points_for, weights
 from quest_board.services.quests import (
     accept,
     add_quest,
@@ -437,7 +437,7 @@ async def _complete(
     """Writes the snapshot: later changes to the quest do not change the past."""
     instance, row = entry
     # Before this quest counts itself: the state of the scale it was done in.
-    balance = await fun_share(session, user.id, done_at, settings)
+    balance = (await weights(session, user.id, done_at, settings)).fun_share(settings)
     quest = read_quest(row)
     was_main = is_main(quest, calendar_of(user).day_of(done_at))
 
