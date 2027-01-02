@@ -1,0 +1,10 @@
+.balance {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 4.4rem;
+}
+
+.balance > p {
+  max-width: 30rem;
+}

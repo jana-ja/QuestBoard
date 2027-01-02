@@ -217,10 +217,11 @@ Frontend und API laufen unter **derselben Domain** (Frontend unter `/`, API unte
 
 - Keine Version in der Adresse, Begründung in ADR-0002.
 - **Anzeigefertige Lese-Endpunkte**, z. B.:
-  - `GET /api/board` – feste Seite, Pool-Seite, Balance-Zone
+  - `GET /api/board` – feste Seite, Pool-Seite
+  - `GET /api/balance` – Zustand, Neigung und Füllung der Waage (für Board und Logbuch)
   - `GET /api/logbook` – offene und heute erledigte Quests
   - `GET /api/quests` – Pool bzw. alle eigenen Quests
-  - `GET /api/hero` – Level, Titel, Balance
+  - `GET /api/hero` – Ränge der Gilden, später Level und Titel
   - `GET /api/chronicle?from=…&to=…`
 - **Aktions-Endpunkte statt freiem Datenbearbeiten**, z. B.:
   - `POST /api/quests`, `PATCH /api/quests/{id}`, `DELETE /api/quests/{id}`

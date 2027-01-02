@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
+import { Balance } from '../balance/Balance'
 import { useUndoLogging } from '../create/useUndoLogging'
 import { Book, BookPage } from '../design/Book'
 import { Button } from '../design/Button'
@@ -57,6 +58,7 @@ export function LogbookView() {
       title={t('nav.logbook')}
       beside={<SoundSwitch isOn={sound.isOn} onToggle={sound.toggle} />}
     >
+      <Balance />
       <Loaded query={logbook} loading={t('logbook.loading')}>
         {(content) => (
           <Content

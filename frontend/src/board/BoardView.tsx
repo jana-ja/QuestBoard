@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { api, type Schemas } from '../api/client'
 import { request } from '../api/request'
+import { Balance } from '../balance/Balance'
 import { Button } from '../design/Button'
 import { Note, NoteGrid } from '../design/Note'
 import { Sheet } from '../design/Sheet'
@@ -46,6 +47,7 @@ export function BoardView() {
   const actions = useBoardActions()
   return (
     <View title={t('nav.board')}>
+      <Balance />
       <Loaded query={board} loading={t('board.loading')}>
         {(content) => (
           <>

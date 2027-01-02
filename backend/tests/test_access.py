@@ -149,6 +149,7 @@ FOREIGN_IDS: dict[Endpoint, tuple[Callable[[Player], dict[str, str]], Any]] = {
 }
 # Without an ID: everybody has their own.
 OWN_VIEWS: set[Endpoint] = {
+    ("GET", "/api/balance"),
     ("GET", "/api/board"),
     ("GET", "/api/logbook"),
     ("GET", "/api/quests"),
@@ -207,6 +208,7 @@ def test_everybody_sees_only_their_own(owner: Player, stranger: Player) -> None:
         assert player.get("log-afterwards")["days"]
         points = {g["guild"]: g["points"] for g in player.get("hero")["guilds"]}
         assert points["creation"] == 2
+        assert player.get("balance")["work"] == 0.2  # 2 of 10 points
 
 
 def test_settings_belong_to_one_user(owner: Player, stranger: Player) -> None:

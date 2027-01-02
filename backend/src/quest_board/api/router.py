@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from quest_board.api.auth import router as auth_router
+from quest_board.api.balance import router as balance_router
 from quest_board.api.board import router as board_router
 from quest_board.api.dependencies import check_origin
 from quest_board.api.guilds import router as guilds_router
@@ -14,6 +15,7 @@ from quest_board.api.quests import router as quests_router
 api_router = APIRouter(dependencies=[Depends(check_origin)])
 api_router.include_router(health_router)
 api_router.include_router(auth_router)
+api_router.include_router(balance_router)
 api_router.include_router(board_router)
 api_router.include_router(quests_router)
 api_router.include_router(guilds_router)

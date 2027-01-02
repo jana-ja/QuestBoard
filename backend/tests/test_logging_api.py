@@ -181,12 +181,12 @@ def test_snapshot_shows_the_balance_of_that_day(
     # What was done today does not count yesterday.
     assert balance(YESTERDAY, side=FUN, size="m") == 0.5
     # But everything else from yesterday does: 2 fun.
-    assert balance(YESTERDAY, side=FUN, size="m") == pytest.approx(4 / 6)
+    assert balance(YESTERDAY, side=FUN, size="m") == pytest.approx(6 / 10)
     # Today 3 work, and 4 fun that are a bit older.
     travel(NOW + timedelta(minutes=1))
     age = NOW + timedelta(minutes=1) - datetime(2027, 1, 5, 3, 0, tzinfo=UTC)
     fun = 4 * 0.5 ** (age / timedelta(days=3))
-    assert balance(None) == pytest.approx((fun + 2) / (fun + 3 + 4), abs=1e-3)
+    assert balance(None) == pytest.approx((fun + 4) / (fun + 3 + 8), abs=1e-3)
 
 
 def test_snapshot_knows_whether_it_was_a_main_quest_that_day(

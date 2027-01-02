@@ -32,6 +32,12 @@ export const texts = {
   'login.reason.not_saved':
     'Du bist nicht mehr angemeldet. Melde dich neu an, dann geht es hier weiter. Deine letzte Änderung wurde nicht gespeichert.',
 
+  'balance.even': 'Deine Waage ist im Gleichgewicht.',
+  'balance.work_heavy': 'Deine Waage neigt sich zur Arbeit. Zeit für etwas Schönes?',
+  'balance.fun_heavy': 'Deine Waage neigt sich zum Vergnügen. Wie wäre es mit einer Pflicht?',
+  'balance.empty': 'Deine Waage ist leer. Die nächste Quest bringt sie in Bewegung.',
+  'balance.problem': 'Deine Waage lässt sich gerade nicht ablesen.',
+
   'hero.loading': 'Die Gilden schlagen ihre Bücher auf …',
   'hero.guilds': 'Deine Gilden',
   'hero.points_one': '{{count, number}} Punkt',
