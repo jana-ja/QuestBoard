@@ -33,6 +33,10 @@ def get_pool_settings(request: Request) -> PoolSettings:
     return request.app.state.pool
 
 
+def get_balance_settings(request: Request) -> BalanceSettings:
+    return request.app.state.balance
+
+
 def get_auth_settings(request: Request) -> AuthSettings:
     return request.app.state.auth
 
@@ -105,15 +109,12 @@ async def get_user_of_today(
     user: Annotated[UserRow, Depends(get_current_user)],
     now: Annotated[datetime, Depends(get_now)],
     settings: Annotated[PoolSettings, Depends(get_pool_settings)],
+    balance_settings: Annotated[BalanceSettings, Depends(get_balance_settings)],
     random: Annotated[Random, Depends(get_random)],
 ) -> UserRow:
     """Every request that knows the user first makes sure that the day has changed."""
-    await ensure_rollover(session, user, now, settings, random)
+    await ensure_rollover(session, user, now, settings, balance_settings, random)
     return user
-
-
-def get_balance_settings(request: Request) -> BalanceSettings:
-    return request.app.state.balance
 
 
 def get_guild_settings(request: Request) -> GuildSettings:

@@ -604,23 +604,25 @@ Zonen: **ausgeglichen**, **Work-lastig**, **Fun-lastig**. Dazu kommt **leer**, w
 ### Wirkung auf das Board
 
 ```python
-deficit   = target - balance                         # positiv = zu wenig Fun
-fun_share = clamp(0.5 + deficit * K + fixed_work_load * F, 0.0, 1.0)
+deficit         = target - balance                   # positiv = zu wenig Fun
+fixed_work_load = min(open_fixed_work / total_slots, 1.0)
+fun_share       = clamp(0.5 + deficit * K + fixed_work_load * F, 0.0, 1.0)
 
 free_slots = total_slots - 2 * MIN_PER_SIDE
-fun_slots  = MIN_PER_SIDE + round(free_slots * fun_share)
+fun_slots  = MIN_PER_SIDE + round(free_slots * fun_share)   # halbe Slots bleiben bei der ausgeglichenen Aufteilung
 work_slots = total_slots - fun_slots
 ```
 
-- `K`: wie stark die Balance durchschlägt.
-- `fixed_work_load`: Anteil offener Work-Quests auf der festen Board-Seite; verschiebt Slots zugunsten von Fun, wenn dort viel Arbeit liegt.
+- `K` = 2,5 (`POOL_BALANCE_EFFECT`): wie stark die Balance durchschlägt. Bei 6 Slots wechselt damit genau dann ein Slot die Seite, wenn die Waage die ausgeglichene Zone verlässt.
+- `F` = 0,4 (`POOL_FIXED_WORK_EFFECT`): wie stark offene Work-Quests auf der festen Board-Seite Slots zu Fun verschieben. Gezählt wird ihre Anzahl, nicht ihr Anteil an der festen Seite: Sonst wöge eine einzelne Pflicht so viel wie zehn. Bei 6 Slots und ausgeglichener Waage wechselt ein Slot ab 4 solchen Quests.
+- Gerechnet wird mit dem Stand zu Beginn des Tages. Was heute erledigt wird, wirkt erst auf das Angebot von morgen.
 - Konstanten werden in der Testphase angepasst.
 
 ### Darstellung
 
 - **Ort:** ein schmaler Streifen mit Waage und Satz unter der Überschrift, gleich auf Board und Logbuch. Auf dem Board hilft er beim Auswählen, im Logbuch bewegt sich die Waage beim Abhaken.
 - **Waage:** links die Schale mit dem Schwert (Work), rechts die mit der Laute (Fun), die schwerere sinkt. Jede füllt sich mit den Punkten ihrer Seite und leert sich über die Tage wieder. So sieht eine volle Woche anders aus als eine ruhige, auch wenn beide ausgeglichen sind.
-- **Texte statt Prozentwerte**, z. B. "Deine Waage neigt sich zur Arbeit. Zeit für etwas Schönes?", ohne Vorwurf. Sobald sich die Aufteilung des Boards nach der Balance richtet, erklärt der Text auch das ("die Taverne hat heute ein paar Angebote mehr"). Das Backend liefert dafür nur einen Code (z. B. `balance.work_heavy`), das Frontend übersetzt.
+- **Texte statt Prozentwerte**, z. B. "Deine Waage neigt sich zur Arbeit. Zeit für etwas Schönes?", ohne Vorwurf. Gleicht das heutige Angebot die Neigung schon aus, erklärt der Text stattdessen das ("Die Taverne hat heute ein paar Angebote mehr."). Kippt die Waage erst im Lauf des Tages, steht das nicht da, denn das Angebot ändert sich erst morgen. Das Backend liefert dafür nur einen Code (z. B. `balance.work_heavy`), das Frontend übersetzt.
 
 ### Später
 

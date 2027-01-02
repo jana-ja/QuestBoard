@@ -28,6 +28,17 @@ for (const [state, text] of [
   })
 }
 
+for (const [state, text] of [
+  ['balance.work_heavy', 'Die Taverne hat heute ein paar Angebote mehr.'],
+  ['balance.fun_heavy', 'Heute hängen ein paar Pflichten mehr am Brett.'],
+] as const) {
+  test(`explains the board if it helps: ${state}`, async ({ page, api }) => {
+    await api.balance({ state, board_helps: true })
+    await page.goto('/board')
+    await expect(page.getByText(text)).toBeVisible()
+  })
+}
+
 test('the scales move when a quest is completed and when that is undone', async ({ page, api }) => {
   const tax = logbookEntry({ name: 'Steuer' })
   await api.logbook({ open: [tax] })
@@ -54,7 +65,7 @@ test('the board works without the scales', async ({ page, api }) => {
 
 test('fits on a narrow phone', async ({ page, api }) => {
   await page.setViewportSize({ width: 360, height: 700 })
-  await api.balance({ state: 'balance.fun_heavy', tilt: 1, work: 0, fun: 1 })
+  await api.balance({ state: 'balance.fun_heavy', tilt: 1, work: 0, fun: 1, board_helps: true })
   await page.goto('/board')
   await expect(page.getByText(/zum Vergnügen/)).toBeVisible()
   const overflow = await page.evaluate(

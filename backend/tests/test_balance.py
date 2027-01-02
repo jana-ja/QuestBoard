@@ -13,10 +13,16 @@ from quest_board.domain.balance import BalanceState, Weights
 
 from .conftest import NOW
 from .test_logbook_api import accept, act
-from .test_quest_rules import FUN
+from .test_quest_rules import FUN, WEEKLY, WORK
 from .test_quests_api import create
 
-LEVEL = {"state": "balance.empty", "tilt": 0, "work": 0, "fun": 0}
+LEVEL = {
+    "state": "balance.empty",
+    "tilt": 0,
+    "work": 0,
+    "fun": 0,
+    "board_helps": False,
+}
 
 
 def balance(api: TestClient) -> dict[str, Any]:
@@ -119,3 +125,86 @@ def test_the_scales_get_empty_with_time(
     assert balance(api)["state"] == "balance.even"
     travel(NOW + timedelta(days=9))
     assert balance(api)["state"] == "balance.empty"
+
+
+# --- Effect on the board --------------------------------------------------------------
+
+
+def offers(api: TestClient) -> tuple[int, int]:
+    """Work and fun among the offers from the pool."""
+    sides = [entry["side"]["type"] for entry in api.get("/api/board").json()["pool"]]
+    return sides.count("work"), sides.count("fun")
+
+
+def fill_pool(api: TestClient) -> None:
+    for side in (WORK, FUN):
+        for _ in range(8):
+            create(api, side=side)
+
+
+@pytest.mark.parametrize(
+    ("done", "expected", "helps"),
+    [(None, (3, 3), False), (WORK, (2, 4), True), (FUN, (4, 2), True)],
+)
+def test_the_board_offers_more_of_what_is_missing(
+    api: TestClient,
+    travel: Callable[[datetime], None],
+    done: dict[str, Any] | None,
+    expected: tuple[int, int],
+    helps: bool,
+) -> None:
+    fill_pool(api)
+    if done:
+        for _ in range(3):
+            complete(api, side=done, size="l")
+
+    travel(NOW + timedelta(days=1))
+
+    assert offers(api) == expected
+    assert balance(api)["board_helps"] is helps
+
+
+def test_the_offer_stays_the_same_all_day(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    fill_pool(api)
+    travel(NOW + timedelta(days=1))
+    assert offers(api) == (3, 3)
+
+    for _ in range(3):
+        complete(api, size="l")
+
+    assert offers(api) == (3, 3)
+    scales = balance(api)
+    assert (scales["state"], scales["board_helps"]) == ("balance.work_heavy", False)
+
+
+def test_accepting_an_offer_does_not_change_what_the_board_did(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    fill_pool(api)
+    for _ in range(4):
+        complete(api, size="l")
+    travel(NOW + timedelta(days=1))
+    for entry in api.get("/api/board").json()["pool"]:
+        if entry["side"]["type"] == "fun":
+            act(api, f"instances/{entry['instance_id']}/accept")
+
+    assert offers(api) == (2, 0)
+    assert balance(api)["board_helps"] is True
+
+
+def test_only_open_work_on_the_fixed_side_counts(
+    api: TestClient, travel: Callable[[datetime], None]
+) -> None:
+    fill_pool(api)
+    for _ in range(6):
+        create(api, side=FUN, recurrence=WEEKLY)
+    chores = [create(api, recurrence=WEEKLY) for _ in range(4)]
+
+    travel(NOW + timedelta(days=1))
+    assert offers(api) == (2, 4)
+
+    accept(api, chores[0])
+    travel(NOW + timedelta(days=2))
+    assert offers(api) == (3, 3)

@@ -160,8 +160,14 @@ class PoolSettings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="POOL_", env_ignore_empty=True)
 
-    # Half of it for each side, so with 4 both have at least 2.
+    # Both sides always have 2, the others follow the balance.
     slots: int = Field(default=6, ge=4)
+    # How much the balance moves the slots. With 6 of them, 2.5 moves one exactly when
+    # the scales leave the balanced zone (0.1).
+    balance_effect: NonNegativeFloat = 2.5
+    # How much open work on the fixed side moves them towards fun. With 6 slots, 0.4
+    # moves one from 4 quests on.
+    fixed_work_effect: NonNegativeFloat = 0.4
     # Each time a work quest was passed over adds this to its weight of 1.
     weight_per_offer: NonNegativeFloat = 0.25
     max_weight: float = Field(default=3, ge=1)

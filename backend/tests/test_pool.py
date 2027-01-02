@@ -10,7 +10,7 @@ import pytest
 
 from quest_board.config import PoolSettings
 from quest_board.domain.quests import FunKind, Quest
-from quest_board.services.pool import Candidate, FunDone, draw
+from quest_board.services.pool import Candidate, FunDone, draw, slots_for_fun
 
 from .test_quest_rules import FUN, ONCE, SIDE, WORK
 
@@ -43,11 +43,13 @@ def names(
     candidates: list[Candidate],
     seed: int = 0,
     fun_done: FunDone | None = None,
-    **settings: Any,
+    missing_fun: float = 0,
+    fixed_work: int = 0,
+    **options: Any,
 ) -> Counter[str]:
-    drawn = draw(
-        candidates, fun_done or {}, TODAY, PoolSettings(**settings), Random(seed)
-    )
+    settings = PoolSettings(**options)
+    fun_slots = slots_for_fun(missing_fun, fixed_work, settings)
+    drawn = draw(candidates, fun_slots, fun_done or {}, TODAY, settings, Random(seed))
     assert len({quest.id for quest in drawn}) == len(drawn)  # nothing twice
     return Counter(quest.name for quest in drawn)
 
@@ -86,11 +88,64 @@ def test_each_side_has_at_least_two(slots: int) -> None:
     assert min(drawn["work"], drawn["fun"]) >= 2
 
 
+@pytest.mark.parametrize(
+    ("missing_fun", "work", "fun"),
+    [
+        (0, 3, 3),
+        # Exactly on the edge of the balanced zone
+        (0.5 - 0.4, 3, 3),
+        (0.5 - 0.6, 3, 3),
+        (0.11, 2, 4),
+        (-0.11, 4, 2),
+        (0.5, 2, 4),
+        (-0.5, 4, 2),
+    ],
+)
+def test_slots_follow_the_balance(missing_fun: float, work: int, fun: int) -> None:
+    drawn = names(many(20, 20), missing_fun=missing_fun)
+
+    assert drawn == {"work": work, "fun": fun}
+
+
+@pytest.mark.parametrize("slots", [4, 5, 7, 8, 12])
+@pytest.mark.parametrize("missing_fun", [-0.5, 0.5])
+def test_even_the_heavy_side_keeps_two(slots: int, missing_fun: float) -> None:
+    drawn = names(many(20, 20), missing_fun=missing_fun, slots=slots)
+
+    assert min(drawn["work"], drawn["fun"]) == 2
+    assert drawn.total() == slots
+
+
+def test_the_balance_does_not_leave_slots_empty() -> None:
+    assert names(many(20, 1), missing_fun=0.5) == {"work": 5, "fun": 1}
+    assert names(many(1, 20), missing_fun=-0.5) == {"work": 1, "fun": 5}
+
+
+def test_a_lot_of_fixed_work_moves_slots_to_fun() -> None:
+    assert names(many(20, 20), fixed_work=3) == {"work": 3, "fun": 3}
+    assert names(many(20, 20), fixed_work=4) == {"work": 2, "fun": 4}
+    assert names(many(20, 20), fixed_work=100) == {"work": 2, "fun": 4}
+    # Against too much fun they only even out.
+    assert names(many(20, 20), missing_fun=-0.11, fixed_work=4) == {"work": 3, "fun": 3}
+
+
+def test_the_effects_can_be_changed() -> None:
+    drawn = names(
+        many(20, 20),
+        missing_fun=0.5,
+        fixed_work=6,
+        balance_effect=0,
+        fixed_work_effect=0,
+    )
+
+    assert drawn == {"work": 3, "fun": 3}
+
+
 def test_same_chance_same_board() -> None:
     candidates = many(20, 20)
 
     def board(seed: int) -> list[Quest]:
-        return draw(candidates, {}, TODAY, PoolSettings(), Random(seed))
+        return draw(candidates, 3, {}, TODAY, PoolSettings(), Random(seed))
 
     assert board(1) == board(1)
     assert board(1) != board(2)
@@ -141,6 +196,7 @@ def test_board_grows_for_guaranteed_quests() -> None:
     soon = [candidate("soon", WORK, main_from="2027-01-07") for _ in range(5)]
 
     assert names([*many(20, 20), *soon]) == {"soon": 5, "fun": 3}
+    assert names([*many(20, 20), *soon], missing_fun=0.5) == {"soon": 5, "fun": 4}
 
 
 def test_after_a_lot_of_rest_rather_exploration() -> None:

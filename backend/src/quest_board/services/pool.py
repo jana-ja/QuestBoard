@@ -6,6 +6,7 @@ like "now" does elsewhere, so tests can control it.
 
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
+from math import ceil, floor
 from random import Random
 from typing import NamedTuple
 from uuid import UUID
@@ -14,7 +15,7 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from quest_board.config import PoolSettings
-from quest_board.db.models import QuestInstanceRow, UserRow
+from quest_board.db.models import QuestInstanceRow, QuestRow, SideType, UserRow
 from quest_board.domain.instances import Status
 from quest_board.domain.quests import From, Fun, FunKind, Quest, Work
 
@@ -26,15 +27,37 @@ class Candidate(NamedTuple):
 
 type FunDone = dict[FunKind, int]
 
+MIN_PER_SIDE = 2
+
+
+def slots_for_fun(missing_fun: float, fixed_work: int, settings: PoolSettings) -> int:
+    """The other slots are for work. The more fun is missing, the more there are.
+
+    "missing_fun" is the distance to the target of the balance, below 0 there was too
+    much fun. "fixed_work" is the open work on the other side of the board.
+    """
+    share = (
+        0.5
+        + missing_fun * settings.balance_effect
+        + min(fixed_work / settings.slots, 1) * settings.fixed_work_effect
+    )
+    free = settings.slots - 2 * MIN_PER_SIDE
+    wanted = round(free * min(max(share, 0), 1), 6)
+    # A half stays on the side of the balanced board: on the edge of its zone the scales
+    # still count as even. Without any shift, an odd slot goes to fun.
+    rounded = ceil(wanted - 0.5) if wanted > free / 2 else floor(wanted + 0.5)
+    return MIN_PER_SIDE + rounded
+
 
 def draw(
     candidates: Sequence[Candidate],
+    fun_slots: int,
     fun_done: FunDone,
     today: date,
     settings: PoolSettings,
     random: Random,
 ) -> list[Quest]:
-    """Half work, half fun. What one side cannot fill goes to the other one."""
+    """What one side cannot fill goes to the other one."""
     guaranteed: list[Quest] = []
     work: list[tuple[Quest, float]] = []
     fun: list[tuple[Quest, float]] = []
@@ -49,10 +72,9 @@ def draw(
             case Fun(kind=kind):
                 fun.append((quest, _variety(kind, fun_done)))
 
-    # An odd slot goes to fun. If more quests are guaranteed than work has slots, the
-    # board grows: fun keeps its place.
-    fun_slots = (settings.slots + 1) // 2
-    work_slots = max(settings.slots // 2 - len(guaranteed), 0)
+    # If more quests are guaranteed than work has slots, the board grows: fun keeps its
+    # place.
+    work_slots = max(settings.slots - fun_slots - len(guaranteed), 0)
     spare_work = max(work_slots - len(work), 0)
     spare_fun = max(fun_slots - len(fun), 0)
     return [
@@ -106,9 +128,18 @@ def _pick(
 
 async def slots_used(session: AsyncSession, user: UserRow, today: date) -> int:
     """How many offers from the pool there were today, wherever they are now."""
+    return sum((await offers_by_side(session, user, today)).values())
+
+
+async def offers_by_side(
+    session: AsyncSession, user: UserRow, today: date
+) -> dict[SideType, int]:
     instance = QuestInstanceRow
-    count = await session.scalar(
-        select(func.count()).where(
+    rows = await session.execute(
+        select(QuestRow.side, func.count())
+        .select_from(instance)
+        .join(QuestRow, QuestRow.id == instance.quest_id)
+        .where(
             instance.user_id == user.id,
             instance.logical_day == today,
             instance.expires_at.is_(None),
@@ -116,6 +147,23 @@ async def slots_used(session: AsyncSession, user: UserRow, today: date) -> int:
             # board.
             instance.accepted_at.is_(None)
             | (instance.accepted_at > instance.shown_from),
+        )
+        .group_by(QuestRow.side)
+    )
+    return {side: count for side, count in rows}
+
+
+async def open_fixed_work(session: AsyncSession, user: UserRow) -> int:
+    """How much work waits on the fixed side of the board."""
+    count = await session.scalar(
+        select(func.count())
+        .select_from(QuestInstanceRow)
+        .join(QuestRow, QuestRow.id == QuestInstanceRow.quest_id)
+        .where(
+            QuestInstanceRow.user_id == user.id,
+            QuestInstanceRow.status == Status.OFFERED,
+            QuestInstanceRow.expires_at.is_not(None),
+            QuestRow.side == SideType.WORK,
         )
     )
     return count or 0
