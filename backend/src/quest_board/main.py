@@ -12,6 +12,7 @@ from quest_board.config import (
     ApiDatabaseSettings,
     AuthSettings,
     BalanceSettings,
+    GuildSettings,
     PoolSettings,
 )
 from quest_board.domain.errors import (
@@ -75,6 +76,7 @@ def create_app(
         app.state.login_guard = LoginGuard(app.state.auth)
         dummy_hash()  # now, or the first login with an unknown name would take longer
         app.state.balance = BalanceSettings()
+        app.state.guilds = GuildSettings()
         app.state.pool = PoolSettings()
         app.state.session_factory = async_sessionmaker(engine, expire_on_commit=False)
         yield

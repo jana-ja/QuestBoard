@@ -562,6 +562,48 @@
         }
       }
     },
+    "/api/hero": {
+      "get": {
+        "tags": [
+          "hero"
+        ],
+        "summary": "Read Hero",
+        "description": "What the user has achieved. The guilds come in the order to show them.",
+        "operationId": "read_hero_api_hero_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`auth.signed_out`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`auth.foreign_origin`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/logbook": {
       "get": {
         "tags": [
@@ -795,7 +837,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LogbookEntry"
+                  "$ref": "#/components/schemas/CompletedEntry"
                 }
               }
             }
@@ -1176,7 +1218,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LogbookEntry"
+                  "$ref": "#/components/schemas/CompletedEntry"
                 }
               }
             }
@@ -1535,6 +1577,154 @@
         ],
         "title": "BoardResponse"
       },
+      "CompletedEntry": {
+        "properties": {
+          "instance_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Instance Id"
+          },
+          "quest_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Quest Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "side": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Work"
+              },
+              {
+                "$ref": "#/components/schemas/Fun"
+              }
+            ],
+            "title": "Side",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "fun": "#/components/schemas/Fun",
+                "work": "#/components/schemas/Work"
+              }
+            }
+          },
+          "size": {
+            "$ref": "#/components/schemas/Size"
+          },
+          "guilds": {
+            "items": {
+              "$ref": "#/components/schemas/Guild"
+            },
+            "type": "array",
+            "title": "Guilds"
+          },
+          "is_main": {
+            "type": "boolean",
+            "title": "Is Main"
+          },
+          "can_return": {
+            "type": "boolean",
+            "title": "Can Return"
+          },
+          "accepted_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Accepted On"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "is_overdue": {
+            "type": "boolean",
+            "title": "Is Overdue"
+          },
+          "available_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Until"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "done_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Undo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "promotions": {
+            "items": {
+              "$ref": "#/components/schemas/PromotionResponse"
+            },
+            "type": "array",
+            "title": "Promotions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instance_id",
+          "quest_id",
+          "name",
+          "side",
+          "size",
+          "guilds",
+          "is_main",
+          "can_return",
+          "accepted_on",
+          "due_date",
+          "is_overdue",
+          "available_until",
+          "completed_at",
+          "done_on",
+          "undo",
+          "promotions"
+        ],
+        "title": "CompletedEntry"
+      },
       "Cooldown": {
         "properties": {
           "type": {
@@ -1871,6 +2061,45 @@
         ],
         "title": "GuildResponse"
       },
+      "GuildStanding": {
+        "properties": {
+          "guild": {
+            "$ref": "#/components/schemas/Guild"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Rank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextRankResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "guild",
+          "points",
+          "rank",
+          "next"
+        ],
+        "title": "GuildStanding"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1897,6 +2126,22 @@
           "status"
         ],
         "title": "HealthResponse"
+      },
+      "HeroResponse": {
+        "properties": {
+          "guilds": {
+            "items": {
+              "$ref": "#/components/schemas/GuildStanding"
+            },
+            "type": "array",
+            "title": "Guilds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guilds"
+        ],
+        "title": "HeroResponse"
       },
       "InvalidQuestDetail": {
         "properties": {
@@ -2377,6 +2622,28 @@
         "title": "NewQuest",
         "description": "With only a name it is a one-time, medium-sized side quest for work."
       },
+      "NextRankResponse": {
+        "properties": {
+          "rank": {
+            "$ref": "#/components/schemas/Rank"
+          },
+          "at": {
+            "type": "integer",
+            "title": "At"
+          },
+          "missing": {
+            "type": "integer",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "at",
+          "missing"
+        ],
+        "title": "NextRankResponse"
+      },
       "NotBinding": {
         "properties": {
           "type": {
@@ -2447,6 +2714,22 @@
           "profile.invalid_day_start",
           "profile.unknown_time_zone"
         ]
+      },
+      "PromotionResponse": {
+        "properties": {
+          "guild": {
+            "$ref": "#/components/schemas/Guild"
+          },
+          "rank": {
+            "$ref": "#/components/schemas/Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "guild",
+          "rank"
+        ],
+        "title": "PromotionResponse"
       },
       "QuestChanges": {
         "properties": {
@@ -2723,6 +3006,19 @@
           "quest.fun_cooldown_not_binding",
           "quest.lifespan_too_long"
         ]
+      },
+      "Rank": {
+        "type": "string",
+        "enum": [
+          "newcomer",
+          "apprentice",
+          "journeyman",
+          "master",
+          "council",
+          "legend"
+        ],
+        "title": "Rank",
+        "description": "From the lowest to the highest."
       },
       "ReturnResponse": {
         "properties": {

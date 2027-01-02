@@ -492,12 +492,13 @@ Das Quest Board ist ein **Holzbrett mit angepinnten Zetteln**, ein Aushang für 
 
 **Login-Seite:** ein angepinnter Bogen auf dem Holz, darüber der Name der App. Die Begrüßung ist verspielt ("Halt! Wer da?"), Knöpfe und Fehlermeldungen sind sachlich. Sie erscheint anstelle der gewünschten Ansicht, danach geht es dort weiter. Endet die Sitzung, sagt sie das, und auch, wenn dadurch eine Änderung nicht gespeichert wurde. Groß- und Kleinschreibung ist beim Namen egal.
 
-**Profil:** eine eigene Ansicht mit "Abmelden" und "Von allen Geräten abmelden", beides ohne Rückfrage. Auf dem Handy führt ein Symbol oben rechts dorthin.
+**Heldenbogen:** eine eigene Ansicht über dich. Oben stehen die Gilden mit Rang, Punkten und dem Weg zum nächsten Rang (später auch Heldenlevel und Chronik), darunter die Einstellungen des Profils mit "Abmelden" und "Von allen Geräten abmelden", beides ohne Rückfrage. Auf dem Handy führt ein Symbol oben rechts dorthin.
 
 | Element | Darstellung |
 |---|---|
 | Work / Fun | Schwert / Laute, dazu das Wort und eine eigene Papierfarbe. Zettel und Knöpfe sind gleich groß, keine Seite wirkt wichtiger. |
 | Fun-Art | Lagerfeuer für Rast, Kompass für Erkundung |
+| Gilden | Je ein Wappen: Turm (Burgwacht), Schlüssel (Vogtei), Tanne (Waldläufer), Hammer (Kunstschmiede), Mond (Mystikerzirkel), Lindenblatt (Lindenbund) |
 | Fester Turnus | Kreispfeile mit Text, z. B. "wöchentlich" |
 | Cooldown | Sanduhr mit Text, z. B. "2 Wochen Pause" |
 | Main Quest | Rotes Wachssiegel mit Krone; vor der Eskalation nur eine kleine Krone mit "Main ab …" |
@@ -639,6 +640,25 @@ work_slots = total_slots - fun_slots
    - "Bezwinger der Bürokratie": eine eskalierte Main Quest erledigt
    - "Aufgeräumter Geist": 5 Iwann-Quests in einer Woche
 
+### Ränge der Gilden
+
+Jede Gilde sammelt die Punkte ihrer erledigten Quests (Regeln in Abschnitt 3). Daraus ergibt sich der Rang, mit derselben Leiter für alle:
+
+| Rang | Ab Punkten |
+|---|---|
+| Noch nicht beigetreten | 0 |
+| Neu am Tor | 1 |
+| In der Lehre | 10 |
+| Auf Wanderschaft | 30 |
+| In Meisterschaft | 80 |
+| Im Rat der Gilde | 200 |
+| Legende | 500 |
+
+- Anfangs steigt man schnell auf, später langsamer. Die Schwellen sind einstellbar (`GUILD_MASTER` usw.) und werden in der Testphase angepasst.
+- Punkte und Rang werden nicht gespeichert, sondern aus den Snapshots berechnet. "Rückgängig" nimmt sie deshalb von selbst zurück, auch einen Aufstieg. Auch höhere Schwellen können einen Rang senken, Abzüge gibt es sonst nie.
+- Ein Aufstieg erscheint als kurze Meldung nach dem Abhaken oder Nachtragen ("Die Burgwacht: Du bist jetzt in der Lehre."), ohne eigene Animation.
+- Der Harmonie-Bonus gilt nur für das Heldenlevel, nicht für die Gilden.
+
 ### Bewusst nicht
 
 - **Ingame-Währung und Shop:** bringt Konsum-Logik und Entscheidungsaufwand. Falls überhaupt, später; Freischaltungen dann eher über Level und Erfolge statt über Kauf.
@@ -695,7 +715,7 @@ Später, wenn es Questreihen gibt, wird daraus eine Tutorial-Questreihe.
 
 - Konstanten der Pool-Formel (Testphase)
 - Höhe des Harmonie-Bonus und Levelkurve
-- Kurve und Namen der Gildenränge
+- Schwellen der Gildenränge (Testphase)
 - Ab wann der Hinweis bei lange liegenden Quests erscheint
 - Inhalt des Startpakets
 - Ob es Fun-Main-Quests (Termin, Ritual) braucht oder ob sie wegfallen (nach dem Testzeitraum entscheiden)

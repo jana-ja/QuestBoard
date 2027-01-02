@@ -123,7 +123,7 @@ test.describe('signing out', () => {
       await expect(quest(page)).toBeVisible()
       await page.getByRole('link', { name: 'Logbuch', exact: true }).click()
       await expect(page.getByRole('heading', { name: 'Steuer' })).toBeVisible()
-      await page.getByRole('link', { name: 'Profil' }).click()
+      await page.getByRole('link', { name: 'Heldenbogen' }).click()
       await expect(page.getByRole('heading', { name: 'Angemeldet als Alrik' })).toBeVisible()
 
       await page.getByRole('button', { name: button, exact: true }).click()
@@ -145,7 +145,7 @@ test.describe('signing out', () => {
   test('the next one to sign in does not see old quests', async ({ page, api }) => {
     await page.goto('/board')
     await expect(quest(page)).toBeVisible()
-    await page.getByRole('link', { name: 'Profil' }).click()
+    await page.getByRole('link', { name: 'Heldenbogen' }).click()
     await page.getByRole('button', { name: 'Abmelden', exact: true }).click()
     await expect(login(page)).toBeVisible()
 

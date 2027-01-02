@@ -20,7 +20,7 @@ test('shows and saves the settings', async ({ page, api }) => {
   await dayStart(page).fill('05:30')
   await save(page).click()
 
-  await expect(page.getByText('Dein Profil ist gespeichert.')).toBeVisible()
+  await expect(page.getByText('Deine Einstellungen sind gespeichert.')).toBeVisible()
   expect(sent).toEqual([{ time_zone: 'America/New_York', day_start: '05:30' }])
   await page.reload()
   await expect(zone(page)).toHaveValue('America/New_York')
@@ -31,10 +31,10 @@ test('the board is read again, it can be another day', async ({ page, api }) => 
   await api.board({})
   await page.goto('/board')
   await expect(page.getByText('Das Brett ist leer.')).toBeVisible()
-  await page.getByRole('link', { name: 'Profil' }).click()
+  await page.getByRole('link', { name: 'Heldenbogen' }).click()
   await dayStart(page).fill('05:00')
   await save(page).click()
-  await expect(page.getByText('Dein Profil ist gespeichert.')).toBeVisible()
+  await expect(page.getByText('Deine Einstellungen sind gespeichert.')).toBeVisible()
 
   const again = page.waitForRequest('**/api/board')
   await page.getByRole('link', { name: 'Quest Board' }).click()
@@ -56,7 +56,7 @@ test.describe('on a journey', () => {
     expect(sent).toEqual([])
 
     await save(page).click()
-    await expect(page.getByText('Dein Profil ist gespeichert.')).toBeVisible()
+    await expect(page.getByText('Deine Einstellungen sind gespeichert.')).toBeVisible()
     expect(sent).toEqual([{ time_zone: 'Asia/Tokyo', day_start: '04:00' }])
   })
 })

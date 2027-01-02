@@ -195,6 +195,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hero": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Hero
+         * @description What the user has achieved. The guilds come in the order to show them.
+         */
+        get: operations["read_hero_api_hero_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/logbook": {
         parameters: {
             query?: never;
@@ -436,6 +456,48 @@ export interface components {
             /** Pool */
             pool: components["schemas"]["BoardEntry"][];
         };
+        /** CompletedEntry */
+        CompletedEntry: {
+            /**
+             * Instance Id
+             * Format: uuid
+             */
+            instance_id: string;
+            /**
+             * Quest Id
+             * Format: uuid
+             */
+            quest_id: string;
+            /** Name */
+            name: string;
+            /** Side */
+            side: components["schemas"]["Work"] | components["schemas"]["Fun"];
+            size: components["schemas"]["Size"];
+            /** Guilds */
+            guilds: components["schemas"]["Guild"][];
+            /** Is Main */
+            is_main: boolean;
+            /** Can Return */
+            can_return: boolean;
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
+            /** Due Date */
+            due_date: string | null;
+            /** Is Overdue */
+            is_overdue: boolean;
+            /** Available Until */
+            available_until: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /** Done On */
+            done_on: string | null;
+            undo: components["schemas"]["Undo"] | null;
+            /** Promotions */
+            promotions: components["schemas"]["PromotionResponse"][];
+        };
         /**
          * Cooldown
          * @description Comes back some time after it was completed.
@@ -565,6 +627,14 @@ export interface components {
             /** Branches */
             branches: components["schemas"]["GuildBranch"][];
         };
+        /** GuildStanding */
+        GuildStanding: {
+            guild: components["schemas"]["Guild"];
+            /** Points */
+            points: number;
+            rank: components["schemas"]["Rank"] | null;
+            next: components["schemas"]["NextRankResponse"] | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -577,6 +647,11 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** HeroResponse */
+        HeroResponse: {
+            /** Guilds */
+            guilds: components["schemas"]["GuildStanding"][];
         };
         /** InvalidQuestDetail */
         InvalidQuestDetail: {
@@ -736,6 +811,14 @@ export interface components {
              */
             branches?: components["schemas"]["GuildBranch"][];
         };
+        /** NextRankResponse */
+        NextRankResponse: {
+            rank: components["schemas"]["Rank"];
+            /** At */
+            at: number;
+            /** Missing */
+            missing: number;
+        };
         /** NotBinding */
         NotBinding: {
             /**
@@ -774,6 +857,11 @@ export interface components {
         };
         /** @enum {string} */
         ProfileRuleCode: "profile.invalid_day_start" | "profile.unknown_time_zone";
+        /** PromotionResponse */
+        PromotionResponse: {
+            guild: components["schemas"]["Guild"];
+            rank: components["schemas"]["Rank"];
+        };
         /**
          * QuestChanges
          * @description Only what changes. A dictionary, because a missing field ("leave it as it is")
@@ -828,6 +916,12 @@ export interface components {
         };
         /** @enum {string} */
         QuestRuleCode: "quest.due_date_before_binding" | "quest.due_date_before_visible" | "quest.due_date_requires_binding" | "quest.due_date_requires_once" | "quest.due_within_requires_always" | "quest.from_requires_once" | "quest.from_requires_work" | "quest.fun_cooldown_not_binding" | "quest.lifespan_too_long";
+        /**
+         * Rank
+         * @description From the lowest to the highest.
+         * @enum {string}
+         */
+        Rank: "newcomer" | "apprentice" | "journeyman" | "master" | "council" | "legend";
         /** ReturnResponse */
         ReturnResponse: {
             returned_to: components["schemas"]["ReturnedTo"];
@@ -1372,6 +1466,44 @@ export interface operations {
             };
         };
     };
+    read_hero_api_hero_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HeroResponse"];
+                };
+            };
+            /** @description `auth.signed_out` */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description `auth.foreign_origin` */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     read_logbook_api_logbook_get: {
         parameters: {
             query?: never;
@@ -1561,7 +1693,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LogbookEntry"];
+                    "application/json": components["schemas"]["CompletedEntry"];
                 };
             };
             /** @description `auth.signed_out` */
@@ -1867,7 +1999,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LogbookEntry"];
+                    "application/json": components["schemas"]["CompletedEntry"];
                 };
             };
             /** @description `auth.signed_out` */

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Schemas } from '../api/client'
 import { Icon, type IconName } from '../design/Icon'
 import { formatDate, formatDay } from '../i18n'
+import { crests } from './crests'
 import styles from './facts.module.css'
 import type { Guild } from './useGuilds'
 
@@ -95,7 +96,7 @@ export function RecurrenceFact({ recurrence }: { recurrence: Schemas['BoardEntry
 export function GuildFacts({ guilds }: { guilds: Guild[] }) {
   const { t } = useTranslation()
   return guilds.map((guild) => (
-    <Fact key={guild} tone="soft" icon="shield">
+    <Fact key={guild} tone="soft" icon={crests[guild]}>
       {t(`guild.${guild}`)}
     </Fact>
   ))

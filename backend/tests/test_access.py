@@ -155,6 +155,7 @@ OWN_VIEWS: set[Endpoint] = {
     ("POST", "/api/quests"),
     ("GET", "/api/log-afterwards"),  # only days, they depend on the own time zone
     ("GET", "/api/guilds"),  # the same for everybody
+    ("GET", "/api/hero"),
     ("GET", "/api/profile"),
     ("PUT", "/api/profile"),
 }
@@ -190,7 +191,7 @@ def test_everybody_sees_only_their_own(owner: Player, stranger: Player) -> None:
     for player, prefix in ((owner, "mine"), (stranger, "theirs")):
         create(player.api, name=f"{prefix} on the board", recurrence=WEEKLY)
         create(player.api, name=f"{prefix} in the logbook", binding={"type": "always"})
-        body = {"type": "new", "quest": {"name": f"{prefix} done"}}
+        body = {"type": "new", "quest": {"name": f"{prefix} done", "branches": ["art"]}}
         assert player.api.post("/api/log-afterwards", json=body).is_success
 
     for player, prefix in ((owner, "mine"), (stranger, "theirs")):
@@ -204,6 +205,8 @@ def test_everybody_sees_only_their_own(owner: Player, stranger: Player) -> None:
             f"{prefix} in the logbook",
         }
         assert player.get("log-afterwards")["days"]
+        points = {g["guild"]: g["points"] for g in player.get("hero")["guilds"]}
+        assert points["creation"] == 2
 
 
 def test_settings_belong_to_one_user(owner: Player, stranger: Player) -> None:
